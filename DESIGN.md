@@ -20,7 +20,7 @@ successor to Windows' **Directory Opus**, aimed past Cocoatech's **Path Finder**
 and far past Finder. "Superuser" means the file view is a configurable
 workspace, not a fixed window: dual-pane, tabs, saved layouts, per-folder
 formats, find-as-you-type, batch rename, and (eventually) a command/scripting
-system. Built by a solo dev, perpetual-license (no subscription), on-device,
+system. Built by a solo dev, free and open source (MIT), no subscription, on-device,
 privacy-forward.
 
 Per CONVENTIONS.md: right-language-for-runtime, stdlib-first, **stay narrow**
@@ -393,14 +393,98 @@ USPTO TESS knockout search in Classes 9 & 42.
    appcast, key generated at v0). MAS is skipped — the App Sandbox cannot
    grant Full Disk Access, which would gut the whole-filesystem "superuser"
    reach the product exists for.**
-4. **First differentiator after the engine** — north-star is **integrated LLM
-   support** (§2). Open question is the *first shippable slice*: a small LLM win
-   (e.g. natural-language filter / rename preview) vs. a non-LLM showcase (saved
-   Layouts or the batch-rename engine) to ship while the content index matures.
+4. ~~**First differentiator after the engine**~~ — **Decided: two-launch plan
+   (see §9).** Launch 1 = native engine + minimal dual-pane (the speed is the
+   demo); Launch 2 = on-device semantic search (the §2 north-star), kept free in
+   the OSS build, months later. Each launch is its own Show HN + blog post.
+
+## 9. Business model, license & launch (decided)
+
+Goal: Pathem is a free hobby project; the aim is a fast, safe file manager that
+people enjoy using, and reach (GitHub stars, users) is how it finds them. There is
+no revenue goal. Two independent, adversarially fact-checked research passes
+(growth strategy; relicensing options) informed the plan below.
+
+### License: MIT (decided)
+- Permissive OSI licensing is the category norm and the growth funnel: every
+  native-Mac / file-manager breakout is permissive (Files, nnn, superfile,
+  Ghostty, Stats, Maccy). MIT keeps Pathom eligible for Homebrew, distros, and
+  awesome-lists and kills the "that's not real open source" derail that hijacks
+  every source-available launch thread.
+- `LICENSE` is committed (MIT, © 2026 Scarcrux). The only defensible alternative
+  is **Apache-2.0** (explicit patent grant — marginally better for the
+  on-device-AI code); verdict is **keep MIT**. Protect the brand via
+  **trademark, not the license**.
+
+### Relicensing reality ("can we change from MIT later?")
+- As **sole copyright holder** you can release *future* versions under any terms
+  — but only while you remain sole copyright holder.
+- **Already-published MIT versions are permanent and forkable forever**
+  (Terraform→OpenTofu, Redis→Valkey). Relicensing-away is a "rug pull" that
+  detonates goodwill and invites a fork of your last MIT commit. **Last resort,
+  not a plan.**
+
+### Day-one actions to preserve every option (before the repo goes public / before any external PR)
+1. **Relicensing-grant CLA** via CLA-assistant-lite (GitHub Action, signatures
+   in-repo): contributor keeps copyright but grants you a broad, irrevocable,
+   sublicensable license that *explicitly includes the right to relicense /
+   dual-license*. **DCO alone is insufficient.** Single load-bearing action —
+   one external PR merged without it fragments copyright and blocks any relicense.
+2. **Keep sole, provably-clean copyright** — no copied third-party/GPL snippets
+   in the MIT tree; until the CLA tooling is live, hold or rewrite external PRs.
+3. **Trademark "Pathom"** — use `Pathom™` now (common-law, free); budget a USPTO
+   registration (~$350/class DIY) at launch; add a short Trademark Usage Policy.
+   A worst-case MIT fork then still can't ship as "Pathom."
+4. **One IP/OSS lawyer consult** to finalize the CLA wording (not legal advice).
+
+### Monetization
+
+Pathem is a free hobby project under the MIT license. No paid tier, paid build
+or closed edition is planned.
+
+- **Dependency-license guardrail (load-bearing once remote protocols land):**
+  every dependency bundled in a shipped build must be permissive
+  (MIT / BSD / Apache-2.0 / curl). A single GPL/AGPL dependency or copied GPL
+  snippet would force the shipped build under that license. Concretely:
+  FTP/FTPS/SFTP via libcurl (curl license)
+  and/or SwiftNIO + swift-nio-ssh (Apache-2.0); S3/WebDAV via URLSession.
+  Torrents shipped as our own native Swift engine (`TorrentKit`), written from the
+  BitTorrent BEPs, with NO third-party engine bundled -- so the licensing question
+  never arises. NEVER copy code from FileZilla, Cyberduck, Transmission, or
+  qBittorrent (all GPL); reimplement from the protocol specs, as TorrentKit does.
+  This extends the day-one "no GPL in the MIT tree" rule to the whole shipped
+  dependency graph.
+- **A free notarized, Sparkle-auto-updating download is allowed** under MIT with
+  no license change, beside build-from-source; both can coexist.
+
+### Launch strategy: two launches
+- **Launch 1 — native engine + minimal dual-pane.** "Show HN: a native macOS
+  file manager that renders 1M rows." The speed is the product.
+- **Launch 2 — on-device semantic search**, months later. Two launches = two
+  star spikes = two blog posts.
+- **Build in public 3–6 weeks first** (demo clips on X/Bluesky, an r/swift
+  virtualization thread) to manufacture the first-hour HN velocity that is the
+  #1 ranking factor.
+- **One Show HN shot:** Tue–Thu 8–10am PT; link the repo; hero GIF + working
+  notarized DMG; own technical top-comment with honest limitations; reply within
+  ~10 min for 2 hours. Stagger cross-posts (r/macapps, r/swift, r/MacOS,
+  Lobsters). **Never solicit upvotes; no paywall/email gate on the download.**
+- **After 225+ stars:** Homebrew cask + awesome-list PRs + AlternativeTo. Product
+  Hunt a few days after HN.
+- **README:** a <15s 1M-row scroll GIF above the fold; "Native AppKit. No
+  Electron. 1M+ files instantly."; real benchmarks; CONTRIBUTING.md +
+  good-first-issues + Sponsors.
+
+### Reconciliation
+- §1 "no subscription, privacy-forward" stays — a promise to users, orthogonal
+  to the source license, and a strong anti-Path-Finder line.
+- §8.3 direct-only non-sandboxed distribution stays.
+- The earlier "businesses pay $5/seat" idea is **killed** (source-available
+  would cap stars and invite a fork — the opposite of the goal).
 
 ---
 
-*Provenance: research + architecture proposals + adversarial fact-check via a
-10-agent workflow; technical claims verified on macOS 26.5.1 / arm64 /
-Swift 6.3.2. This is engineering analysis, not legal advice (trademark notes
-are a preliminary screen).*
+*Provenance: research + architecture proposals + adversarial fact-check via
+multiple multi-agent workflows; technical claims verified on macOS 26.5.1 /
+arm64 / Swift 6.3.2. This is engineering analysis, not legal advice (license and
+trademark notes are a preliminary screen — get a lawyer consult before launch).*
