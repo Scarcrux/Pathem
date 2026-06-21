@@ -135,14 +135,22 @@ Constraints to settle in a dedicated LLM design phase (not now):
   `bge-small`, MIT, ~30-65MB) + a local vector index (`sqlite-vec`, 384-dim,
   int8/binary). Runs on ~100% of Macs incl. Intel. **This is the AI MVP** and
   the broad-reach headline; it never hallucinates a file reference.
-- **Generation = Apple Foundation Models (primary, 0 bundle bytes).** macOS 26's
+- **Generation = Apple Foundation Models (DECIDED; primary, 0 bundle bytes).** macOS 26's
   built-in ~3B on-device model. `@Generable` constrained decoding yields a
   *typed* FileOperationPlan we preview + user confirms + OUR code executes — the
   LLM never touches the filesystem (safe for destructive ops). Sweet spot =
   summarize / extract / classify = features 2/3/4.
-- **Fallback (optional, downloaded on first run — NEVER in the .app):** a small
-  Apache-2.0 LLM via `mlx-swift` (Qwen3-4B ~2.5GB, or 1.7B for low-RAM) for
-  Apple-Intelligence-ineligible Macs (Intel / AI-off). RAM-gated.
+- **Generation fallback (capability-detected; build the seam now, defer the
+  impl).** When Apple Foundation Models is unavailable, fall back to a small
+  Apache-2.0 model — but mind the runtime split: **`mlx-swift` is
+  Apple-Silicon-only** (covers AS Macs with Apple Intelligence off), while
+  **Intel Macs need `llama.cpp`** (CPU inference, ~a few tok/s — slow).
+  Downloaded on first run, never bundled. Search is unaffected:
+  `NLContextualEmbedding` runs on Intel, so Intel users keep semantic search
+  (the "basic AI") for free regardless. Build the `Embedder`/`Generator`
+  protocol + `SystemLanguageModel.default.availability` detection now; defer the
+  llama.cpp Intel-generation path until demand (Intel is end-of-line — macOS 26
+  was the last Intel release).
 - **Cloud (optional, consented):** Claude (Opus 4.8 / Sonnet 4.6; Haiku 4.5 for
   cheap classification) for large-corpus compare/summarize beyond the on-device
   ~4K context. Per-action consent; send only the selected file/region. Build
