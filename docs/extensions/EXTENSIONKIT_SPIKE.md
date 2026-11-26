@@ -16,3 +16,18 @@ Use a disposable macOS 15 VM with SIP enabled. Use a dedicated SwiftPM host, a s
 | Ordinary-access control | The extension opens its own sandbox-local temporary fixture successfully on the same connection before the protected probe. | A failed ordinary open leaves the protected denial inconclusive. |
 
 Stop after reporting each result. Record the exact OS, signing and package construction, whether SwiftPM plus public tools sufficed, and any missing evidence before expanding the design.
+
+## Run the isolated fixture
+
+The fixture lives in `test/extensionkit-spike`. Run its `package.sh` under the build slot with a Developer ID Application identity and a private output ZIP path. It uses a SwiftPM package targeting macOS 15 and assembles both bundles with public tools. The host carries a legacy extension-point plist in `Contents/Extensions` and the companion carries the sandboxed `.appex` in its own `Contents/Extensions`. The runtime uses the macOS 15 discovery and NSXPC APIs. No shipping target links the test package.
+
+For the packaged test, use a disposable VM account and these steps.
+
+1. Extract the archive, place both apps in the VM's Applications folder, and open the companion once to register it. Record macOS, SIP, the host and companion signatures, and the sandbox entitlement on the nested extension.
+2. Create exactly one synthetic file named `PathemExtensionSpike.fixture` inside the VM test account's `~/Library/Mail`, using an already-authorized VM setup context. Keep its contents synthetic. Before granting the host Full Disk Access, run the host with `--host-control` through Launch Services and check for EPERM or EACCES. A missing fixture or a launch context that already grants access invalidates this control.
+3. Run the host with `--list` and record the enabled bundle IDs. Open the host normally to show the system extension browser, and have the owner enable Pathem Spike Fixture. Close that host window before the next launch. Run `--list` again and record the ID.
+4. Grant Full Disk Access to the spike host only. Run it through Launch Services again with `--probe`. Its output must contain a successful host open, the enabled extension ID, the round-trip and process IDs, successful sandbox-local open, a protected permission errno, and `RESULT: PASS`. Record each assertion separately.
+
+For the noninteractive modes, use `open -n -W --stdout <scratch-log> --stderr <scratch-error-log> -a <exact-host-app-path> --args <mode>`. The child exits or hits its 25-second watchdog. Read its receipts because the Launch Services command's exit status does not establish the probe verdict.
+
+Packaging reference for the macOS 15 layout: [TextTransformer sample](https://github.com/insidegui/TextTransformer). See also [Apple's discovery documentation](https://developer.apple.com/documentation/extensionfoundation/discovering-app-extensions-from-your-app).
