@@ -2977,6 +2977,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
 
+  [[mission.comment]]
+    text = "ExtensionKit supersedes the proposed disclaim beta. Step 0 criteria are fixed in docs/extensions/EXTENSIONKIT_SPIKE.md: verify Developer ID packaging, system enablement, an ExtensionKit challenge-response, and the sandbox denial with both positive controls before expanding."
+    at = "2026-11-26T20:52:13Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
