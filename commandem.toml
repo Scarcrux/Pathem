@@ -2985,6 +2985,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "ExtensionKit Step 0 VM run 1 passed signature, declared point/binding registration and the pre-grant permission control. Neither the browser nor the discovery iterator delivered a usable result. Build 2 retains the same extension metadata while comparing headless and fully launched AppKit discovery; VM retest pending."
     at = "2026-11-27T00:40:05Z"
 
+  [[mission.comment]]
+    text = "ExtensionKit Run 2 manager reported one unapproved extension despite PluginKit election. The headless list hit the fixture permission check before subscribing. Run 3 corrects that instrument failure and adds a headless one-shot approval count receipt. Signed archive verified; runtime verdict still pending."
+    at = "2026-11-27T11:21:49Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
