@@ -22,7 +22,11 @@ final class SpikeHost: NSObject, NSApplicationDelegate {
         receipt(
             "START mode=\(mode) pid=\(getpid()) bundle=\(Bundle.main.bundleIdentifier ?? "missing")"
         )
-        guard ["--manage", "--list", "--list-headless", "--probe", "--host-control"].contains(mode)
+        guard
+            [
+                "--manage", "--list", "--list-headless", "--availability", "--probe",
+                "--host-control",
+            ].contains(mode)
         else { exit(64) }
         if mode != "--manage" {
             DispatchQueue.global().asyncAfter(deadline: .now() + 25) {
@@ -32,7 +36,7 @@ final class SpikeHost: NSObject, NSApplicationDelegate {
         }
 
         let delegate = SpikeHost(mode: mode)
-        if mode == "--list-headless" || mode == "--host-control" {
+        if mode == "--list-headless" || mode == "--availability" || mode == "--host-control" {
             Task {
                 await delegate.runProbe()
                 exit(0)
@@ -62,13 +66,7 @@ final class SpikeHost: NSObject, NSApplicationDelegate {
             self.window = window
             NSApp.activate(ignoringOtherApps: true)
             receipt("BROWSER shown size=\(window.contentView?.bounds.size ?? .zero)")
-            Task {
-                for await snapshot in AppExtensionIdentity.availabilityUpdates {
-                    receipt(
-                        "AVAILABILITY enabled=\(snapshot.enabledCount) disabled=\(snapshot.disabledCount) unapproved=\(snapshot.unapprovedCount)"
-                    )
-                }
-            }
+            Task { await reportAvailability(once: false) }
         } else {
             Task {
                 await runProbe()
@@ -79,7 +77,25 @@ final class SpikeHost: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
+    private func reportAvailability(once: Bool) async {
+        receipt("AVAILABILITY subscribing")
+        for await snapshot in AppExtensionIdentity.availabilityUpdates {
+            receipt(
+                "AVAILABILITY enabled=\(snapshot.enabledCount) disabled=\(snapshot.disabledCount) unapproved=\(snapshot.unapprovedCount)"
+            )
+            if once { return }
+        }
+        if once {
+            receipt("AVAILABILITY ended without a snapshot")
+            exit(3)
+        }
+    }
+
     private func runProbe() async {
+        if mode == "--availability" {
+            await reportAvailability(once: true)
+            return
+        }
         do {
             try await probe()
         } catch {
@@ -90,7 +106,7 @@ final class SpikeHost: NSObject, NSApplicationDelegate {
 
     private func probe() async throws {
         let fixture = NSHomeDirectory() + "/Library/Mail/PathemExtensionSpike.fixture"
-        if mode != "--list" {
+        if mode == "--probe" || mode == "--host-control" {
             let status = openStatus(fixture)
             receipt("HOST errno=\(status)")
             if mode == "--host-control" { exit(status == 0 ? 0 : 1) }
