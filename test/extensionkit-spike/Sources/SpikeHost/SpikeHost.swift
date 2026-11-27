@@ -4,34 +4,117 @@ import ExtensionFoundation
 import ExtensionKit
 import SpikeProtocol
 
+private func receipt(_ line: String) {
+    print(line)
+    fflush(nil)
+}
+
 @main
-struct SpikeHost {
-    @MainActor static func main() async throws {
+@MainActor
+final class SpikeHost: NSObject, NSApplicationDelegate {
+    private let mode: String
+    private var window: NSWindow?
+
+    private init(mode: String) { self.mode = mode }
+
+    static func main() {
         let mode = CommandLine.arguments.dropFirst().first ?? "--manage"
-        if mode == "--manage" {
-            manage()
-            return
+        receipt(
+            "START mode=\(mode) pid=\(getpid()) bundle=\(Bundle.main.bundleIdentifier ?? "missing")"
+        )
+        guard ["--manage", "--list", "--list-headless", "--probe", "--host-control"].contains(mode)
+        else { exit(64) }
+        if mode != "--manage" {
+            DispatchQueue.global().asyncAfter(deadline: .now() + 25) {
+                receipt("TIMEOUT mode=\(mode)")
+                exit(124)
+            }
         }
-        guard mode == "--list" || mode == "--probe" || mode == "--host-control" else { exit(64) }
-        alarm(25)
+
+        let delegate = SpikeHost(mode: mode)
+        if mode == "--list-headless" || mode == "--host-control" {
+            Task {
+                await delegate.runProbe()
+                exit(0)
+            }
+            dispatchMain()
+        }
+        delegate.runApplication()
+    }
+
+    private func runApplication() {
+        let app = NSApplication.shared
+        app.delegate = self
+        app.setActivationPolicy(mode == "--manage" ? .regular : .accessory)
+        receipt("APPKIT entering run loop")
+        withExtendedLifetime(self) { app.run() }
+    }
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        receipt("APPKIT didFinishLaunching")
+        if mode == "--manage" {
+            let browser = EXAppExtensionBrowserViewController()
+            browser.preferredContentSize = NSSize(width: 560, height: 420)
+            let window = NSWindow(contentViewController: browser)
+            window.title = "Pathem ExtensionKit Spike"
+            window.setContentSize(browser.preferredContentSize)
+            window.makeKeyAndOrderFront(nil)
+            self.window = window
+            NSApp.activate(ignoringOtherApps: true)
+            receipt("BROWSER shown size=\(window.contentView?.bounds.size ?? .zero)")
+            Task {
+                for await snapshot in AppExtensionIdentity.availabilityUpdates {
+                    receipt(
+                        "AVAILABILITY enabled=\(snapshot.enabledCount) disabled=\(snapshot.disabledCount) unapproved=\(snapshot.unapprovedCount)"
+                    )
+                }
+            }
+        } else {
+            Task {
+                await runProbe()
+                exit(0)
+            }
+        }
+    }
+
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    private func runProbe() async {
+        do {
+            try await probe()
+        } catch {
+            receipt("ERROR mode=\(mode) \(error)")
+            exit(7)
+        }
+    }
+
+    private func probe() async throws {
         let fixture = NSHomeDirectory() + "/Library/Mail/PathemExtensionSpike.fixture"
         if mode != "--list" {
             let status = openStatus(fixture)
-            print("HOST errno=\(status)")
-            fflush(nil)
+            receipt("HOST errno=\(status)")
             if mode == "--host-control" { exit(status == 0 ? 0 : 1) }
             guard status == 0 else { exit(2) }
         }
-        var iterator = try AppExtensionIdentity.matching(appExtensionPointIDs: pointID)
-            .makeAsyncIterator()
-        guard let identities = await iterator.next() else { exit(3) }
-        print("ENABLED \(identities.map(\.bundleIdentifier).sorted())")
-        fflush(nil)
-        if mode == "--list" { return }
-
-        guard let identity = identities.first(where: { $0.bundleIdentifier == extensionID }) else {
-            exit(4)
+        receipt("DISCOVERY subscribing point=\(pointID)")
+        let sequence = try AppExtensionIdentity.matching(appExtensionPointIDs: pointID)
+        receipt("DISCOVERY awaiting first snapshot")
+        var identity: AppExtensionIdentity?
+        for await identities in sequence {
+            receipt("ENABLED \(identities.map(\.bundleIdentifier).sorted())")
+            if mode.hasPrefix("--list") { return }
+            if let match = identities.first(where: {
+                $0.bundleIdentifier == extensionID && $0.extensionPointIdentifier == pointID
+            }) {
+                identity = match
+                break
+            }
         }
+        guard let identity else {
+            receipt("DISCOVERY ended without a matching identity")
+            exit(3)
+        }
+        receipt("XPC creating extension process")
         let process = try await AppExtensionProcess(
             configuration: .init(appExtensionIdentity: identity))
         defer { process.invalidate() }
@@ -61,16 +144,6 @@ struct SpikeHost {
                 done.resume()
             }
         }
-    }
-
-    @MainActor private static func manage() {
-        let app = NSApplication.shared
-        app.setActivationPolicy(.regular)
-        let window = NSWindow(contentViewController: EXAppExtensionBrowserViewController())
-        window.title = "Pathem ExtensionKit Spike"
-        window.makeKeyAndOrderFront(nil)
-        app.activate(ignoringOtherApps: true)
-        withExtendedLifetime(window) { app.run() }
     }
 
 }
