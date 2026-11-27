@@ -31,3 +31,9 @@ For the packaged test, use a disposable VM account and these steps.
 For the noninteractive modes, use `open -n -W --stdout <scratch-log> --stderr <scratch-error-log> -a <exact-host-app-path> --args <mode>`. The child exits or hits its 25-second watchdog. Read its receipts because the Launch Services command's exit status does not establish the probe verdict.
 
 Packaging reference for the macOS 15 layout: [TextTransformer sample](https://github.com/insidegui/TextTransformer). See also [Apple's discovery documentation](https://developer.apple.com/documentation/extensionfoundation/discovering-app-extensions-from-your-app).
+
+## VM run 1 and follow-up
+
+On macOS 15.7.7 with SIP enabled, the Developer ID signatures, extension sandbox entitlement, Launch Services extension point and binding, and the pre-grant host permission denial all checked out. The system browser was blank. The discovery iterator emitted no snapshot before its deadline, even after a diagnostic PluginKit election. The protected probe was never delivered. Discovery is unresolved and there is no isolation verdict.
+
+Build 2 keeps the point and binding metadata. Run `--list-headless` and `--list` serially against the same installed bundle and enablement state. The first uses the original headless lifecycle. The second starts discovery after AppKit finishes launching on a running application loop. Capture the flushed `START`, `APPKIT`, `DISCOVERY`, `ENABLED`, and `TIMEOUT` lines. A timeout is distinct from an empty snapshot. The management window also has a fixed initial size and reports ExtensionFoundation availability counts. If only the AppKit mode works, the lifecycle is implicated. If both time out after subscribing, preserve the evidence and investigate the registered point or binding separately.
