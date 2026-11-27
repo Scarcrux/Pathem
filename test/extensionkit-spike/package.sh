@@ -30,7 +30,7 @@ def bundle(path, identifier, executable, name, kind, **extra):
     plist(path / "Contents/Info.plist", {
         "CFBundleIdentifier": identifier, "CFBundleExecutable": executable,
         "CFBundleName": name, "CFBundlePackageType": kind,
-        "CFBundleShortVersionString": "1.0", "CFBundleVersion": "1",
+        "CFBundleShortVersionString": "1.0", "CFBundleVersion": "2",
         "LSMinimumSystemVersion": "15.0", **extra,
     })
 
