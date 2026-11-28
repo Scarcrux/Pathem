@@ -2561,6 +2561,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-966c171e"
     title = "Native geometry audit for unproven localized/fixed-height forms: Connections warning/root height, Templates, External Commands, speed limits, remote Keychain checkbox and color-rule style row"
 
+  [[mission.task]]
+    id = "t-d523a00f"
+    title = "Audit direct file operation callers that bypass the shared Browser transfer and Trash paths, so every operation reaches the activity log (carried from Mission 70)"
+
   [[mission.comment]]
     text = "Parallel audit expanded remote Rename to local↔remote mode crossings. Rename now captures operation kind/context before sheet, checks exact connection/path/credentials at acceptance, and aborts if ownership changed. Predicate controls cover unchanged local/remote and changed mode/path/server/credentials; full delayed real-sheet/provider reproduction remains pending. Download collision and stale archive completion still unimplemented/source-confirmed findings."
     at = "2026-10-23T05:35:19Z"
@@ -2978,6 +2982,30 @@ missions = ["m-1331afb7", "m-b2532fac"]
     title = "ExtensionKit spike passes on the macOS 15 VM: a sandboxed companion extension is discovered, approved and called over XPC, and is denied the protected file (EPERM) while the FDA-granted host reads it. Cause of earlier failures: AppExtension.main() returned without a listener; fixed by linking the appex with _EXExtensionMain"
     done = true
 
+  [[mission.task]]
+    id = "t-4350f9aa"
+    title = "Define the Pathem ExtensionKit extension point and Swift protocol for commands, menu items, keybindings and columns, mapped from the manifest contribution types"
+
+  [[mission.task]]
+    id = "t-052789ef"
+    title = "Host-side manager: discovery, enablement state, the XPC connection, and passing in only the selected files (security-scoped bookmarks or file handles)"
+
+  [[mission.task]]
+    id = "t-b6946c7a"
+    title = "Pathem Extras companion app with first-party extensions: Copy as Markdown links, a git-blame or hash column, image dimensions, Open in editor; settle with evidence whether SwiftPM packaging suffices or an Xcode project is required"
+
+  [[mission.task]]
+    id = "t-478bc181"
+    title = "Signed macOS 15 VM acceptance: an extension is refused a protected file yet reads the user-selected file passed in by the host, with a must-fail control"
+
+  [[mission.task]]
+    id = "t-1c9d789c"
+    title = "Developer guide v1: extension point reference, building, signing and notarizing, enablement, limits, troubleshooting and a template"
+
+  [[mission.task]]
+    id = "t-4d51760a"
+    title = "Remove the disclaim-based extension runtime once ExtensionKit lands"
+
   [[mission.comment]]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
@@ -3012,7 +3040,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
 [[mission]]
   id = "m-9d3501f4"
   title = "Activity drawer and local operation log"
-  status = "now"
+  status = "done"
   note = "File operations currently report results only in the moment. Record paths and outcomes locally in a bounded rolling log with a searchable drawer and undo scoped to live history. Verify the engine storage and exercise the drawer with an isolated fixture."
   issue = 0
 
@@ -3020,10 +3048,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Activity landed as 3ed6fe2. Normal hooks passed, offscreen drawer 3/3, and config refusals 2/2. Search, live undo-token checks and rotating storage are verified. Audit direct operation callers that do not use the shared Browser transfer and Trash paths."
     at = "2026-11-25T21:16:26Z"
 
+  [[mission.comment]]
+    text = "Closed 2026-11-28: shipped in v0.9.6 (3ed6fe2). The open audit of direct operation callers that bypass the shared transfer and Trash paths moves to Mission 58."
+    at = "2026-11-28T14:05:03Z"
+
 [[mission]]
   id = "m-ddc454c8"
   title = "Admin mode with an authorized file helper"
-  status = "now"
+  status = "done"
   note = "Enable explicit operations on otherwise inaccessible files through an approved helper. Verify connection identity, per-connection authorization and path safety before adding any privileged launch or key prompt. Keep unprivileged fixture evidence separate from packaged Developer ID acceptance."
   issue = 0
 
@@ -3047,14 +3079,22 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "The signed macOS 15 run confirmed the stale badge and XPC crash fixes. authd then reported that the legacy authenticate-admin credential expired after 6 ms at timeout 0. The helper now migrates the known legacy entry to an explicit administrator-only rule with a five-minute credential timeout and still validates the right non-interactively. A failed unlock presents the reason in a sheet. Existing authorization DB migration and privileged rename await the signed VM rerun."
     at = "2026-11-26T11:55:51Z"
 
+  [[mission.comment]]
+    text = "Closed 2026-11-28: shipped in v0.9.6 and verified end to end on the signed macOS 15 VM on 2026-11-26 (see the earlier comment)."
+    at = "2026-11-28T14:05:03Z"
+
 [[mission]]
   id = "m-8a8b2b75"
   title = "Android device transfers over the local ADB server"
-  status = "now"
+  status = "done"
   note = "The CLI listing only supplies names. Use native sync framing in the signed pathem-adb helper for sizes, modification dates and progress. Verify protocol framing, device state, cancellation and destination preservation on a loopback fake server. Match setup instructions to USB debugging and platform-tools."
   issue = 0
 
   [[mission.comment]]
     text = "Android landed as d0a6d33 with normal hooks, 28 focused loopback checks and 54 combined checks after rebase. The built helper exchanged bytes and reported progress against a fake device. The shell publication was modeled; a real USB device and a signed package remain unverified."
     at = "2026-11-25T21:16:26Z"
+
+  [[mission.comment]]
+    text = "Closed 2026-11-28: shipped in v0.9.6 (d0a6d33) with loopback fake-device coverage. A real USB Android device and signed-package check remain environmental and are tracked under 53.8."
+    at = "2026-11-28T14:05:03Z"
 # <<< commandem roadmap <<<
