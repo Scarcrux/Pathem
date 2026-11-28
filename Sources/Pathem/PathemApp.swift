@@ -247,8 +247,8 @@ enum PathemApp {
             // Gate A drives a single FileListController directly.
             let controller = FileListController()
             window.contentView = controller.scrollView
-            window.makeKeyAndOrderFront(nil)
-            app.activate(ignoringOtherApps: true)
+            window.presentForAutomation()
+            AutomationActivation.activate(app)
             runGateA(controller, window)  // measures synchronously, then exits
         }
 
@@ -257,8 +257,8 @@ enum PathemApp {
             // above-the-fold demo). Runs the app loop so the scroll timer fires, then exits.
             let controller = FileListController()
             window.contentView = controller.scrollView
-            window.makeKeyAndOrderFront(nil)
-            app.activate(ignoringOtherApps: true)
+            window.presentForAutomation()
+            AutomationActivation.activate(app)
             startGateADemoScroll(controller, window)
             app.run()
             return
@@ -662,7 +662,7 @@ enum PathemApp {
             ])
             bar.update(selectionCount: 3, isViewable: false)
             host.center()
-            host.makeKeyAndOrderFront(nil)
+            host.presentForAutomation()
             let number = host.windowNumber
             DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
                 let capture = Process()
@@ -1009,7 +1009,7 @@ enum PathemApp {
                     // An inactive window is captured with grey traffic lights and dimmed text.
                     DispatchQueue.main.asyncAfter(deadline: .now() + settle - 0.6) {
                         AutomationActivation.activate()
-                        window.makeKeyAndOrderFront(nil)
+                        window.presentForAutomation()
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + settle) {
                         print("SITE SHOT layout: \(browser.debugBrowserHeights())")

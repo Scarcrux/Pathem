@@ -101,6 +101,9 @@ ui-test: preflight
 # ever frontmost. Checks tagged vm-only (they need a real key window) are SKIPped and counted in
 # the RESULT line; run them in the Tart VM. The release gate (`make ci`) stays activating.
 ui-test-quiet: preflight
+	python3 scripts/check_activation_calls.py
+	python3 test/check_activation_calls_test.py
+	python3 test/quiet_focus_match_test.py
 	"$(XCODE_SWIFT)" build $(SWIFTPM_FLAGS)
 	PATHEM_BIN="$$("$(XCODE_SWIFT)" build $(SWIFTPM_FLAGS) --show-bin-path)/Pathem" scripts/ui_test_quiet.sh PATHEM_UI_TEST 300
 
