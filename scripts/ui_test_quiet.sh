@@ -1,8 +1,8 @@
 #!/bin/bash
 # Run one native UI suite in no-activate mode (PATHEM_NO_ACTIVATE=1) so it never takes the
 # keyboard focus, and prove it: the frontmost app is sampled every 0.2 s for the whole run and the
-# run FAILS if Pathem is ever frontmost. The app is killed (kill -9, by PID, never by pattern) if
-# it outlives the timeout.
+# run FAILS if the test process is ever frontmost. The app is killed (kill -9, by PID, never by
+# pattern) if it outlives the timeout.
 #
 # usage: scripts/ui_test_quiet.sh SUITE_FLAG [TIMEOUT_SECONDS] [VAR=value ...]
 #   e.g. scripts/ui_test_quiet.sh PATHEM_UI_TEST 300
@@ -12,10 +12,19 @@
 # QUIET_CONTROL=1 (run WITHOUT no-activate: Pathem activates normally, so this must exit non-zero;
 # it proves the detector can see a steal).
 #
-# Detection matches the frontmost app by display name or bundle id (and by pid as a fallback), not
-# by pid alone: `lsappinfo` prints key="value" lines on macOS 15 but a free-form line on newer
-# systems, and a pid-only match parsed to nothing there and reported 0 steals. If the frontmost app
-# cannot be identified in most samples the run FAILS (exit 4) instead of passing blind.
+# A steal is identified by the test process, never by a name: the frontmost app counts only if its
+# pid is the pid this script launched or one of its descendants, or its executable path is exactly
+# the built binary (scripts/quiet_focus_match.py, unit-tested on canned lsappinfo output). Display
+# name and bundle id are ignored on purpose: the owner's installed /Applications/Pathem.app shares
+# both with the build under test and must not false-flag. Sparkle prompts and bare binaries are
+# covered because the match is by process, not by app bundle.
+#
+# Exit codes: 0 pass, 3 Pathem was frontmost (steal), 4 INCONCLUSIVE (the frontmost app could not be
+# identified in at least one sample, or no samples were taken; an unproven run is never a pass),
+# 2 no executable. A steal outranks inconclusive; both outrank the app's own exit code.
+#
+# Polling is a stopgap. The shared Commandem focus-safe harness, with an NSWorkspace activation
+# observer (event-driven, no sampling gaps), will supersede this poll; keep polling until then.
 set -u
 flag="${1:?usage: ui_test_quiet.sh SUITE_FLAG [TIMEOUT_SECONDS] [VAR=value ...]}"
 timeout_s="${2:-300}"
@@ -32,20 +41,12 @@ else
 fi
 app=$!
 
-# One line per sample: "pathem" if the frontmost app is Pathem, "other" if it is some other app,
-# "unknown" if lsappinfo gave nothing usable.
+# One line per sample: steal, other or unknown (see the matcher).
+match="$(cd "$(dirname "$0")" && pwd)/quiet_focus_match.py"
+binabs="$(cd "$(dirname "$bin")" && pwd)/$(basename "$bin")"
 (
   while kill -0 "$app" 2>/dev/null; do
-    front="$(lsappinfo front 2>/dev/null)"
-    front="${front%:}"  # newer lsappinfo rejects the trailing colon it prints itself
-    info="$(lsappinfo info -only name -only bundleid -only pid "$front" 2>/dev/null | tr '\n' ' ')"
-    if [ -z "$front" ] || [ -z "${info// /}" ]; then
-      echo "unknown"
-    elif printf '%s' "$info" | grep -Eq "(\"|=)Pathem\"|com\\.scarcrux\\.pathem\"|pid\"?[ ]*=[ ]*$app([^0-9]|$)"; then
-      echo "pathem $info"
-    else
-      echo "other $info"
-    fi
+    python3 -I "$match" sample "$app" "$binabs" 2>/dev/null || echo unknown
     sleep 0.2
   done
 ) >"$dir/front.log" &
@@ -64,17 +65,17 @@ wait "$app"; code=$?
 kill "$dog" 2>/dev/null; wait "$poll" 2>/dev/null
 
 samples=$(wc -l <"$dir/front.log" | tr -d ' ')
-stolen=$(grep -c '^pathem' "$dir/front.log")
-unknown=$(grep -c '^unknown' "$dir/front.log")
+stolen=$(grep -c '^steal' "$dir/front.log")
+unknown=$(grep -vc '^steal$\|^other$' "$dir/front.log")
 echo "focus: $samples samples, Pathem frontmost in $stolen, unidentified $unknown (logs: $dir)"
 grep -h "^RESULT:" "$dir/run.out" "$dir/run.err"
 grep -h "^UITEST: SKIP\|^UITEST: FAIL" "$dir/run.err" "$dir/run.out" 2>/dev/null
-if [ "$samples" -eq 0 ] || [ $(( unknown * 2 )) -gt "$samples" ]; then
-  echo "RESULT: FAIL could not identify the frontmost app (poll unreliable, nothing proven)"
-  exit 4
-fi
 if [ "$stolen" -gt 0 ]; then
   echo "RESULT: FAIL Pathem took focus in no-activate mode (defect)"
   exit 3
+fi
+if [ "$samples" -eq 0 ] || [ "$unknown" -gt 0 ]; then
+  echo "RESULT: INCONCLUSIVE could not identify the frontmost app in $unknown of $samples samples (nothing proven)"
+  exit 4
 fi
 exit "$code"
