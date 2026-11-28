@@ -280,6 +280,19 @@ if [[ $PACKAGED == 1 ]]; then
     done
     assert "requested architectures present ($ARCHS)" test -z "$missing_archs"
   fi
+  # Distribution shape (Mission 53.4): every Mach-O (app, helpers, frameworks) through lipo and
+  # codesign, architectures asserted only when ARCHS names more than one, the bundled CLI's
+  # open/reveal routing, and update-metadata structure. The self-test runs each check against
+  # negative fixtures that must fail first, so a checker that cannot go red is not trusted.
+  scenario "bundle checker negative controls" 'RESULT: PASS' "$ROOT/scripts/check_bundle.sh" self-test
+  scenario "bundle architectures and signatures" 'RESULT: PASS' "$ROOT/scripts/check_bundle.sh" bundle "$APP" "${ARCHS:-}"
+  scenario "bundled CLI open/reveal smoke" 'RESULT: PASS' "$ROOT/scripts/check_bundle.sh" cli "$APP"
+  if [[ -r "$ROOT/dist/appcast.xml" ]]; then
+    scenario "appcast against the app build" 'RESULT: PASS' "$ROOT/scripts/check_bundle.sh" appcast "$ROOT/dist/appcast.xml" "$APP"
+  else
+    printf "  %sSKIP%s  %-34s %sno dist/appcast.xml (run scripts/release.sh first); metadata controls ran above%s\n" "$yellow" "$rst" "appcast against the app build" "$dim" "$rst"
+    skip=$((skip+1))
+  fi
   scenario "release configuration-root guards" 'RESULT: PASS' "$ROOT/test/e2e/run.sh" --configuration-root-guards "$BIN" PATHEM_RELEASE_TEST
   catalog_tool="$(swift build --build-system native -c release --show-bin-path)/pathem-theme-catalog"
   scenario "packaged Themes against loopback" 'RESULT: PASS' python3 \
