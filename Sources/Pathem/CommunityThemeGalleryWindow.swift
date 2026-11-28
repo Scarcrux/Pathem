@@ -925,7 +925,7 @@ extension CommunityThemeGalleryWindow {
             try submitRevision(at: v1URL)
             try approve(v1, decision: reviews[0])
             browse()
-            NSApp.activate(ignoringOtherApps: true)
+            AutomationActivation.activate()
             panel.center()
             panel.makeKeyAndOrderFront(nil)
             defer { panel.orderOut(nil) }

@@ -25,7 +25,8 @@ extension PathemAppDelegate {
                     withTitle: tab.title, action: #selector(dockActivateTab(_:)), keyEquivalent: "")
                 item.target = self
                 item.image = NSImage(systemSymbolName: "folder", accessibilityDescription: nil)
-                item.representedObject = DockTabRef(browser: browser, left: tab.left, index: tab.index)
+                item.representedObject = DockTabRef(
+                    browser: browser, left: tab.left, index: tab.index)
             }
         }
 
@@ -36,7 +37,8 @@ extension PathemAppDelegate {
         if !recents.isEmpty {
             menu.addItem(.separator())
             let header = menu.addItem(
-                withTitle: L("dock.recentFolders", "Recent Folders"), action: nil, keyEquivalent: "")
+                withTitle: L("dock.recentFolders", "Recent Folders"), action: nil, keyEquivalent: ""
+            )
             header.isEnabled = false
             for url in recents {
                 let item = menu.addItem(
@@ -109,14 +111,14 @@ extension BrowserViewController {
         guard side.tabs.indices.contains(index) else { return }
         side.selectTab(index)
         view.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
     }
 
     /// Open a new tab on the active side and bring the window forward (Dock menu New Tab).
     func dockOpenNewTab() {
         (activeSide ?? leftTabs).newTab(duplicatingCurrent: true)
         view.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
     }
 
     /// The most recent folders (capped for the menu), for the Dock menu's Recent Folders section.
@@ -126,6 +128,6 @@ extension BrowserViewController {
     func dockOpenFolder(_ url: URL) {
         (activeSide ?? leftTabs).openTab(at: url)
         view.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
     }
 }

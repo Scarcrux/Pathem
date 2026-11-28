@@ -92,8 +92,8 @@ final class WindowManager {
             window.center()
         }
         hosts.append(Host(window: window, browser: browser))
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        window.presentForAutomation()
+        AutomationActivation.activate()
         return browser
     }
 
