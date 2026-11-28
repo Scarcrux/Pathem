@@ -2973,6 +2973,11 @@ missions = ["m-1331afb7", "m-b2532fac"]
   note = "The signed macOS 15 VM test proved plain child processes inherit Pathem’s Full Disk Access attribution. Phase 1 gates third-party helpers on an attribution self-test, verified and approved code identity, bounded process execution, and an explicit protocol handshake. Keep the opt-in gate and require XPC before the public SDK."
   issue = 0
 
+  [[mission.task]]
+    id = "t-32985c69"
+    title = "ExtensionKit spike passes on the macOS 15 VM: a sandboxed companion extension is discovered, approved and called over XPC, and is denied the protected file (EPERM) while the FDA-granted host reads it. Cause of earlier failures: AppExtension.main() returned without a listener; fixed by linking the appex with _EXExtensionMain"
+    done = true
+
   [[mission.comment]]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
