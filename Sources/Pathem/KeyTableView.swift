@@ -38,10 +38,21 @@ final class KeyTableView: NSTableView {
         FileServices.write(servicesURLs?() ?? [], to: pboard, types: types)
     }
 
+    #if DEBUG
+    nonisolated(unsafe) static var debugBypassStripeClamp = false
+    #endif
+
     /// Alternating row stripes stop at the last real row. With the inset table style AppKit
     /// keeps drawing rounded stripes down the empty part of the list (macOS 26 and 27), which
     /// read as loading placeholders for rows that will never arrive.
     override func drawBackground(inClipRect clipRect: NSRect) {
+        #if DEBUG
+        // Regression control for the ghost-band pixel test: draw as before the fix.
+        if Self.debugBypassStripeClamp {
+            if !drawThemedStripes(in: clipRect) { super.drawBackground(inClipRect: clipRect) }
+            return
+        }
+        #endif
         drawStripesOnlyBehindRows(in: clipRect) { rect in
             if !drawThemedStripes(in: rect) { super.drawBackground(inClipRect: rect) }
         }
