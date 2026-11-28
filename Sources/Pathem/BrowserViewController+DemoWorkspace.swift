@@ -11,7 +11,7 @@ extension BrowserViewController {
     func loadDemoWorkspace() {
         let layout = DemoWorkspace.build()
         FolderSizeSkipSettings.demoRoot = layout.root.path
-        view.window?.makeKeyAndOrderFront(nil)
+        view.window?.presentForAutomation()
         leftTabs.activePane?.navigate(to: layout.leftStart)
         rightTabs.activePane?.navigate(to: layout.rightStart)
         activePane?.flashStatus(
