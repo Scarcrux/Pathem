@@ -36,7 +36,7 @@ final class TrimController: NSObject {
         self.window = window
         window.title = String(format: L("trim.title", "Trim “%@”"), url.lastPathComponent)
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
 
         // The asset needs a beat to become trimmable; poll briefly, then begin (or report).
         beginWhenReady(attempts: 0)

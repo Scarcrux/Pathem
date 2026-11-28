@@ -32,8 +32,8 @@ extension BrowserViewController {
             print("RESULT: FAIL conflict prompt not delivered")
             exit(1)
         }
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        window.presentForAutomation()
+        AutomationActivation.activate()
         let ready = settle {
             LayoutMatrixGeometry.walk(content).compactMap { $0 as? NSButton }
                 .contains { $0.keyEquivalent == "\r" }
@@ -135,8 +135,8 @@ extension BrowserViewController {
                 print("TRANSIENTSURFACES: FAIL real-transfer-prompt-delivery check4")
                 return false
             }
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            window.presentForAutomation()
+            AutomationActivation.activate()
             let ready = settle {
                 LayoutMatrixGeometry.walk(content).compactMap { $0 as? NSButton }
                     .contains {

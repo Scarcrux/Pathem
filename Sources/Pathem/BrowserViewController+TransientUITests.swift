@@ -128,7 +128,7 @@ extension BrowserViewController {
         }
         // Real popover and continuation lifecycle, not just its content constructor.
         window.setContentSize(NSSize(width: 720, height: 420))
-        window.makeKeyAndOrderFront(nil)
+        window.presentForAutomation()
         var dismissed = false
         Task { @MainActor in
             let result = await cursorConfirm.ask(

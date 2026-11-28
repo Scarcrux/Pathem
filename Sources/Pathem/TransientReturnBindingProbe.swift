@@ -63,8 +63,8 @@ extension TransientSurfaceSample {
             return false
         }
         let buttons = alert.buttons
-        alert.window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        alert.window.presentForAutomation()
+        AutomationActivation.activate()
         let ready = settle {
             alert.window.defaultButtonCell === buttons[0].cell || buttons[0].keyEquivalent == "\r"
         }

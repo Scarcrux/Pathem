@@ -511,7 +511,7 @@ extension BrowserViewController {
                 nestedWindow.isReleasedWhenClosed = false
                 nestedWindow.contentViewController = nested
                 nestedWindow.setContentSize(NSSize(width: 1450, height: 980))
-                nestedWindow.makeKeyAndOrderFront(nil)
+                nestedWindow.presentForAutomation()
                 check(
                     "startup-effective-default-\(scenario)",
                     settle {

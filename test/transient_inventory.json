@@ -41,21 +41,14 @@
   },
   "ignored_counts": {
     "Sources/Pathem/BrowserViewController+AdminMode.swift": 1,
-    "Sources/Pathem/BrowserViewController+BackgroundMenuUITests.swift": 1,
-    "Sources/Pathem/BrowserViewController+DialogLayoutUITests.swift": 7,
-    "Sources/Pathem/BrowserViewController+FileSearchUITests.swift": 1,
-    "Sources/Pathem/BrowserViewController+FinderUITests.swift": 1,
+    "Sources/Pathem/BrowserViewController+DialogLayoutUITests.swift": 5,
     "Sources/Pathem/BrowserViewController+LayoutMatrixTests.swift": 2,
     "Sources/Pathem/BrowserViewController+OpenerUITests.swift": 2,
-    "Sources/Pathem/BrowserViewController+OperationStabilityUITests.swift": 2,
-    "Sources/Pathem/BrowserViewController+SettingsDefaultsUITests.swift": 2,
-    "Sources/Pathem/BrowserViewController+SidebarTransferUITests.swift": 1,
+    "Sources/Pathem/BrowserViewController+OperationStabilityUITests.swift": 1,
+    "Sources/Pathem/BrowserViewController+SettingsDefaultsUITests.swift": 1,
     "Sources/Pathem/BrowserViewController+SmokeTest.swift": 2,
-    "Sources/Pathem/BrowserViewController+TransientConflictTests.swift": 2,
-    "Sources/Pathem/BrowserViewController+TransientSurfaceTests.swift": 1,
-    "Sources/Pathem/BrowserViewController+TransientUITests.swift": 5,
-    "Sources/Pathem/BrowserViewController+UIAutomation.swift": 1,
-    "Sources/Pathem/BrowserViewController+ViewOptionsUITests.swift": 4,
+    "Sources/Pathem/BrowserViewController+TransientUITests.swift": 4,
+    "Sources/Pathem/BrowserViewController+ViewOptionsUITests.swift": 1,
     "Sources/Pathem/CleanupController.swift": 1,
     "Sources/Pathem/CommunityThemeGalleryWindow.swift": 1,
     "Sources/Pathem/FolderTreeController.swift": 1,
@@ -63,11 +56,11 @@
     "Sources/Pathem/PathemApp.swift": 10,
     "Sources/Pathem/SidebarController.swift": 1,
     "Sources/Pathem/TransientPresentationProbe.swift": 2,
-    "Sources/Pathem/TransientReturnBindingProbe.swift": 2,
+    "Sources/Pathem/TransientReturnBindingProbe.swift": 1,
     "Sources/Pathem/TransientSurfaceFullAlerts.swift": 1,
-    "Sources/Pathem/TransientSurfaceFullFactories.swift": 6,
-    "Sources/Pathem/TransientSurfaceFullMounts.swift": 7,
-    "Sources/Pathem/TransientSurfaceSample.swift": 10
+    "Sources/Pathem/TransientSurfaceFullFactories.swift": 3,
+    "Sources/Pathem/TransientSurfaceFullMounts.swift": 5,
+    "Sources/Pathem/TransientSurfaceSample.swift": 8
   },
   "sites": {
     "Sources/Pathem/BrowserViewController+AdminMode.swift:52:27:presentSheet": {
@@ -953,17 +946,6 @@
       ],
       "reason": "Organization review list and destination controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
-    "Sources/Pathem/PathemApp.swift:427:9:makeKeyAndOrderFront": {
-      "class": "A",
-      "kind": "custom window",
-      "custom_content": true,
-      "destructive": false,
-      "default_destructive_intended": false,
-      "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init"
-      ],
-      "reason": "Primary browser window, covered by task 2. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
-    },
     "Sources/Pathem/PhotosBrowserController.swift:37:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "custom window",
@@ -1139,17 +1121,6 @@
         "Sources/Pathem/UndoHistoryController.swift:21:17:NSPanel"
       ],
       "reason": "Undo history rows and navigation controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
-    },
-    "Sources/Pathem/WindowManager.swift:95:9:makeKeyAndOrderFront": {
-      "class": "A",
-      "kind": "custom window",
-      "custom_content": true,
-      "destructive": false,
-      "default_destructive_intended": false,
-      "builders": [
-        "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
-      ],
-      "reason": "Secondary browser window, covered by task 2. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
     "Sources/Pathem/XattrController.swift:35:9:makeKeyAndOrderFront": {
       "class": "A",
@@ -2846,6 +2817,18 @@
       ],
       "reason": "Name-this-preset alert with one text-field accessory, shown over the filter sheet. Cancel saves nothing.",
       "coverage_status": "Source review only; native coverage pending."
+    },
+    "Sources/Pathem/AutomationActivation.swift:39:13:makeKeyAndOrderFront": {
+      "class": "A",
+      "kind": "custom window",
+      "custom_content": true,
+      "destructive": false,
+      "default_destructive_intended": false,
+      "builders": [
+        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
+      ],
+      "reason": "Primary browser window, covered by task 2. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     }
   },
   "implicit_builders": {

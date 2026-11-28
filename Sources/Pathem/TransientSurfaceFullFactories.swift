@@ -515,7 +515,7 @@ extension TransientSurfaceSample {
                 emit(cell, 0, false, "owned fixture unavailable")
                 return
             }
-            host.makeKeyAndOrderFront(nil)
+            host.presentForAutomation()
             if let pane = browser.leftTabs.activePane { host.makeFirstResponder(pane.keyView) }
             let responder = host.firstResponder.map(ObjectIdentifier.init)
             let before = windows()
@@ -528,8 +528,8 @@ extension TransientSurfaceSample {
             if entry.sheet {
                 object.alert!.beginSheetModal(for: host) { state.response = $0 }
                 if settle({ object.window.isVisible && object.window.sheetParent === self.host }) {
-                    object.window.makeKeyAndOrderFront(nil)
-                    NSApp.activate(ignoringOtherApps: true)
+                    object.window.presentForAutomation()
+                    AutomationActivation.activate()
                     _ = settle {
                         object.buttons.contains {
                             $0.cell === object.window.defaultButtonCell || $0.keyEquivalent == "\r"
@@ -570,8 +570,8 @@ extension TransientSurfaceSample {
                                 })
                             else { return }
                         }
-                        object.window.makeKeyAndOrderFront(nil)
-                        NSApp.activate(ignoringOtherApps: true)
+                        object.window.presentForAutomation()
+                        AutomationActivation.activate()
                         self.trace(
                             "TSAMPLE: MODAL-READY cell=\(cell) key=\(object.window.isKeyWindow) default=\(object.window.defaultButtonCell != nil) modal=\(NSApp.modalWindow === object.window)"
                         )

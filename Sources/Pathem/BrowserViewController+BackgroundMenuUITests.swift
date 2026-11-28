@@ -50,7 +50,7 @@ extension BrowserViewController {
             finish()
         }
         window.setContentSize(NSSize(width: 1200, height: 820))
-        window.makeKeyAndOrderFront(nil)
+        window.presentForAutomation()
         pane.navigate(to: root)
         inactive.navigate(to: otherFolder)
         check(

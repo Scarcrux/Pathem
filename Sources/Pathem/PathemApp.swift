@@ -424,7 +424,7 @@ enum PathemApp {
             exit(1)
         }
         #endif
-        window.makeKeyAndOrderFront(nil)
+        window.presentForAutomation()
         app.activate(ignoringOtherApps: true)
         delegate.vpnStatusItem = VPNStatusItem()  // shows only while VPN binding is enabled
         // Offer a relaunch if a newer build gets installed under us (a `make install` under a
@@ -524,7 +524,7 @@ enum PathemApp {
         if viewShot {
             window.setContentSize(NSSize(width: 1280, height: 800))
             window.center()
-            NSApp.activate(ignoringOtherApps: true)  // key window = colored traffic lights in captures
+            AutomationActivation.activate()  // key window = colored traffic lights in captures
             let files = demoLayout.map { $0.root.appendingPathComponent("Downloads") } ?? start
             let photos = demoLayout.map { $0.root.appendingPathComponent("Photos") } ?? start
             let code = demoLayout.map { $0.root.appendingPathComponent("Projects") } ?? start
@@ -620,7 +620,7 @@ enum PathemApp {
                 browser.debugSetActiveViewMode(.list)
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 26.5) {
-                NSApp.activate(ignoringOtherApps: true)  // colored traffic lights, when macOS allows it
+                AutomationActivation.activate()  // colored traffic lights, when macOS allows it
                 browser.debugRepaintAll()  // clear ghost pixels from the split move and mode swaps
             }
             DispatchQueue.main.asyncAfter(deadline: .now() + 27.0) {
@@ -992,7 +992,7 @@ enum PathemApp {
                 browser.debugStageSiteShot(shot, demo: demoLayout) {
                     // An inactive window is captured with grey traffic lights and dimmed text.
                     DispatchQueue.main.asyncAfter(deadline: .now() + settle - 0.6) {
-                        NSApp.activate(ignoringOtherApps: true)
+                        AutomationActivation.activate()
                         window.makeKeyAndOrderFront(nil)
                     }
                     DispatchQueue.main.asyncAfter(deadline: .now() + settle) {

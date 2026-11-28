@@ -849,7 +849,7 @@ extension TransientSurfaceSample {
                 emit(cell, 0, false, "owned selection not delivered")
                 return
             }
-            host.makeKeyAndOrderFront(nil)
+            host.presentForAutomation()
             host.makeFirstResponder(focus)
             let responder = host.firstResponder.map(ObjectIdentifier.init)
             do {
@@ -885,8 +885,8 @@ extension TransientSurfaceSample {
                 withExtendedLifetime(owner) {}
                 return
             }
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            window.presentForAutomation()
+            AutomationActivation.activate()
             let keyReady = settle {
                 guard let alert = TransientPresentationProbe.current, alert.window === window else {
                     return window.isVisible

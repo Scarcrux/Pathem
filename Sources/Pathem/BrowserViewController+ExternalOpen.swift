@@ -16,7 +16,7 @@ extension BrowserViewController {
         // Bring the window up first: on a cold Finder-launch open, presentViewer's makeFirstResponder
         // is a no-op until the window is attached, which would leave the viewer overlay inert.
         view.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
         if isDir.boolValue {
             activePane?.navigate(to: url)
         } else if url.pathExtension.lowercased() == "torrent" {
@@ -42,7 +42,7 @@ extension BrowserViewController {
             return
         }
         view.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
         guard !isDir.boolValue, DocumentPreviewView.isViewable(url) else {
             revealExternalItem(url)
             presentInfo(
@@ -71,7 +71,7 @@ extension BrowserViewController {
             return
         }
         view.window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
         activePane?.reveal(url)  // navigate to the parent and select the item (file or folder)
     }
 }

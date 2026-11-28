@@ -29,7 +29,7 @@ extension BrowserViewController {
         guard let window = view.window, let pane = activePane else {
             return [("search-has-window", false, "")]
         }
-        window.makeKeyAndOrderFront(nil)
+        window.presentForAutomation()
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("pathem-search-ui-\(UUID())")
         defer { try? fm.removeItem(at: root) }
