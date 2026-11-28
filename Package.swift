@@ -74,6 +74,10 @@ let package = Package(
             exclude: ["placeholder"]
         ),
 
+        // Offscreen pixel tests for app views (ghost stripe bands). No app launch, no window server
+        // drawing: views render into bitmaps.
+        .testTarget(name: "PathemAppTests", dependencies: ["Pathem"]),
+
         // Shared package conformance/native recorder checks run in the normal gate.
         .testTarget(
             name: "GestureSupportTests",
