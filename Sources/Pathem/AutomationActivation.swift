@@ -52,3 +52,50 @@ extension NSWindow {
     @MainActor
     func presentForAutomation() { AutomationActivation.present(self) }
 }
+
+#if DEBUG
+/// Launch-focus tracer (PATHEM_FOCUS_TRACE=1): one stderr line per stage with a wall-clock
+/// timestamp, `NSApp.isActive` and the system's frontmost application, plus workspace and
+/// application activation notifications, so the first moment Pathem becomes active or frontmost
+/// can be matched to the code that ran just before it.
+enum FocusTrace {
+    static let enabled = ProcessInfo.processInfo.environment["PATHEM_FOCUS_TRACE"] == "1"
+    nonisolated(unsafe) private static var observers: [NSObjectProtocol] = []
+
+    @MainActor
+    static func log(_ stage: String) {
+        guard enabled else { return }
+        let front = NSWorkspace.shared.frontmostApplication?.localizedName ?? "none"
+        let line = String(
+            format: "FOCUSTRACE %.3f %@ isActive=%@ policy=%d front=%@\n",
+            Date().timeIntervalSince1970, stage, NSApp.isActive ? "true" : "false",
+            NSApp.activationPolicy().rawValue, front)
+        FileHandle.standardError.write(Data(line.utf8))
+    }
+
+    @MainActor
+    static func install() {
+        guard enabled, observers.isEmpty else { return }
+        let nc = NotificationCenter.default
+        observers.append(
+            nc.addObserver(
+                forName: NSApplication.didBecomeActiveNotification, object: nil, queue: nil
+            ) { _ in MainActor.assumeIsolated { log("didBecomeActive") } })
+        observers.append(
+            nc.addObserver(forName: NSWindow.didBecomeKeyNotification, object: nil, queue: nil) {
+                _ in MainActor.assumeIsolated { log("windowDidBecomeKey") }
+            })
+        observers.append(
+            NSWorkspace.shared.notificationCenter.addObserver(
+                forName: NSWorkspace.didActivateApplicationNotification, object: nil, queue: nil
+            ) { note in
+                let app =
+                    note.userInfo?[NSWorkspace.applicationUserInfoKey] as? NSRunningApplication
+                let mine = app?.processIdentifier == ProcessInfo.processInfo.processIdentifier
+                MainActor.assumeIsolated {
+                    log("workspaceDidActivate(\(mine ? "pathem" : app?.localizedName ?? "?"))")
+                }
+            })
+    }
+}
+#endif
