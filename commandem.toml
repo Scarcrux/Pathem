@@ -2355,6 +2355,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "pathem.app wordmark now uses the gold em (#f5b041 dark, #9a5b00 light) to match scarcrux.com's product-name accent, which is sampled from the app icon's gold P. Verified in headless Chrome renders in both modes."
     at = "2026-11-27T13:58:38Z"
 
+  [[mission.comment]]
+    text = "Task 53.61 (TS-F2, Reclaim Space Delete Now default) closed: Superseded by 53.60 owner ruling 2026-11-15; Return deletes, no change. Source re-verified 2026-11-28: Delete Permanently remains the first (Return) button."
+    at = "2026-11-28T12:25:55Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
@@ -2454,7 +2458,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
 [[mission]]
   id = "m-1331afb7"
   title = "Finder view options and settings parity"
-  status = "now"
+  status = "done"
   note = "Trigger: owner compared Finder View Options with Pathem and requested all nine audited gaps addressed. Evidence: list columns exclude Date Added/tags/cloud/shared/version metadata; format model omits per-folder typography/date/icons/columns; ordinary rename lacks suggestions and extension warning; no opt-in aged Trash cleanup. Scope: consolidated options, scoped persistence, supported metadata with honest unavailable states, Library visibility, icon controls, safe rename and opt-in cleanup. Relative dates remain default; owner files/Trash must not be used as mutation fixtures."
   campaign = "A power-user Finder replacement people trust and switch to"
   issue = 0
@@ -2511,6 +2515,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Task 4 done 2026-11-15 on main 00f2caf: make ci exit 0. 826 Swift tests in 168 suites pass; product E2E 67 passed, 1 skipped (browser flow pixels: cached pixels rejected, native appearance unverified, the standing skip), 0 failed; packaged 14/14. First run of the day was 66/1/1: search-no-matches failed because Spotlight indexing is disabled on this Mac (mdutil: Indexing disabled) and the check assumed it was on; check fixed in 0fee551, product unchanged. Not covered on this machine as a result: the indexed-document half of content search."
     at = "2026-11-15T13:15:47Z"
+
+  [[mission.comment]]
+    text = "Completed 2026-11-28: all 5 tasks done; Finder view options and settings parity shipped."
+    at = "2026-11-28T12:25:56Z"
 
 [[mission]]
   id = "m-51d5dc66"
