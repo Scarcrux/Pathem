@@ -90,6 +90,27 @@ extension BrowserViewController {
         globalSearchController.debugPanel.cancelOperation(nil)
         searchButton.performClick(nil)
         check("toolbar-opens-same-search", globalSearchController.debugPanel.isVisible)
+        // Filename-first is the default on every presentation: a previous Contents/This Mac
+        // choice, non-recursive toggle and keyword must not carry into the next session.
+        globalSearchController.debugSetMode(.contents)
+        globalSearchController.debugSetScope(index: 1)
+        globalSearchController.debugSetSubfolders(false)
+        check(
+            "toolbar-reopen-control-state-was-changed",
+            globalSearchController.debugMode.indexOfSelectedItem == 1
+                && globalSearchController.debugScope.indexOfSelectedItem == 1
+                && globalSearchController.debugSubfolders.state == .off)
+        globalSearchController.debugPanel.cancelOperation(nil)
+        searchButton.performClick(nil)
+        check(
+            "toolbar-reopen-resets-to-filename-first-defaults",
+            globalSearchController.debugPanel.isVisible
+                && globalSearchController.debugMode.indexOfSelectedItem == 0
+                && globalSearchController.debugScope.indexOfSelectedItem == 0
+                && globalSearchController.debugSubfolders.state == .on
+                && globalSearchController.debugField.stringValue.isEmpty,
+            "mode=\(globalSearchController.debugMode.indexOfSelectedItem) scope=\(globalSearchController.debugScope.indexOfSelectedItem) kw=\(globalSearchController.debugField.stringValue)"
+        )
         globalSearchController.debugPanel.cancelOperation(nil)
 
         var opened: URL?
