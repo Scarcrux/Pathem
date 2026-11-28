@@ -927,7 +927,7 @@ extension CommunityThemeGalleryWindow {
             browse()
             AutomationActivation.activate()
             panel.center()
-            panel.makeKeyAndOrderFront(nil)
+            panel.presentForAutomation()
             defer { panel.orderOut(nil) }
             RunLoop.main.run(until: Date().addingTimeInterval(0.2))
             try galleryCheck(

@@ -26,6 +26,12 @@ repos:
         entry: xcrun --toolchain XcodeDefault swift-format format --in-place --configuration .swift-format
         language: system
         files: \.swift$
+      - id: activation-calls
+        name: no bare activation or key-window calls outside AutomationActivation
+        entry: bash -c 'python3 scripts/check_activation_calls.py && python3 test/check_activation_calls_test.py && python3 test/quiet_focus_match_test.py'
+        language: system
+        pass_filenames: false
+        files: ^(Sources/Pathem/|scripts/check_activation_calls\.py$|scripts/quiet_focus_match\.py$|test/check_activation_calls_test\.py$|test/quiet_focus_match_test\.py$)
       - id: gesture-support-pin
         name: shared gesture package pin
         entry: python3 vendor/GestureSupport/verify.py
