@@ -163,7 +163,14 @@ enum PathemApp {
         // deliver a fatal signal; the remote runner handles the error instead.
         signal(SIGPIPE, SIG_IGN)
         let app = NSApplication.shared
+        #if DEBUG
+        FocusTrace.install()
+        FocusTrace.log("before setActivationPolicy")
+        #endif
         app.setActivationPolicy(.regular)
+        #if DEBUG
+        FocusTrace.log("after setActivationPolicy")
+        #endif
         let updater = UpdaterController()
         app.mainMenu = makeMainMenu(updater: updater)
 
@@ -424,8 +431,17 @@ enum PathemApp {
             exit(1)
         }
         #endif
+        #if DEBUG
+        FocusTrace.log("before launch present")
+        #endif
         window.presentForAutomation()
-        app.activate(ignoringOtherApps: true)
+        #if DEBUG
+        FocusTrace.log("after launch present")
+        #endif
+        AutomationActivation.activate(app)  // a bare app.activate here stole focus in no-activate mode
+        #if DEBUG
+        FocusTrace.log("after launch activate")
+        #endif
         delegate.vpnStatusItem = VPNStatusItem()  // shows only while VPN binding is enabled
         // Offer a relaunch if a newer build gets installed under us (a `make install` under a
         // running process). Silent under automation launches (smoke / screenshot / test), which
