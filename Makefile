@@ -38,7 +38,7 @@ export PATH := $(XCODE_SWIFT_BIN):$(PATH)
 endif
 SWIFTPM_FLAGS ?= --build-system native
 
-.PHONY: preflight build run test gate-a gate-a-demo smoke ui-test e2e e2e-app e2e-env release-safety release-safety-controls ci app install watch watch-install icon dev-cert fmt clean
+.PHONY: preflight build run test gate-a gate-a-demo smoke ui-test ui-test-quiet e2e e2e-app e2e-env release-safety release-safety-controls ci app install watch watch-install icon dev-cert fmt clean
 
 preflight:
 	scripts/toolchain_preflight.sh
@@ -95,6 +95,14 @@ smoke: preflight
 # geometry (interaction/scroll bugs the headless smoke can't see). Prints UITEST/RESULT lines.
 ui-test: preflight
 	PATHEM_UI_TEST=1 "$(XCODE_SWIFT)" run $(SWIFTPM_FLAGS) Pathem
+
+# The same suite without ever taking keyboard focus (PATHEM_NO_ACTIVATE=1): safe to run on a
+# machine someone is using. Samples the frontmost app for the whole run and fails if Pathem is
+# ever frontmost. Checks tagged vm-only (they need a real key window) are SKIPped and counted in
+# the RESULT line; run them in the Tart VM. The release gate (`make ci`) stays activating.
+ui-test-quiet: preflight
+	"$(XCODE_SWIFT)" build $(SWIFTPM_FLAGS)
+	PATHEM_BIN="$$("$(XCODE_SWIFT)" build $(SWIFTPM_FLAGS) --show-bin-path)/Pathem" scripts/ui_test_quiet.sh PATHEM_UI_TEST 300
 
 # Blackbox end-to-end: launch the real product and assert behavior from the outside.
 e2e: preflight

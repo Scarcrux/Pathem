@@ -15,9 +15,16 @@ extension BrowserViewController {
         // while CI is exercising its disposable file fixtures.
         let pasteboard = NSPasteboard.withUniqueName()
         debugFilePasteboard = pasteboard
-        var results: [(name: String, ok: Bool, detail: String)] = []
-        func check(_ name: String, _ ok: Bool, _ detail: String = "") {
-            results.append((name, ok, detail))
+        var results: [(name: String, ok: Bool, detail: String, skipped: Bool)] = []
+        /// `vmOnly` marks a check that needs a real key window or app activation. In no-activate
+        /// mode (PATHEM_NO_ACTIVATE=1) it is reported as SKIP, never PASS or FAIL; otherwise it runs
+        /// exactly as before.
+        func check(_ name: String, _ ok: Bool, _ detail: String = "", vmOnly: Bool = false) {
+            if vmOnly && AutomationActivation.isNoActivate {
+                results.append((name, false, AutomationActivation.vmOnlyReason, true))
+            } else {
+                results.append((name, ok, detail, false))
+            }
         }
 
         // A tall, key, on-screen window so scroll/visibility assertions are meaningful. PATHEM_UI_TEST
@@ -25,9 +32,15 @@ extension BrowserViewController {
         // squish the list (the trap that made the ad-hoc probes give a 100px-tall pane).
         if let window = view.window {
             window.setContentSize(NSSize(width: 1200, height: 820))
-            window.makeKeyAndOrderFront(nil)
+            window.presentForAutomation()
         }
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
+        if AutomationActivation.isNoActivate {
+            FileHandle.standardError.write(
+                Data(
+                    "NOACT isActive=\(NSApp.isActive) isKey=\(view.window?.isKeyWindow ?? false)\n"
+                        .utf8))
+        }
         pumpRunLoop(0.4)
 
         let fm = FileManager.default
@@ -644,7 +657,8 @@ extension BrowserViewController {
                 let a2 = activePane?.debugIconScale ?? -1
                 check(
                     "icon-zoom-real-dispatch-list-focused-then-switch", a1 > a0 && a2 < a1,
-                    "firstResponder=\(frA) keys=\(countA)->\((activePane?.debugIconKeyView as? KeyCollectionView)?.debugKeyDownCount ?? -1) scale \(a0) -> \(a1) -> \(a2)"
+                    "firstResponder=\(frA) keys=\(countA)->\((activePane?.debugIconKeyView as? KeyCollectionView)?.debugKeyDownCount ?? -1) scale \(a0) -> \(a1) -> \(a2)",
+                    vmOnly: true
                 )
                 setActiveViewMode(.list)
                 pumpRunLoop(0.3)
@@ -659,7 +673,8 @@ extension BrowserViewController {
                 let b1 = activePane?.debugIconScale ?? -1
                 check(
                     "icon-zoom-real-dispatch-nothing-focused-then-switch", b1 > b0,
-                    "firstResponder=\(frB) keys=\(countB)->\((activePane?.debugIconKeyView as? KeyCollectionView)?.debugKeyDownCount ?? -1) scale \(b0) -> \(b1)"
+                    "firstResponder=\(frB) keys=\(countB)->\((activePane?.debugIconKeyView as? KeyCollectionView)?.debugKeyDownCount ?? -1) scale \(b0) -> \(b1)",
+                    vmOnly: true
                 )
             } else {
                 check("icon-zoom-in-cmd-equals", false, "no icon key view")
@@ -720,14 +735,19 @@ extension BrowserViewController {
         debugFilePasteboard = nil
         pasteboard.releaseGlobally()
         for r in results {
+            let verdict = r.skipped ? "SKIP" : (r.ok ? "PASS" : "FAIL")
+            let detail = r.skipped ? "(\(r.detail))" : r.detail
             FileHandle.standardError.write(
-                Data("UITEST: \(r.ok ? "PASS" : "FAIL")  \(r.name)  \(r.detail)\n".utf8))
+                Data("UITEST: \(verdict)  \(r.name)  \(detail)\n".utf8))
         }
-        let passed = results.filter(\.ok).count
-        let allPass = passed == results.count
+        let skipped = results.filter(\.skipped).count
+        let passed = results.filter { $0.ok && !$0.skipped }.count
+        let failed = results.count - skipped - passed
         FileHandle.standardError.write(
-            Data("RESULT: \(allPass ? "PASS" : "FAIL")  (\(passed)/\(results.count))\n".utf8))
-        exit(allPass ? 0 : 1)
+            Data(
+                "RESULT: \(AutomationActivation.summary(pass: passed, fail: failed, skip: skipped))\n"
+                    .utf8))
+        exit(failed == 0 ? 0 : 1)
     }
 
     /// Run the main run loop for `seconds`, letting queued main-actor work (async listing reloads,

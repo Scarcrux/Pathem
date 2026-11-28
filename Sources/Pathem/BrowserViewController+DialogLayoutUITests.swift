@@ -120,7 +120,7 @@ extension BrowserViewController {
                 styleMask: [.titled, .closable], backing: .buffered, defer: false)
             host.isReleasedWhenClosed = false
             host.appearance = NSAppearance(named: appearance)
-            host.makeKeyAndOrderFront(nil)
+            host.presentForAutomation()
             defer { host.orderOut(nil) }
             for (nameIndex, original) in names.enumerated() {
                 for offersSuggestions in [false, true] {
@@ -234,7 +234,7 @@ extension BrowserViewController {
                 rowWindow.isReleasedWhenClosed = false
                 rowWindow.appearance = NSAppearance(named: appearance)
                 rowWindow.contentView = container
-                rowWindow.makeKeyAndOrderFront(nil)
+                rowWindow.presentForAutomation()
                 container.layoutSubtreeIfNeeded()
                 check(
                     "dialog-connection-path-\(appearance.rawValue)-\(index)-contained",

@@ -20,7 +20,10 @@ final class SlideshowController: NSObject {
     /// does nothing if there are no images.
     func start(urls: [URL], startAt: Int = 0) {
         let images = urls.filter { BrowserViewController.isImageName($0.lastPathComponent) }
-        guard !images.isEmpty else { NSSound.beep(); return }
+        guard !images.isEmpty else {
+            NSSound.beep()
+            return
+        }
         self.urls = images
         index = min(max(startAt, 0), images.count - 1)
         present()
@@ -38,7 +41,7 @@ final class SlideshowController: NSObject {
         self.window = window
         window.setFrame(frame, display: true)
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
         window.makeFirstResponder(window.contentView)
     }
 
@@ -131,7 +134,8 @@ final class SlideshowController: NSObject {
         DispatchQueue.global(qos: .userInitiated).async { [weak self] in
             let image = NSImage(contentsOf: url)
             DispatchQueue.main.async {
-                guard let self, self.urls.indices.contains(self.index), self.urls[self.index] == url else { return }
+                guard let self, self.urls.indices.contains(self.index), self.urls[self.index] == url
+                else { return }
                 self.imageView.image = image
             }
         }
@@ -139,7 +143,8 @@ final class SlideshowController: NSObject {
 
     private func updateCounter() {
         let state = isPlaying ? "▶" : "❚❚"
-        counter.stringValue = "\(state)   \(index + 1) / \(urls.count)   ·   \(urls[safe: index]?.lastPathComponent ?? "")"
+        counter.stringValue =
+            "\(state)   \(index + 1) / \(urls.count)   ·   \(urls[safe: index]?.lastPathComponent ?? "")"
     }
 
     func close() {

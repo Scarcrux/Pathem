@@ -35,7 +35,7 @@ final class PhotosBrowserController: NSObject, NSTableViewDataSource, NSTableVie
         defaultExportDirectory = exportDirectory
         if window == nil { buildWindow() }
         window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
         loadOrRequestAccess()
     }
 

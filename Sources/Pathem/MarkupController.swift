@@ -9,7 +9,8 @@ final class MarkupController: NSObject {
     private var window: NSWindow?
     private let canvas = MarkupCanvas()
     private let colorWell = NSColorWell()
-    private let widthSlider = NSSlider(value: 4, minValue: 1, maxValue: 24, target: nil, action: nil)
+    private let widthSlider = NSSlider(
+        value: 4, minValue: 1, maxValue: 24, target: nil, action: nil)
     private var sourceURL: URL?
     private var sourceImage: NSImage?
     /// Called with the new file after a successful save.
@@ -33,7 +34,7 @@ final class MarkupController: NSObject {
         self.window = window
         window.title = String(format: L("markup.title", "Markup: %@"), url.lastPathComponent)
         window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
         window.makeFirstResponder(canvas)
     }
 
@@ -48,7 +49,8 @@ final class MarkupController: NSObject {
             window?.orderOut(nil)
             onSaved?(out)
         } else {
-            onFailed?(result.error ?? L("markup.saveFailed", "Couldn’t render the marked-up image."))
+            onFailed?(
+                result.error ?? L("markup.saveFailed", "Couldn’t render the marked-up image."))
         }
     }
 
@@ -81,7 +83,8 @@ final class MarkupController: NSObject {
         sourceImage = image
         canvas.reset(imageSize: image.size, background: image)
         canvas.debugAddStroke(
-            [NSPoint(x: 0, y: 0), NSPoint(x: image.size.width, y: image.size.height)], color: .systemRed, width: 5)
+            [NSPoint(x: 0, y: 0), NSPoint(x: image.size.width, y: image.size.height)],
+            color: .systemRed, width: 5)
         return renderAndSave().url
     }
 
@@ -118,11 +121,14 @@ final class MarkupController: NSObject {
         widthSlider.target = self
         widthSlider.action = #selector(widthChanged)
         widthSlider.widthAnchor.constraint(equalToConstant: 120).isActive = true
-        let undoButton = NSButton(title: L("markup.undo", "Undo Stroke"), target: self, action: #selector(undo))
+        let undoButton = NSButton(
+            title: L("markup.undo", "Undo Stroke"), target: self, action: #selector(undo))
         undoButton.bezelStyle = .rounded
-        let cancelButton = NSButton(title: L("common.cancel", "Cancel"), target: self, action: #selector(cancel))
+        let cancelButton = NSButton(
+            title: L("common.cancel", "Cancel"), target: self, action: #selector(cancel))
         cancelButton.bezelStyle = .rounded
-        let saveButton = NSButton(title: L("markup.save", "Save a Copy"), target: self, action: #selector(save))
+        let saveButton = NSButton(
+            title: L("markup.save", "Save a Copy"), target: self, action: #selector(save))
         saveButton.bezelStyle = .rounded
         saveButton.keyEquivalent = "\r"
         let bar = NSStackView(views: [
@@ -187,7 +193,9 @@ private final class MarkupCanvas: NSView {
     }
 
     override func mouseDown(with event: NSEvent) {
-        current = Stroke(points: [convert(event.locationInWindow, from: nil)], color: strokeColor, width: strokeWidth)
+        current = Stroke(
+            points: [convert(event.locationInWindow, from: nil)], color: strokeColor,
+            width: strokeWidth)
     }
     override func mouseDragged(with event: NSEvent) {
         current?.points.append(convert(event.locationInWindow, from: nil))

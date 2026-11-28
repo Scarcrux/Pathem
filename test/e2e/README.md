@@ -20,6 +20,29 @@ test/e2e/run.sh --packaged
 `run.sh` exits non-zero if any scenario fails; SKIP (e.g. AI unavailable on this Mac)
 does not fail the suite.
 
+## No-activate runs (never take keyboard focus)
+
+`make e2e` and the release gate launch the app in the normal, activating mode: it becomes the key
+window and takes the keyboard. On a machine someone is using, run a suite without activation:
+
+```bash
+make ui-test-quiet                      # PATHEM_UI_TEST with PATHEM_NO_ACTIVATE=1
+scripts/ui_test_quiet.sh PATHEM_UI_TEST 300   # any suite flag; extra VAR=value args follow
+```
+
+`PATHEM_NO_ACTIVATE=1` (DEBUG builds only) routes every activation and key-window request in the
+launch path and the UI harnesses through `AutomationActivation`: no `NSApp.activate`, and
+`orderFrontRegardless` instead of `makeKeyAndOrderFront`. The window stays on screen so real
+drawing and geometry checks still work. `scripts/ui_test_quiet.sh` samples the frontmost app every
+0.2 s for the whole run and fails if Pathem is ever frontmost.
+
+Checks that need a real key window (real `NSApp.sendEvent` key dispatch, first-responder
+routing) are tagged `vmOnly: true` in the suite's `check` helper. In no-activate mode they are
+reported as `SKIP (vm-only: needs key window)`, never PASS or FAIL, and the RESULT line counts
+them: `RESULT: PASS (pass=47 fail=0 skip=2 total=49)`. Run those in the Tart VM in normal mode,
+where they run exactly as before. A PASS with skips is not a full pass. The release gate keeps
+running in activating mode on the release machine or in the VM.
+
 ## Scenarios
 
 | Scenario | Switch | Asserts |

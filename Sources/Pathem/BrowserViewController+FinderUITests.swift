@@ -31,8 +31,8 @@ extension BrowserViewController {
             finish()
         }
         window.setContentSize(NSSize(width: 1200, height: 820))
-        window.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        window.presentForAutomation()
+        AutomationActivation.activate()
         let fm = FileManager.default
         let root = fm.temporaryDirectory.appendingPathComponent("pathem-finder-ui-\(UUID())")
         let source = root.appendingPathComponent("source.txt")
