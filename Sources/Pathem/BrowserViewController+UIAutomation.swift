@@ -35,6 +35,7 @@ extension BrowserViewController {
             window.presentForAutomation()
         }
         AutomationActivation.activate()
+        FocusTrace.log("harness start")
         if AutomationActivation.isNoActivate {
             FileHandle.standardError.write(
                 Data(
