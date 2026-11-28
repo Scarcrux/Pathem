@@ -38,7 +38,7 @@ extension BrowserViewController {
             pane.debugWillApplyListing = nil
         }
         window.setContentSize(NSSize(width: 1100, height: 700))
-        window.makeKeyAndOrderFront(nil)
+        window.presentForAutomation()
         setActiveSide(leftTabs, pane: pane)
         do {
             let source = try folder("source")

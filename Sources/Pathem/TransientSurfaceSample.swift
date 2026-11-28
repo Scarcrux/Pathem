@@ -713,7 +713,7 @@ final class TransientSurfaceSample {
             "predicate-file-opening", 0, openerControl,
             "documented opener interception delivered; unexpected requests remain red")
         host.contentView!.addSubview(focus)
-        host.makeKeyAndOrderFront(nil)
+        host.presentForAutomation()
         host.makeFirstResponder(focus)
         trace(
             "TSAMPLE: START language=\(language) preferred=\(Locale.preferredLanguages) cancel=\(L("common.cancel", "missing")) pilot=\(pilot) injection=\(injection)"
@@ -936,8 +936,8 @@ final class TransientSurfaceSample {
                     trace("TSAMPLE: CORE-SITE cell=\(cell) cycle=\(cycle) site=\(site)")
                 }
             }
-            window.makeKeyAndOrderFront(nil)
-            NSApp.activate(ignoringOtherApps: true)
+            window.presentForAutomation()
+            AutomationActivation.activate()
             let nativeReady = settle {
                 let actions =
                     alert?.buttons

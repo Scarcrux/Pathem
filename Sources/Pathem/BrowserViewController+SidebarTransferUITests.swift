@@ -154,7 +154,7 @@ extension BrowserViewController {
                         path: root.appendingPathComponent("missing").path),
                 ])
         ])
-        window.makeKeyAndOrderFront(nil)
+        window.presentForAutomation()
         pane.navigate(to: source)
         check("listing-delivered", settle { pane.debugHasEntry("sample.txt") })
         pane.debugSelectNames(["sample.txt"])

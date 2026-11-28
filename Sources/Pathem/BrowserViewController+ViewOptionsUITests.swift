@@ -12,7 +12,7 @@ extension BrowserViewController {
             controller.relative.state == .on && controller.format.options.dateDisplay == .relative)
         controller.alert.layout()
         let inspector = controller.alert.window
-        inspector.makeKeyAndOrderFront(nil)
+        inspector.presentForAutomation()
         inspector.contentView?.layoutSubtreeIfNeeded()
         if let scroll = controller.alert.accessoryView as? NSScrollView,
             let document = scroll.documentView
@@ -182,7 +182,7 @@ extension BrowserViewController {
             contentRect: NSRect(x: 0, y: 0, width: 800, height: 500), styleMask: [.titled],
             backing: .buffered, defer: false)
         metadataHost.contentView = list.scrollView
-        metadataHost.makeKeyAndOrderFront(nil)
+        metadataHost.presentForAutomation()
         var metadataOptions = FolderViewOptions.defaults(.default)
         metadataOptions.columns = ["name", "version"]
         list.setViewOptions(metadataOptions)
@@ -264,7 +264,7 @@ extension BrowserViewController {
             "audit-second-browser-preserves-remote-working-copy",
             (try? Data(contentsOf: sentinel)) == Data("live working copy".utf8))
         prefs.warnBeforeChangingExtension = true
-        window.makeKeyAndOrderFront(nil)
+        window.presentForAutomation()
         setActiveSide(leftTabs, pane: pane)
         pane.debugClickViewSwitcher(.list)
         pane.navigate(to: root)

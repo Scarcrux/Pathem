@@ -64,8 +64,8 @@ extension BrowserViewController {
             exit(1)
         }
         let sheet = alert.window
-        sheet.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        sheet.presentForAutomation()
+        AutomationActivation.activate()
         let bindingReady = settle {
             alert.buttons.contains { $0.cell === sheet.defaultButtonCell }
         }

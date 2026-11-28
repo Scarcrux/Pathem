@@ -14,7 +14,8 @@ final class ChangelogWindowController: NSWindowController {
     private init() {
         let window = NSWindow(
             contentRect: NSRect(x: 0, y: 0, width: 480, height: 540),
-            styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered, defer: false)
+            styleMask: [.titled, .closable, .miniaturizable, .resizable], backing: .buffered,
+            defer: false)
         window.title = L("changelog.title", "Release Notes")
         window.isReleasedWhenClosed = false
         window.minSize = NSSize(width: 360, height: 320)
@@ -40,14 +41,16 @@ final class ChangelogWindowController: NSWindowController {
         if window?.isVisible != true { window?.center() }
         showWindow(nil)
         window?.makeKeyAndOrderFront(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        AutomationActivation.activate()
     }
 
     /// Build the attributed release-notes text from the bundled CHANGELOG.md. Returns a short
     /// "up to date" line if the file is missing (belt and suspenders -- it's always bundled).
     private static func renderedChangelog() -> NSAttributedString {
         let out = NSMutableAttributedString()
-        let version = (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String) ?? "?"
+        let version =
+            (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
+            ?? "?"
         out.append(
             NSAttributedString(
                 string: L("changelog.heading", "What's New in Pathem") + "\n",
@@ -69,8 +72,12 @@ final class ChangelogWindowController: NSWindowController {
         else {
             out.append(
                 NSAttributedString(
-                    string: L("changelog.unavailable", "Release notes aren't available in this build."),
-                    attributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.secondaryLabelColor]))
+                    string: L(
+                        "changelog.unavailable", "Release notes aren't available in this build."),
+                    attributes: [
+                        .font: NSFont.systemFont(ofSize: 13),
+                        .foregroundColor: NSColor.secondaryLabelColor,
+                    ]))
             return out
         }
 
@@ -99,7 +106,8 @@ final class ChangelogWindowController: NSWindowController {
                             .paragraphStyle: bullet,
                         ]))
             }
-            out.append(NSAttributedString(string: "\n", attributes: [.font: NSFont.systemFont(ofSize: 6)]))
+            out.append(
+                NSAttributedString(string: "\n", attributes: [.font: NSFont.systemFont(ofSize: 6)]))
         }
         return out
     }
