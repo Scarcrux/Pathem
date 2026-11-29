@@ -145,8 +145,14 @@ extension BrowserViewController {
             navigate(to: dir, expecting: 40)
             activePane?.select(name: "file-00.txt")  // top by name, in view
             pumpRunLoop(0.2)
+            // Wait for the re-sorted listing to land before asserting. file-00 is visible at the top
+            // BEFORE the async reload, so waiting on visibility alone passes instantly and cannot
+            // see a broken reveal (proved by a planted no-op revealSelection that stayed green).
+            let listed = activePane?.debugListingCompletions ?? 0
             activePane?.debugFireSort(.name, ascending: false)  // name desc -> file-00 to the bottom
-            let visible = waitUntil(3) { self.activePane?.debugRowVisible("file-00.txt") == true }
+            _ = waitUntil(3) { (self.activePane?.debugListingCompletions ?? 0) > listed }
+            pumpRunLoop(0.3)
+            let visible = activePane?.debugRowVisible("file-00.txt") == true
             check("sort-keeps-selection-visible", visible)
         }
 
@@ -357,8 +363,12 @@ extension BrowserViewController {
             }
             check("local-to-icloud-lands-ubiquitous", inboundUbiquitous)
         } else {
-            FileHandle.standardError.write(
-                Data("UITEST: SKIP  icloud-cut-paste  (no iCloud Drive)\n".utf8))
+            // Count every check of the scenario as SKIP, so the RESULT total is the same with or
+            // without iCloud Drive and a quiet run can never look smaller than a full one. Keep the
+            // list in step with the checks above: the total must read 49 in both cases.
+            for name in Self.iCloudScenarioCheckNames {
+                results.append((name, false, "no iCloud Drive", true))
+            }
         }
 
         // Scenario 4c: generate the complete input-routing matrices from the registered data rather
@@ -750,6 +760,22 @@ extension BrowserViewController {
                     .utf8))
         exit(failed == 0 ? 0 : 1)
     }
+
+    /// Names of the checks in the iCloud cut/paste scenario, reported as SKIP when there is no
+    /// iCloud Drive.
+    static let iCloudScenarioCheckNames = [
+        "icloud-cut-paste-is-ubiquitous",
+        "icloud-cut-paste-clears-source",
+        "icloud-cut-paste-populates-dest",
+        "icloud-cut-paste-no-duplicate-on-disk",
+        "icloud-to-local-clears-source",
+        "icloud-to-local-preserves-bytes",
+        "icloud-to-local-source-stays-gone",
+        "local-to-icloud-routes-by-destination-folder",
+        "local-to-icloud-clears-source",
+        "local-to-icloud-preserves-bytes",
+        "local-to-icloud-lands-ubiquitous",
+    ]
 
     /// Run the main run loop for `seconds`, letting queued main-actor work (async listing reloads,
     /// layout) run -- the deterministic replacement for a fixed sleep.

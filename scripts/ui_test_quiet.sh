@@ -46,7 +46,7 @@ match="$(cd "$(dirname "$0")" && pwd)/quiet_focus_match.py"
 binabs="$(cd "$(dirname "$bin")" && pwd)/$(basename "$bin")"
 (
   while kill -0 "$app" 2>/dev/null; do
-    python3 -I "$match" sample "$app" "$binabs" 2>/dev/null || echo unknown
+    python3 -I "$match" sample "$app" "$binabs" 2>>"$dir/match.err" || echo unknown
     sleep 0.2
   done
 ) >"$dir/front.log" &
@@ -66,7 +66,7 @@ kill "$dog" 2>/dev/null; wait "$poll" 2>/dev/null
 
 samples=$(wc -l <"$dir/front.log" | tr -d ' ')
 stolen=$(grep -c '^steal' "$dir/front.log")
-unknown=$(grep -vc '^steal$\|^other$' "$dir/front.log")
+unknown=$(grep -Evc '^(steal|other)$' "$dir/front.log")
 echo "focus: $samples samples, Pathem frontmost in $stolen, unidentified $unknown (logs: $dir)"
 grep -h "^RESULT:" "$dir/run.out" "$dir/run.err"
 grep -h "^UITEST: SKIP\|^UITEST: FAIL" "$dir/run.err" "$dir/run.out" 2>/dev/null
@@ -75,7 +75,8 @@ if [ "$stolen" -gt 0 ]; then
   exit 3
 fi
 if [ "$samples" -eq 0 ] || [ "$unknown" -gt 0 ]; then
-  echo "RESULT: INCONCLUSIVE could not identify the frontmost app in $unknown of $samples samples (nothing proven)"
+  cause="$(grep -v '^$' "$dir/match.err" 2>/dev/null | head -1)"
+  echo "RESULT: INCONCLUSIVE could not identify the frontmost app in $unknown of $samples samples (nothing proven)${cause:+; matcher said: $cause}"
   exit 4
 fi
 exit "$code"
