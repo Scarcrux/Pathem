@@ -11,9 +11,13 @@ sign off. The rules are deliberately one-way:
     who, when and a note. PASS without all three is rejected.
   * Exit status is 1 when any row is FAIL, or when no rows could be parsed.
 
-    scripts/signoff.py run [--with-ui] [--date YYYY-MM-DD]   # runs test/environmental/run.sh
-    scripts/signoff.py from-log LOG [--ui-log LOG] [--date ...]  # record an existing run
-    scripts/signoff.py legs                                  # print the manual checklist
+    scripts/signoff.py from-log LOG|--no-env [--ui-log LOG] [--ui-venue TEXT] [--env-venue TEXT]
+    scripts/signoff.py legs                      # print the manual checklist
+
+Nothing here launches Pathem. Window-opening legs run only in the macOS VM
+(scripts/vm_gui_run.sh variants), and the environmental run opens windows too, so the recorder
+takes their logs and labels the venue each row came from. With --no-env the environmental run
+is recorded as one SKIP row ("not run in this session"), never as a pass.
 """
 import argparse
 import dataclasses
@@ -90,17 +94,14 @@ def parse_env_log(text, source='e2e-env'):
     return rows
 
 
-def parse_ui_log(text):
-    """Rows from test/ui_variants.py (PASS/FAIL name, plus the control line)."""
+def parse_ui_log(text, venue='VM'):
+    """Rows from `test/ui_variants.py verify-dir` (PASS/FAIL <name>, control lines included)."""
     rows = []
     for raw in text.splitlines():
-        m = re.match(r'^(PASS|FAIL)\s+(\S+)\s+([\d.]+s)', raw)
+        m = re.match(r'^(PASS|FAIL)\s+(\S+)\s*(.*)$', raw)
         if m:
-            rows.append(Row(m.group(1), 'ui variant ' + m.group(2), m.group(3), 'ui-variants'))
-        elif raw.startswith('CONTROL red as required'):
-            rows.append(Row('PASS', 'ui variant control (defect goes red)', raw.split(':', 1)[-1].strip(), 'ui-variants'))
-        elif raw.startswith('CONTROL NOT RED'):
-            rows.append(Row('FAIL', 'ui variant control (defect goes red)', raw, 'ui-variants'))
+            detail = (m.group(3).strip() + ' [' + venue + ']').strip()
+            rows.append(Row(m.group(1), 'ui variant ' + m.group(2), detail, 'ui-variants'))
     if not rows:
         raise SignoffError('no variant rows found in the UI log')
     return rows
@@ -203,9 +204,15 @@ def _record():
     return json.loads(RECORD.read_text())
 
 
-def record_from(env_text, ui_text, date):
-    rows = parse_env_log(env_text)
-    ui_rows = parse_ui_log(ui_text) if ui_text else []
+def record_from(env_text, ui_text, date, env_venue='host, run by the owner', ui_venue='VM commandem-tahoe27-qa'):
+    if env_text is None:
+        rows = [Row('SKIP', 'environmental run (make e2e-env)',
+                    'not run in this session; opens windows, so not on the host', 'e2e-env')]
+    else:
+        rows = parse_env_log(env_text)
+        for row in rows:
+            row.detail = (row.detail + ' [' + env_venue + ']').strip()
+    ui_rows = parse_ui_log(ui_text, ui_venue) if ui_text else []
     host = 'macOS %s (%s)' % (platform.mac_ver()[0] or 'unknown', platform.machine())
     doc = render(date, _git_commit(), host, rows, ui_rows, manual_table(_record()))
     path = write(OUT_DIR, date, doc)
@@ -217,12 +224,12 @@ def record_from(env_text, ui_text, date):
 def main():
     p = argparse.ArgumentParser()
     sub = p.add_subparsers(dest='cmd', required=True)
-    run = sub.add_parser('run')
-    run.add_argument('--with-ui', action='store_true')
-    run.add_argument('--date')
     log = sub.add_parser('from-log')
-    log.add_argument('log')
+    log.add_argument('log', nargs='?')
+    log.add_argument('--no-env', action='store_true')
     log.add_argument('--ui-log')
+    log.add_argument('--ui-venue', default='VM commandem-tahoe27-qa')
+    log.add_argument('--env-venue', default='host, run by the owner')
     log.add_argument('--date')
     sub.add_parser('legs')
     a = p.parse_args()
@@ -230,17 +237,13 @@ def main():
         for leg, text in MANUAL_LEGS:
             print('- [ ] %s: %s' % (leg, text))
         return 0
+    if bool(a.log) == bool(a.no_env):
+        p.error('give either an environmental LOG or --no-env')
     date = a.date or datetime.date.today().isoformat()
     try:
-        if a.cmd == 'from-log':
-            ui = pathlib.Path(a.ui_log).read_text() if a.ui_log else ''
-            return record_from(pathlib.Path(a.log).read_text(), ui, date)
-        env = subprocess.run([str(ROOT / 'test/environmental/run.sh')], capture_output=True, text=True, timeout=1800)
-        ui = ''
-        if a.with_ui:
-            ui = subprocess.run([sys.executable, str(ROOT / 'test/ui_variants.py'), '--control'],
-                                capture_output=True, text=True, timeout=900).stdout
-        return record_from(env.stdout + env.stderr, ui, date)
+        env = None if a.no_env else pathlib.Path(a.log).read_text()
+        ui = pathlib.Path(a.ui_log).read_text() if a.ui_log else ''
+        return record_from(env, ui, date, a.env_venue, a.ui_venue)
     except SignoffError as error:
         print('RESULT: FAIL ' + str(error))
         return 1

@@ -64,6 +64,37 @@ class ManualTests(unittest.TestCase):
         self.assertEqual(table['dht-router']['status'], 'SKIP')
 
 
+class VenueTests(unittest.TestCase):
+    UI = ('PASS en-light-default\nFAIL de-dark-default\n'
+          'PASS control-de-light control: injected terminal-collapse went red as required\n')
+
+    def test_ui_rows_carry_their_venue(self):
+        rows = s.parse_ui_log(self.UI, 'VM x')
+        self.assertEqual([r.status for r in rows], ['PASS', 'FAIL', 'PASS'])
+        self.assertTrue(all('[VM x]' in r.detail for r in rows))
+
+    def test_no_env_is_one_skip_row_never_a_pass(self):
+        import contextlib
+        import io
+        with tempfile.TemporaryDirectory() as d:
+            s.OUT_DIR = pathlib.Path(d)
+            s.RECORD = pathlib.Path(d) / 'none.json'
+            with contextlib.redirect_stdout(io.StringIO()):
+                status = s.record_from(None, '', '2026-11-30')
+            doc = (pathlib.Path(d) / 'SIGNOFF-2026-11-30.md').read_text()
+        self.assertEqual(status, 0)
+        self.assertIn('| SKIP | environmental run (make e2e-env) |', doc)
+        self.assertNotIn('| PASS |', doc)
+
+    def test_a_failing_ui_row_fails_the_run(self):
+        self.assertEqual(s.exit_status([], s.parse_ui_log(self.UI)), 1)
+
+    def test_recorder_cannot_launch_anything(self):
+        src = pathlib.Path(s.__file__).read_text()
+        self.assertNotIn('environmental/run.sh', src)
+        self.assertNotIn('Popen', src)
+
+
 class RenderTests(unittest.TestCase):
     def test_document_carries_skips_and_fails_verbatim(self):
         rows = s.parse_env_log(ENV_LOG)
