@@ -577,3 +577,12 @@ repair c2cfec5 explicitly disables the updater for PATHEM_RELEASE_TEST and adds 
 mandatory probe receipt; its separate 14/14 package verdict is recorded in
 PUBLISH_GATE_TESTING. Future probes must adopt this repair. No owner-default cleanup
 or keychain operation was performed by this lane; the negative evidence is retained.
+
+## Task 39: first launch after a fresh signed copy (negative result)
+
+In the macOS 27 VM, six iterations each made a brand-new copy of the binary, re-signed it
+ad hoc and ran the ContentPrefs scenario twice (first launch, then second). All twelve runs
+passed 206/206. The 158/176 first-launch failure was not reproduced there, and no board
+post records an earlier experiment, so the ColumnBrowserController/TabbedPaneController
+hypothesis stays untested. Not yet tried: a real rebuild between launches and
+the activating host environment where it was seen.
