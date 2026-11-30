@@ -324,12 +324,12 @@ extension TransientSurfaceSample {
                 }
                 return nil
             },
-            mount("m45", "TransferProgress.swift:119", filename: true) { _, name in
+            mount("m45", "TransferProgress.swift:123", filename: true) { _, name in
                 let controller = owners.get("m45") { TransferProgress() }
                 controller.begin(verb: name, over: self.host) { controller.end() }
                 return controller
             },
-            mount("m46", "TransferProgress.swift:121", filename: true) { _, name in
+            mount("m46", "TransferProgress.swift:125", filename: true) { _, name in
                 let controller = owners.get("m46") { TransferProgress() }
                 controller.begin(verb: name, over: nil) { controller.end() }
                 return controller
@@ -361,7 +361,7 @@ extension TransientSurfaceSample {
                 controller.showWindow()
                 return controller
             },
-            mount("m51", "SettingsWindowController.swift:207") { _, _ in
+            mount("m51", "SettingsWindowController.swift:208") { _, _ in
                 let controller = owners.get("m51") { SettingsWindowController() }
                 controller.present(
                     prefs: Preferences(), commands: [], effective: [:], gestures: [:],
@@ -380,7 +380,7 @@ extension TransientSurfaceSample {
                     })
                 return controller
             },
-            mount("m52", "SettingsWindowController.swift:2223") { _, _ in
+            mount("m52", "SettingsWindowController.swift:2231") { _, _ in
                 let controller = owners.get("m52") { SettingsWindowController() }
                 _ = controller.debugPresentLive()
                 return controller
@@ -398,7 +398,7 @@ extension TransientSurfaceSample {
                 b.presentCompare([], leftURL: file.deletingLastPathComponent(), rightURL: file)
                 return b
             },
-            mount("m55", "BrowserViewController.swift:966") { _, _ in
+            mount("m55", "BrowserViewController.swift:968") { _, _ in
                 // Return target/action is intercepted; only the real Cancel executes.
                 // Exercise the exact production UI without constructing a callback
                 // that can touch Keychain or the owner's folder-handler default.

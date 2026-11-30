@@ -4,6 +4,105 @@ The accepted contract is docs/TRANSIENT_SURFACES.md. This receipt is not READY.
 Unit 1 landed at 7d3d7fc; Unit 2 starts with 861884b (bounded path display) and
 d870e40 (opaque failure renders), both private pending final review.
 
+## Current qualification matrix (2026-11-30, task 53.11)
+
+This section supersedes the earlier host-only runs. It is an executed, current
+qualification, not a recipe count, and it is still not READY: the known-findings
+baseline has not been reviewed and the Japanese A families were not run.
+
+### Environment key
+
+Earlier receipts in this file ran on the host. Those runs, including the first ten
+jobs of this round, are not a baseline. The qualification below ran in a Tart macOS 27
+VM, one gate hold per chunk, in activating mode unless stated. Environment changes
+that change results are recorded here:
+
+- 1024x768 display (the shared Commandem VM): 1100-wide host cells cannot fit, so
+  check 2 fails for every surface at that size (core 519/571, 52 check-2 pairs).
+  Not used for the matrix.
+- 1920x1200 display (a Pathem-only clone): the matrix display. Core 571/571.
+- No-activate mode on the 1920x1200 display: core 499/571. All 72 extra pairs are
+  checks 5 to 8 (Cancel, Return default, dismissal, repeat) on Rename, Reclaim and
+  conflict. Activating mode passes the same cells, so these are activation-dependent
+  (vmOnly candidates); the dependence on key state is suggested by the split, not
+  yet proven by a direct key-state probe.
+- Native timeout 180 s: the VM runs about twice as slow as the host, so mounts group 8
+  and factories group 3 exceeded it (exit -15, cells missing). That is an instrument
+  limit, not a finding. Both were rerun one surface per launch.
+- The host run's owner-defaults mismatch (job 10) changed only two NSTableView column
+  archives in the Pathem domain, so some other Pathem instance wrote them during the
+  run. The VM has no concurrent instance. Not a leak of this runner (suggestive).
+
+### Executed counts (German, activating, 1920x1200)
+
+| Family | Jobs | Result |
+|---|---|---|
+| Core (conflict, Rename, Reclaim) | 1 | 571/571 pass |
+| Mounts, 10 groups (74 adapters) | 10 groups, g8 split by surface | all red on geometry; pass: m45, m46, m49 after the fix below, m63, m64 |
+| Factories, 6 groups (31 profiles) | 6 groups, g3 split | pass: f14, f18, group 2 (1209/1209); the rest red |
+| Class B (53 recipes) | 12 languages | check 2 only, 22 to 28 pairs per language; German 2129/2228 |
+| Markup close and quit lifecycle | 2 | pass, 23/23 and 22/22 (TS-U2-F04 holds) |
+
+Not run this round: Japanese core, mounts and factories (17 jobs). The remaining
+checks outside geometry are green except as listed below.
+
+### Non-geometry reds
+
+- m58 (secondary browser window), m59 (slideshow), m61 (torrent files): check 4
+  (single-surface presentation) fails in every cycle. The host run failed the same
+  three in the same way, so this is not a VM effect. Not triaged to a mechanism.
+- m59 long name: check 0, owned listing not delivered. Not triaged.
+
+### Geometry reds, one measured example per surface
+
+The common mechanisms, with the first measured example of each:
+
+- Unwrapped long names widen the window (check 2): the 255-character name sets the
+  window width. m22 2103 pt, m27 permissions 2242 pt, m39 and m40 2065 pt, m43 Size
+  Browser 2962 pt, m47 1870 pt, m59 slideshow 1920 pt, against a 720 pt host.
+- Zero-width inputs and text views (check 1): m14 (ACL editor) NSTextField width 0 in a
+  492 pt row, m17 and m22 NSTextView width 0, m18 batch rename NSTextField width 0,
+  m25 NSTextField width 0 in a 592 pt row, f26 to f30 NSTextField width 0 in a 308 pt
+  column, m69 NSTextField width 0 in a 792 pt row.
+- NSTextInsertionIndicator zero width (check 1 and 3): f13, f15, f16, f24. AppKit
+  field editor, the same family as the earlier framework-geometry reds. Not changed.
+- Ambiguous app-owned stacks (check 3): 35 surfaces, for example m03, m10, m44, m51,
+  m52, m71 each report a single NSStackView, m68 and m28 many.
+- Icon-only controls without a tooltip (check 1): m19, m27 (permissions checkboxes),
+  m60 and m61 (torrent file rows), m68.
+- Content outside its window (check 1): m39 and m40 control at (-2, 388, 2061, 16)
+  in a 2065 x 420 content.
+- Popup titles show the whole 255-character name (check 1): f22, f31, m56, m57.
+- Sheets taller than the host (check 2): class B b01, b02, b14, b21, b24, b25 (902 to
+  1070 pt) and b33 to b36 (1336 to 3414 pt) against a 420 pt host, from long failure
+  lists. Same finding as the earlier German B run.
+- Other: m41 NSSliderKnob frame (11, -10, 24, 28) in a 120 x 4 slider; m74 AVTrimClipView
+  zero-size; m15 AI command bar framework clip view 3 to 4 pt outside its field
+  (known).
+
+### Defects fixed, red-first
+
+TransferProgress and TransferQueueController (m45, m46, m49): the title, detail and
+queue status labels kept default compression resistance, so a 255-character name grew
+the panel to 2001 pt (progress) and 2433 pt (queue). Before: check 2 failed 12, 12 and
+24 pairs. Fix: lower the horizontal compression resistance of the progress labels,
+and bound the queue status label to 360 pt with middle truncation. After, same VM
+profile: m45 238/238, m46 238/238, m49 358/358. A first attempt on the queue label
+(lower compression resistance) collapsed it to zero width and added 48 check-1
+pairs; it was replaced and is recorded here as a negative result. No other
+surface was changed; the remaining reds above are convicted by measurement but not
+yet fixed.
+
+### Skipped A sites (no adapter, unmeasured)
+
+Eleven sites are recorded as skipped with reasons in test/transient_full_special_sites.json:
+Export Listing print and save panels, the community theme gallery and its reviewer
+form, the Copy/Move/Trash Matching sheet and its preset name alert, the selection
+summary popover, the Ctrl-Tab tab switcher, the theme submission form, and the two Tag
+editor alerts. Seven A sites remain delegated to the main-window task. Class B has 55
+recipes; the executed B runs used the first 53, and the two Tag Update report
+recipes (b54, b55) have not been run.
+
 ## Qualification status
 
 Ordinary E2E runs the inventory and existing transient controls. Set
