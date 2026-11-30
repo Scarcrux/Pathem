@@ -129,6 +129,9 @@ extension BrowserViewController {
         // Real popover and continuation lifecycle, not just its content constructor.
         window.setContentSize(NSSize(width: 720, height: 420))
         window.presentForAutomation()
+        if ProcessInfo.processInfo.environment["PATHEM_CLIPBOARD_DUMP"] != nil {
+            runClipboardDump()
+        }
         if let raw = ProcessInfo.processInfo.environment["PATHEM_CURSOR_CONFIRM_LOOP"],
             let cycles = Int(raw)
         {
