@@ -61,6 +61,7 @@ enum LayoutMatrixGeometry {
         guard
             ProcessInfo.processInfo.environment["PATHEM_LAYOUT_MATRIX_TEST"] != nil
                 || ProcessInfo.processInfo.environment["PATHEM_TRANSIENT_SURFACES_TEST"] != nil
+                || ProcessInfo.processInfo.environment["PATHEM_VISUAL_BASELINE_TEST"] != nil
         else {
             return nil
         }
