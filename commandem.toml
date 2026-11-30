@@ -1121,7 +1121,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-f26342e6"
     title = "Exercise the actual distribution shape: universal arm64+x86_64 app and helpers, Hardened Runtime configuration, bundle/signature architecture checks, launch, CLI/open/reveal, and update metadata"
-    state = "skip"
+    state = "ask"
 
   [[mission.task]]
     id = "t-195800cd"
