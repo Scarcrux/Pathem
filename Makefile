@@ -135,6 +135,12 @@ ci: preflight
 	python3 scripts/l10n_lint.py
 	python3 scripts/check_warnings.py --self-test
 	test/e2e/run.sh --scenario-self-test
+	python3 -m unittest discover -s test -p 'signoff_test.py'
+	python3 -m unittest discover -s test -p 'ui_variants_test.py'
+	python3 -m unittest discover -s test -p 'reduced_motion_test.py'
+	python3 scripts/check_reduced_motion.py Sources
+	python3 scripts/check_context_surfaces.py --self-test
+	scripts/check_bundle.sh self-test
 	test/release/publish_gate_test.sh
 	python3 -m unittest discover -s test -p themes_shipped_test.py
 	mkdir -p .build
