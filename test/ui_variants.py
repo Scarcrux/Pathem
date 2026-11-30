@@ -1,27 +1,23 @@
 #!/usr/bin/env python3
 """Locale, light/dark and accent UI pass over the layout-matrix machinery (Mission 53.8).
 
-Launches the debug app once per variant in the three-cell layout sample (the same geometry
-checks as test/layout_matrix_sample.py) with the appearance and accent passed to the matrix and
-the language passed as -AppleLanguages. The native side prints a VARIANT line with what it
-actually applied; `verify` compares that to the request, so a variant that was never delivered
-is red rather than silently the default. Reduced motion is covered separately by
-scripts/check_reduced_motion.py (Pathem has no explicit animation to toggle at run time).
+This module never launches the app. The window-opening runs happen only inside the macOS
+VM through scripts/vm_gui_run.sh variants, which launches the debug app once per variant in
+the three-cell layout sample (the same geometry checks as test/layout_matrix_sample.py) with
+PATHEM_NO_ACTIVATE=1, the appearance and accent passed to the matrix and the language passed
+as -AppleLanguages. The native side prints a VARIANT line with what it applied; `verify`
+compares that to the request, so a variant that was never delivered is red rather than
+silently the default. Reduced motion is covered separately by scripts/check_reduced_motion.py.
 
-    python3 test/ui_variants.py [--only lang=de,appearance=light]
+    python3 test/ui_variants.py plan                 # variant lines for the VM driver
+    python3 test/ui_variants.py verify-dir DIR       # judge the logs the VM driver fetched
 """
-import argparse
 import dataclasses
-import os
 import pathlib
 import re
-import shutil
-import subprocess
-import tempfile
-import time
+import sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-BIN = ROOT / '.build/debug/Pathem'
+INJECT_CONTROL = ('light', 'default', 'de', 'terminal-collapse')
 ACCENT = '#FF2D55'
 # The label the native side resolves through the catalog (key prefs.accentLabel).
 ACCENT_LABEL = {'en': 'Accent color', 'de': 'Akzentfarbe', 'ja': 'アクセントカラー'}
@@ -88,65 +84,49 @@ def verify(variant, log, exit_status):
     return problems
 
 
-def run_variant(variant, inject=None):
-    temp = pathlib.Path(subprocess.check_output(['getconf', 'DARWIN_USER_TEMP_DIR'], text=True).strip())
-    scratch = pathlib.Path(tempfile.mkdtemp(prefix='pathem-variant-', dir=temp))
-    env = dict(os.environ, PATHEM_LAYOUT_MATRIX_TEST='1', PATHEM_DEMO='1', PATHEM_RELEASE_TEST='1',
-               PATHEM_CONFIG_DIR=str(scratch / 'config'), PATHEM_DEMO_ROOT=str(scratch / 'demo'),
-               PATHEM_LAYOUT_MATRIX_OUT=str(scratch), PATHEM_DEMO_TORRENTS='1',
-               PATHEM_LAYOUT_MATRIX_APPEARANCE=variant.appearance)
-    env.pop('PATHEM_LAYOUT_MATRIX_INJECT', None)
-    env.pop('PATHEM_LAYOUT_MATRIX_FULL', None)
-    if variant.accent != 'default':
-        env['PATHEM_LAYOUT_MATRIX_ACCENT'] = variant.accent
-    if inject:
-        env['PATHEM_LAYOUT_MATRIX_INJECT'] = inject
-    started = time.monotonic()
-    # Launched as a child with a hard timeout; the process is never matched by name.
-    run = subprocess.run([str(BIN), '-AppleLanguages', '(%s)' % variant.language], env=env,
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=90)
-    log = run.stdout.decode(errors='replace')
-    (scratch / 'native.log').write_text(log)
-    return log, run.returncode, time.monotonic() - started, scratch
+def plan_lines():
+    """name|appearance|accent|language|inject, one per run, control last."""
+    lines = ['%s|%s|%s|%s|' % (v.name(), v.appearance, v.accent, v.language) for v in matrix()]
+    a, acc, lang, inject = INJECT_CONTROL
+    lines.append('control-%s-%s|%s|%s|%s|%s' % (lang, a, a, acc, lang, inject))
+    return lines
 
 
-def main():
-    parser = argparse.ArgumentParser()
-    parser.add_argument('--control', action='store_true',
-                        help='also run one injected defect under a variant; it must go red')
-    parser.add_argument('--only', help='comma list of key=value filters (language, appearance)')
-    args = parser.parse_args()
-    cells = matrix()
-    if args.only:
-        wanted = dict(p.split('=') for p in args.only.split(','))
-        cells = [c for c in cells if all(getattr(c, k) == v for k, v in wanted.items())]
-    if not BIN.exists():
-        raise SystemExit('RESULT: FAIL build the debug app first (%s missing)' % BIN)
+def verify_dir(directory):
+    """Judge fetched logs: <name>.log plus <name>.exit. Missing logs are red, never skipped."""
+    directory = pathlib.Path(directory)
     failed = 0
-    for variant in cells:
-        log, status, seconds, scratch = run_variant(variant)
-        problems = verify(variant, log, status)
-        if problems:
+    for line in plan_lines():
+        name, appearance, accent, language, inject = line.split('|')
+        variant = Variant(appearance, accent, language)
+        log_path, exit_path = directory / (name + '.log'), directory / (name + '.exit')
+        if not log_path.exists() or not exit_path.exists():
             failed += 1
-            print('FAIL %-22s %.1fs  receipts %s' % (variant.name(), seconds, scratch))
+            print('FAIL %-26s no log fetched (the VM run did not happen)' % name)
+            continue
+        log, status = log_path.read_text(errors='replace'), int(exit_path.read_text().strip() or 99)
+        problems = verify(variant, log, status)
+        if inject:
+            # The injected defect must turn the named cell red; any other outcome is a broken control.
+            ok = any('default-list-terminal check1' in p for p in problems) and parse_variant(log) is not None
+            print('%s %-26s control: injected %s %s' % (
+                'PASS' if ok else 'FAIL', name, inject, 'went red as required' if ok else 'DID NOT GO RED'))
+            failed += 0 if ok else 1
+        elif problems:
+            failed += 1
+            print('FAIL %-26s' % name)
             for p in problems[:6]:
                 print('     ' + p)
         else:
-            shutil.rmtree(scratch, ignore_errors=True)
-            print('PASS %-22s %.1fs' % (variant.name(), seconds))
-    if args.control:
-        control = Variant('light', 'default', 'de')
-        log, status, seconds, scratch = run_variant(control, inject='terminal-collapse')
-        problems = verify(control, log, status)
-        if problems and any('default-list-terminal check1' in p for p in problems):
-            shutil.rmtree(scratch, ignore_errors=True)
-            print('CONTROL red as required: terminal-collapse injected under de/light')
-        else:
-            failed += 1
-            print('CONTROL NOT RED: injected defect passed under a variant; receipts %s' % scratch)
-    print('RESULT: %s (%d variant(s) red)' % ('FAIL' if failed else 'PASS', failed))
-    raise SystemExit(1 if failed else 0)
+            print('PASS %-26s' % name)
+    print('RESULT: %s (%d red)' % ('FAIL' if failed else 'PASS', failed))
+    return 1 if failed else 0
 
 
 if __name__ == '__main__':
-    main()
+    if sys.argv[1:2] == ['plan']:
+        print('\n'.join(plan_lines()))
+    elif sys.argv[1:2] == ['verify-dir'] and len(sys.argv) == 3:
+        sys.exit(verify_dir(sys.argv[2]))
+    else:
+        sys.exit('usage: ui_variants.py plan | verify-dir DIR')
