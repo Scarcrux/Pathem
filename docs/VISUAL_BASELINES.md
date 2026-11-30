@@ -184,6 +184,16 @@ Deviations: a fourth surface (list with the terminal drawer, shell masked) was a
 `terminal-collapse` has a baseline to turn red. The window is 960 x 600 so it fits the VM display.
 The environment key also records the screen size.
 
+## Approved baselines (2026-11-30)
+
+The owner approved the four Unit 1 candidate images on 2026-11-30 after looking at them: list
+dark, icon view, Rename sheet first frame, and the list with the terminal drawer (shell masked).
+They are committed byte-identical to the reviewed copies under
+`test/visual-baselines/<environment key>/`, with `manifest.json` (environment key, masks and the
+unproven-mechanism note). Only the key named in that manifest is compared; on any other
+environment `check` reports SKIP. Changing an image needs a new approval and, in the commit body,
+the difference summary (fraction and bounding box).
+
 ## Out of scope
 
 Approving how the app should look (that is the owner's call on each baseline), animation,
