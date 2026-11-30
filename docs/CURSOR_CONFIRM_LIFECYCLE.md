@@ -134,3 +134,16 @@ to close it. That is the upstream event of the original 48/52, and nothing in th
 samples reproduced it without injection. It was the first popover shown by that run,
 so there was no earlier popover whose stale close could explain it. With the harness
 fix, a future occurrence reports as exactly one failure with its own detail.
+
+## No-injection loop (Task 36, negative result)
+
+Instrument: DEBUG `PATHEM_CURSOR_CONFIRM_LOOP=N` on the transient suite shows a prompt,
+waits for `isShown`, calls `performClose` at once, and requires the popover to clear and the
+prompt to resolve as Cancel. The gap before the next cycle varies (0, 5, 50 ms). A failing
+cycle prints shown latency, `isShown` after the close, a 100 ms late probe, close events and
+key/active state.
+
+Result in the macOS 27 VM, no injection: 100 and 600 cycles with no-activate mode, 600
+cycles in normal activating mode: 1300 of 1300 closed and resolved. Not reproduced, so no
+production change ships and the upstream event stays unexplained. The instrument remains
+for the next occurrence.
