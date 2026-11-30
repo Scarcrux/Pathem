@@ -521,6 +521,13 @@ enum PathemApp {
             }
             browser.runLayoutMatrixAutomation(demo: demoLayout)
         }
+        if ProcessInfo.processInfo.environment["PATHEM_VISUAL_BASELINE_TEST"] != nil {
+            guard let demoLayout else {
+                print("RESULT: FAIL visual baselines require PATHEM_DEMO=1")
+                exit(64)
+            }
+            browser.runVisualBaselineAutomation(demo: demoLayout)
+        }
         if ProcessInfo.processInfo.environment["PATHEM_TRANSIENT_UI_TEST"] != nil {
             browser.runTransientUIAutomation()
         }
