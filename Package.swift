@@ -28,6 +28,10 @@ let package = Package(
     targets: [
         .target(name: "PathemExtensionRuntime"),
         .executableTarget(name: "pathem-ext-launch"),
+        .executableTarget(
+            name: "pathem-extensionkit-fixture", dependencies: ["PathemEngine"],
+            path: "test/extensionkit-transport", exclude: ["package.sh"],
+            linkerSettings: [.unsafeFlags(["-Xlinker", "-e", "-Xlinker", "_EXExtensionMain"])]),
         // The engine: enumeration, watching, file ops, search. No AppKit.
         .target(
             name: "PathemEngine",

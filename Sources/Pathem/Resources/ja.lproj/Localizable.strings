@@ -2206,3 +2206,7 @@
 "tags.report.unavailable" = "現在Spotlightを検索できないため、タグ「%@」が付いたファイルは変更されていません。タグの一覧は更新されました。";
 "tags.report.done" = "タグ「%@」: Spotlightで見つかったファイルのうち %d 件を更新しました。Spotlightが未インデックスのファイルは含まれません。";
 "tags.report.failed" = "%d 件のファイルに書き込めませんでした。";
+
+"ext.manageSystem" = "システム拡張機能を管理…";
+"ext.checking" = "接続を確認中…";
+"ext.connected" = "接続済み";

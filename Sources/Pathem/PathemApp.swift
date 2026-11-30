@@ -81,6 +81,7 @@ enum PathemApp {
             || launchEnvironment["PATHEM_FILE_SEARCH_TEST"] != nil
             || launchEnvironment["PATHEM_ACTIVITY_TEST"] != nil
             || launchEnvironment["PATHEM_ADMIN_MODE_TEST"] != nil
+            || launchEnvironment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] != nil
             || launchEnvironment["PATHEM_LAYOUT_MATRIX_TEST"] != nil
             || launchEnvironment["PATHEM_TRANSIENT_SURFACES_TEST"] != nil
             || launchEnvironment["PATHEM_TAGS_UI_TEST"] != nil
@@ -104,6 +105,9 @@ enum PathemApp {
             }
         }
         #if DEBUG
+        if launchEnvironment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "1" {
+            ExtensionKitTransportProbe.run()
+        }
         if launchEnvironment["PATHEM_ADMIN_MODE_TEST"] != nil {
             _ = NSApplication.shared
             exit(AdminBadge.runFixture() ? 0 : 1)

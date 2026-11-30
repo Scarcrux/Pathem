@@ -7,6 +7,10 @@ enum AppExtensions {
         ProcessInfo.processInfo.environment["PATHEM_ENABLE_EXTENSIONS"] == "1"
     }
 
+    static var extensionKitAvailable: Bool {
+        Bundle.main.bundleIdentifier == "com.scarcrux.pathem" && !PathemApp.isAutomationLaunch
+    }
+
     static var directory: URL? {
         guard let root = ConfigStore.url("Extensions"),
             (try? root.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink != true
@@ -62,6 +66,9 @@ final class ExtensionSettings: NSStackView {
             addArrangedSubview(
                 label(L("ext.optIn", "Extensions require PATHEM_ENABLE_EXTENSIONS=1.")))
             return
+        }
+        if AppExtensions.extensionKitAvailable {
+            addArrangedSubview(ExtensionKitSettings(frame: .zero))
         }
         guard ExtensionHost.isolationAvailable else {
             addArrangedSubview(
