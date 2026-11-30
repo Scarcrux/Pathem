@@ -74,10 +74,14 @@ final class TransferProgress: NSObject {
         panel.title = L("progress.windowTitle", "Transferring")
         titleLabel.font = .systemFont(ofSize: 13, weight: .medium)
         titleLabel.lineBreakMode = .byTruncatingMiddle
+        // A long name must truncate inside the fixed-width panel; at the default compression
+        // priority the label's intrinsic width forces the panel to grow to fit the whole name.
+        titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         titleLabel.translatesAutoresizingMaskIntoConstraints = false
         detailLabel.font = .systemFont(ofSize: 11)
         detailLabel.textColor = .secondaryLabelColor
         detailLabel.lineBreakMode = .byTruncatingTail
+        detailLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         detailLabel.translatesAutoresizingMaskIntoConstraints = false
         bar.style = .bar
         bar.isIndeterminate = false
