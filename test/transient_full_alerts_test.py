@@ -23,8 +23,14 @@ class FullAlertProvenanceTests(unittest.TestCase):
 
     def test_reviewed_inventory_is_exact(self):
         rows = validate()
-        self.assertEqual(len(rows),48)
-        self.assertEqual(sum(r['sheet'] for r in rows),36)
+        inventory = json.loads((ROOT/'test/transient_inventory.json').read_text())['sites']
+        classified = {k for k, v in inventory.items() if v.get('class') == 'B'}
+        # One recipe per classified B site, with contiguous unique IDs.
+        self.assertEqual({r['site'] for r in rows}, classified)
+        self.assertEqual([r['id'] for r in rows], ['b%02d' % n for n in range(1, len(rows) + 1)])
+        # Sheet recipes are exactly the sites presented as sheets.
+        sheets = {r['site'] for r in rows if r['sheet']}
+        self.assertEqual(sheets, {k for k in classified if k.rsplit(':', 1)[1] in ('beginSheet', 'beginSheetModal', 'presentSheet')})
 
     def test_missing_site_fails(self):
         root, recipes = self.fixture()

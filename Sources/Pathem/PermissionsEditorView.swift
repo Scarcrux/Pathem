@@ -50,8 +50,13 @@ final class PermissionsEditorView: NSView {
         for (r, name) in rows.enumerated() {
             var rowBoxes: [NSButton] = []
             for c in 0..<3 {
-                let box = NSButton(checkboxWithTitle: "", target: self, action: #selector(boxToggled))
+                let box = NSButton(
+                    checkboxWithTitle: "", target: self, action: #selector(boxToggled))
                 box.tag = r * 3 + c
+                // The boxes have no title of their own: name each by its row and column.
+                let columns = [L("perms.read", "R"), L("perms.write", "W"), L("perms.exec", "X")]
+                box.toolTip = name + " " + columns[c]
+                box.setAccessibilityLabel(box.toolTip)
                 rowBoxes.append(box)
             }
             boxes.append(rowBoxes)
@@ -95,7 +100,8 @@ final class PermissionsEditorView: NSView {
     }
 
     @objc private func boxToggled(_ sender: NSButton) {
-        let r = sender.tag / 3, c = sender.tag % 3
+        let r = sender.tag / 3
+        let c = sender.tag % 3
         let bit = UInt16(0x4 >> c) << UInt16((2 - r) * 3)
         var candidate = mode
         if sender.state == .on { candidate |= bit } else { candidate &= ~bit }
