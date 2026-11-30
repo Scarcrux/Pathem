@@ -1440,6 +1440,19 @@ missions = ["m-1331afb7", "m-b2532fac"]
     title = "No-activate mode for native UI suites (make ui-test-quiet): runs without taking the owner's focus. macOS 27 VM: 72 of 72 full-suite runs clean under an external activation observer, 8 of 8 controls caught the steal; launch-path activate convicted and fixed; static gate on bare activate/makeKey calls; vm-only checks report SKIP; planted-bug controls caught by kept checks, and one racing sort check fixed"
     done = true
 
+  [[mission.task]]
+    id = "t-f9758c13"
+    title = "Owner: which file type was copied into Messages for 53.52, and what did Messages show versus dragging it?"
+    state = "ask"
+    note = "Need the file type (image, PDF, text, folder, other) and what Messages showed after Copy then Paste versus a drag (name, preview, nothing). Then the lane reproduces with that type and a private pasteboard before any export change."
+    asked = "2026-11-30T00:30:36Z"
+    chat_session = "claude@355576e2-2948-4967-aa78-fcc7ab916e19"
+    anchor = "uuid:0ddfc5b0-e288-491f-a411-24c61c0cbeba"
+    ask_excerpt = "Pushed: `origin/main` is at `795af9f`. Now resuming the four lanes with the new rules."
+    ask_excerpt_at = "2026-11-30T00:30:36Z"
+    step_kind = "decision"
+    chat_session_id = "3931932a-9862-479f-8343-cee4be8d62e1"
+
   [[mission.comment]]
     text = "Finder parity audit 2026-10-03: files.compress and files.compress7z are implemented, tested, and available in File > Transform/toolbar, but absent from FileContextMenuController.defaultEntries and hideableCommands, so neither right-click nor Settings can expose them. PaneController treats packages as launchable and explicitly says entry is via Show Package Contents, but no command/handler exists. Other surface gaps include Finder Quick Actions/Services, context Quick Look/Make Alias/Show Original, complete iCloud Keep Downloaded/Remove Download semantics, volume Eject, named tag management, and background View/Sort/Group controls. Cause is independent hand-authored surface allowlists rather than a capability-driven menu model."
     at = "2026-10-03T06:41:14Z"
@@ -2569,6 +2582,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-d523a00f"
     title = "Audit direct file operation callers that bypass the shared Browser transfer and Trash paths, so every operation reaches the activity log (carried from Mission 70)"
+
+  [[mission.task]]
+    id = "t-4161c21b"
+    title = "Recognize the 'Desktop - <Mac>' and 'Documents - <Mac>' folders macOS creates when iCloud Desktop & Documents sync is turned on with existing files: show a one-line explanation in that folder and offer 'Combine into Desktop/Documents' via the existing conflict-safe coordinated move (no automatic merge). Trigger: the owner hit the macOS notice on 2026-11-30 and asked whether Pathem handles it; today it shows them as plain folders."
 
   [[mission.comment]]
     text = "Parallel audit expanded remote Rename to local↔remote mode crossings. Rename now captures operation kind/context before sheet, checks exact connection/path/credentials at acceptance, and aborts if ownership changed. Predicate controls cover unchanged local/remote and changed mode/path/server/credentials; full delayed real-sheet/provider reproduction remains pending. Download collision and stale archive completion still unimplemented/source-confirmed findings."
