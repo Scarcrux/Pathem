@@ -278,6 +278,7 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         let tags = NSMenuItem(title: L("list.tags", "Tags"), action: nil, keyEquivalent: "")
         tags.image = MenuIcons.image("tag")
         let tagsMenu = NSMenu()
+        tagsMenu.identifier = Self.tagsMenuID
         tagsMenu.delegate = self
         for color in FileTag.Color.displayOrder {
             let item = NSMenuItem(
@@ -324,8 +325,26 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
     // MARK: - NSMenuDelegate
 
     static let removeTagMenuID = NSUserInterfaceItemIdentifier("pathem.removeTagMenu")
+    static let tagsMenuID = NSUserInterfaceItemIdentifier("pathem.tagsMenu")
 
     func menuNeedsUpdate(_ menu: NSMenu) {
+        // The menu itself is built once, so the tag list part is refreshed each time Tags opens.
+        if menu.identifier == Self.tagsMenuID {
+            if let firstSeparator = menu.items.firstIndex(where: \.isSeparatorItem) {
+                for item in menu.items where item.representedObject is FileLabel {
+                    menu.removeItem(item)
+                }
+                for (offset, label) in TagListStore.list.labels.enumerated() {
+                    let item = NSMenuItem(
+                        title: label.name,
+                        action: #selector(BrowserViewController.applyLabelFromMenu(_:)),
+                        keyEquivalent: "")
+                    item.representedObject = label
+                    item.image = TagColors.dot(label.color)
+                    menu.insertItem(item, at: firstSeparator + 1 + offset)
+                }
+            }
+        }
         if menu.identifier == Self.removeTagMenuID {
             menu.removeAllItems()
             let tags = FileTags.union(of: Array(selectedURLs().prefix(500)))
