@@ -10,3 +10,27 @@ The Step 0 fixture proved process launch and a denied protected-file open. This 
 | Protected path | With Full Disk Access granted to the host only, the host opens the disposable synthetic protected fixture. The extension reports a delivered open denied with EPERM or EACCES, even though it can read the selected file handle on the same call. | A successful extension open fails isolation. Missing fixture, denied host open, or missing reply invalidates the control. |
 
 Use a disposable VM user and synthetic files. Record only fixture identity, the expected or observed status, and the challenge or digest. Capture the targeted Settings window in the VM, and preserve the refusal receipt and process logs before cleanup.
+
+## Test bundles and probe
+
+Use the test companion from `test/extensionkit-transport/package.sh` and the
+signed debug host from `scripts/package.sh --extensionkit-test`. Both builds
+require a Developer ID Application identity. The host output is
+`.build/extensionkit-test/Pathem.app`. These are private VM artifacts.
+
+In the disposable VM, launch that signed app with
+`PATHEM_ENABLE_EXTENSIONS=1`, then open Settings > Extensions >
+Manage System Extensions. The system browser owns approval and disablement.
+After approval and the host-only Full Disk Access grant, make a private
+configuration directory beneath the system temporary directory and write
+`printf 'Pathem ExtensionKit transport fixture\n'` to
+`extensionkit-selected.txt` inside it. The protected synthetic fixture uses
+the same name and location as Step 0.
+
+Launch the exact signed host with Launch Services and pass
+`PATHEM_CONFIG_DIR=<temporary-directory>` and
+`PATHEM_EXTENSIONKIT_TRANSPORT_TEST=1` with `open --env`. Capture stdout
+and stderr. The automated probe uses the same transport dispatcher as the
+command registry. It performs the hello, refuses the empty selection, sends a
+read-only file handle, verifies the distinct process and fixed fixture match,
+and checks the refused protected open on the same call.
