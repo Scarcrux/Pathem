@@ -240,7 +240,21 @@ extension BrowserViewController {
             check("startup", 1, false, view, "missing window/panes")
             finish()
         }
-        window.appearance = NSAppearance(named: .darkAqua)
+        // UI-variant pass (Mission 53.8): the driver varies appearance and accent here and the
+        // language through -AppleLanguages. The VARIANT line reports what was actually applied,
+        // so a driver can prove the treatment was delivered instead of trusting its request.
+        let requestedAppearance = env["PATHEM_LAYOUT_MATRIX_APPEARANCE"] ?? "dark"
+        window.appearance = NSAppearance(named: requestedAppearance == "light" ? .aqua : .darkAqua)
+        if let accent = env["PATHEM_LAYOUT_MATRIX_ACCENT"], !accent.isEmpty {
+            prefs.accentColorHex = accent
+            applyTheme()
+        }
+        let effective = window.effectiveAppearance.bestMatch(from: [.aqua, .darkAqua])
+        print(
+            "LAYOUTMATRIX: VARIANT appearance=\(effective == .aqua ? "light" : "dark")"
+                + " accent=\(prefs.accentColorHex.isEmpty ? "default" : prefs.accentColorHex)"
+                + " language=\(Bundle.preferredLocalizations(from: pathemResourceBundle.localizations, forPreferences: Locale.preferredLanguages).first ?? "?")"
+                + " resolved=\(L("prefs.accentLabel", "Accent color"))")
         window.setContentSize(NSSize(width: 1100, height: 700))
         window.contentView?.layoutSubtreeIfNeeded()
 
