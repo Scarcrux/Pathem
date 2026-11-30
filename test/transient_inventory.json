@@ -50,10 +50,9 @@
     "Sources/Pathem/BrowserViewController+TransientUITests.swift": 4,
     "Sources/Pathem/BrowserViewController+ViewOptionsUITests.swift": 1,
     "Sources/Pathem/CleanupController.swift": 1,
-    "Sources/Pathem/CommunityThemeGalleryWindow.swift": 1,
     "Sources/Pathem/FolderTreeController.swift": 1,
     "Sources/Pathem/PaneController.swift": 1,
-    "Sources/Pathem/PathemApp.swift": 10,
+    "Sources/Pathem/PathemApp.swift": 6,
     "Sources/Pathem/SidebarController.swift": 1,
     "Sources/Pathem/TransientPresentationProbe.swift": 2,
     "Sources/Pathem/TransientReturnBindingProbe.swift": 1,
@@ -704,7 +703,7 @@
       ],
       "reason": "Attribute, owner, group and tag controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
-    "Sources/Pathem/ChangelogWindowController.swift:42:9:makeKeyAndOrderFront": {
+    "Sources/Pathem/ChangelogWindowController.swift:43:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "custom window",
       "custom_content": true,
@@ -902,14 +901,14 @@
       ],
       "reason": "File info, opener and metadata controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
-    "Sources/Pathem/MarkupController.swift:35:9:makeKeyAndOrderFront": {
+    "Sources/Pathem/MarkupController.swift:36:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "custom window",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/MarkupController.swift:103:22:NSWindow"
+        "Sources/Pathem/MarkupController.swift:106:22:NSWindow"
       ],
       "reason": "Markup canvas and tools. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
@@ -1001,14 +1000,14 @@
       ],
       "reason": "Disk usage visualization and rows. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
-    "Sources/Pathem/SlideshowController.swift:40:9:makeKeyAndOrderFront": {
+    "Sources/Pathem/SlideshowController.swift:43:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "custom window",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/SlideshowController.swift:46:22:SlideshowWindow"
+        "Sources/Pathem/SlideshowController.swift:49:22:SlideshowWindow"
       ],
       "reason": "Slideshow image and navigation controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
@@ -1155,18 +1154,6 @@
       ],
       "reason": "RuleEditor custom panel with name, folder, filters, action and enabled controls; passed as beginSheet argument, not receiver window."
     },
-    "Sources/Pathem/BrowserViewController+DemoWorkspace.swift:14:9:makeKeyAndOrderFront": {
-      "class": "A",
-      "kind": "existing browser window",
-      "custom_content": true,
-      "destructive": false,
-      "default_destructive_intended": false,
-      "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
-        "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
-      ],
-      "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
-    },
     "Sources/Pathem/BrowserViewController+ExternalOpen.swift:18:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "existing browser window",
@@ -1174,7 +1161,7 @@
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/PathemApp.swift:185:22:windowType.init",
         "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
       ],
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
@@ -1186,7 +1173,7 @@
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/PathemApp.swift:185:22:windowType.init",
         "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
       ],
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
@@ -1198,43 +1185,43 @@
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/PathemApp.swift:185:22:windowType.init",
         "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
       ],
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },
-    "Sources/Pathem/DockMenu.swift:111:9:makeKeyAndOrderFront": {
+    "Sources/Pathem/DockMenu.swift:113:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "existing browser window",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/PathemApp.swift:185:22:windowType.init",
         "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
       ],
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },
-    "Sources/Pathem/DockMenu.swift:118:9:makeKeyAndOrderFront": {
+    "Sources/Pathem/DockMenu.swift:120:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "existing browser window",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/PathemApp.swift:185:22:windowType.init",
         "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
       ],
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },
-    "Sources/Pathem/DockMenu.swift:128:9:makeKeyAndOrderFront": {
+    "Sources/Pathem/DockMenu.swift:130:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "existing browser window",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/PathemApp.swift:185:22:windowType.init",
         "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
       ],
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
@@ -1246,7 +1233,7 @@
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/PathemApp.swift:185:22:windowType.init",
         "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
       ],
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface. Unconditional debugSelectRow hook retained in census."
@@ -2161,14 +2148,14 @@
       "reason": "PDF annotation text field accessory. Runtime title80/name255; cancel without changing document.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/PathemApp.swift:2593:16:runModal": {
+    "Sources/Pathem/PathemApp.swift:2609:16:runModal": {
       "class": "A",
       "kind": "alert",
       "custom_content": false,
       "destructive": true,
       "default_destructive_intended": true,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:2601:21:NSAlert"
+        "Sources/Pathem/PathemApp.swift:2617:21:NSAlert"
       ],
       "reason": "Quit Anyway during in-flight transfer can leave incomplete data; conservative destructive class A. Static localized strings. Never terminate the owner app. Return confirms: intended under the explicit-action rule, applied 2026-11-16, owner informed.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample.",
@@ -2825,7 +2812,7 @@
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/PathemApp.swift:178:22:windowType.init",
+        "Sources/Pathem/PathemApp.swift:185:22:windowType.init",
         "Sources/Pathem/WindowManager.swift:79:22:NSWindow"
       ],
       "reason": "Primary browser window, covered by task 2. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
@@ -2962,7 +2949,7 @@
       "attachments": [
         {
           "file": "Sources/Pathem/DockMenu.swift",
-          "line": 53,
+          "line": 55,
           "expression": "return menu"
         }
       ],
@@ -3126,186 +3113,186 @@
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:1788:24:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:1804:24:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 168,
+          "line": 175,
           "expression": "app.mainMenu = makeMainMenu(updater: updater)"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:1792:23:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:1808:23:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 1793,
+          "line": 1809,
           "expression": "appItem.submenu = appMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:1813:28:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:1829:28:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 1814,
+          "line": 1830,
           "expression": "servicesItem.submenu = servicesMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:1824:24:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:1840:24:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 1825,
+          "line": 1841,
           "expression": "fileItem.submenu = fileMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:1829:24:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:1845:24:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 1832,
+          "line": 1848,
           "expression": "item.submenu = menu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:1961:24:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:1977:24:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 1962,
+          "line": 1978,
           "expression": "editItem.submenu = editMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:1991:26:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:2007:26:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 1992,
+          "line": 2008,
           "expression": "selectItem.submenu = selectMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:2010:24:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:2026:24:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2011,
+          "line": 2027,
           "expression": "viewItem.submenu = viewMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:2115:25:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:2131:25:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2123,
+          "line": 2139,
           "expression": "themeItem.submenu = themeMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:2162:22:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:2178:22:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2163,
+          "line": 2179,
           "expression": "goItem.submenu = goMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:2180:25:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:2196:25:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2186,
+          "line": 2202,
           "expression": "toolsItem.submenu = toolsMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:2203:26:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:2219:26:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2204,
+          "line": 2220,
           "expression": "windowItem.submenu = windowMenu"
         },
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2215,
+          "line": 2231,
           "expression": "NSApplication.shared.windowsMenu = windowMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:2220:24:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:2236:24:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2221,
+          "line": 2237,
           "expression": "helpItem.submenu = helpMenu"
         },
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2225,
+          "line": 2241,
           "expression": "NSApplication.shared.helpMenu = helpMenu"
         }
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/PathemApp.swift:2237:23:NSMenu": {
+    "Sources/Pathem/PathemApp.swift:2253:23:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2254,
-          "expression": "item.submenu = submenu"
-        },
-        {
-          "file": "Sources/Pathem/PathemApp.swift",
-          "line": 1855,
-          "expression": "fileMenu.addItem(openInEditorMenuItem())"
-        }
-      ],
-      "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
-    },
-    "Sources/Pathem/PathemApp.swift:2261:23:NSMenu": {
-      "status": "implicit presentation",
-      "attachments": [
-        {
-          "file": "Sources/Pathem/PathemApp.swift",
-          "line": 2272,
+          "line": 2270,
           "expression": "item.submenu = submenu"
         },
         {
           "file": "Sources/Pathem/PathemApp.swift",
           "line": 1871,
+          "expression": "fileMenu.addItem(openInEditorMenuItem())"
+        }
+      ],
+      "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
+    },
+    "Sources/Pathem/PathemApp.swift:2277:23:NSMenu": {
+      "status": "implicit presentation",
+      "attachments": [
+        {
+          "file": "Sources/Pathem/PathemApp.swift",
+          "line": 2288,
+          "expression": "item.submenu = submenu"
+        },
+        {
+          "file": "Sources/Pathem/PathemApp.swift",
+          "line": 1887,
           "expression": "fileMenu.addItem(applyLabelMenuItem())"
         }
       ],

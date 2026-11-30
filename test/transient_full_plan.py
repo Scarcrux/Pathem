@@ -32,13 +32,14 @@ def classify_coverage(inventory, mounts, factories, special):
     adapters = {row['site'] for row in mounts + factories}
     core = {row['site'] for row in special if row['coverage'] == 'core'}
     delegated = {row['site'] for row in special if row['coverage'] == 'task2'}
-    if (core | delegated | adapters) != a:
-        raise ValueError('A coverage missing or unclassified: ' + repr(sorted(a ^ (core | delegated | adapters))))
-    if adapters & (core | delegated) or core & delegated:
+    skipped = {row['site'] for row in special if row['coverage'] == 'skipped'}
+    if (core | delegated | skipped | adapters) != a:
+        raise ValueError('A coverage missing or unclassified: ' + repr(sorted(a ^ (core | delegated | skipped | adapters))))
+    if adapters & (core | delegated | skipped) or core & delegated or skipped & (core | delegated):
         raise ValueError('special A coverage overlaps adapters')
-    if len(special) != len(core | delegated): raise ValueError('special A coverage duplicated')
+    if len(special) != len(core | delegated | skipped): raise ValueError('special A coverage duplicated')
     if any(not row.get('reason') for row in special): raise ValueError('delegated/core reason missing')
-    return dict(A_total=len(a), A_native=len(adapters | core), A_delegated=len(delegated), B_total=len(b))
+    return dict(A_total=len(a), A_native=len(adapters | core), A_delegated=len(delegated), A_skipped=len(skipped), B_total=len(b))
 
 
 def coverage(root=ROOT):
