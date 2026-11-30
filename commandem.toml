@@ -2393,6 +2393,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Lane 4 results: 53.13 P1/P2 regressions still pass on main (ContentSearch 16/16, UI 49/49, search 665 then 667/667) and a toolbar-reopen filename-first default check was added with a mutation control. 53.36: 1300 no-injection show/performClose cycles in the VM, 0 failures (not reproduced). 53.39: 12 fresh-copy first/second launches, 206/206 each (not reproduced). 53.42: 60 sequential archives runs 60/60, plus a new DMGDIAG owner diagnostic (not reproduced). 53.52: pasteboard dump only; Messages leg blocked, see earlier comment."
     at = "2026-11-30T14:59:40Z"
 
+  [[mission.comment]]
+    text = "2026-11-30 lane 2 (53.11, partial): German transient profile qualified in the macOS 27 VM at 1920x1200. Core 571/571 and markup close/quit 23/23 and 22/22 pass. Display size explains the earlier size-check reds; activation explains 72 core pairs on checks 5 to 8 (vmOnly candidates, not yet key-state probed). Red-first fix: a 255-character name made the transfer progress panel 2001 pt and the queue 2433 pt wide; labels now truncate, and m45/m46 pass 238/238 and m49 358/358. About 119 surface-check groups remain red, almost all geometry (long names widening windows, zero-width inputs in several forms, ambiguous stacks); m58, m59 and m61 fail check 4 on host and VM. Not run yet: the Japanese A families, recipes b54/b55 and the known-findings baseline. Inventory gate re-keyed and green."
+    at = "2026-11-30T15:48:29Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
