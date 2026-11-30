@@ -73,7 +73,8 @@ run: preflight
 	"$(XCODE_SWIFT)" run $(SWIFTPM_FLAGS) Pathem
 
 test: preflight
-	"$(XCODE_SWIFT)" test $(SWIFTPM_FLAGS)
+	python3 scripts/check_host_test_targets.py
+	"$(XCODE_SWIFT)" test $(SWIFTPM_FLAGS) $$(python3 scripts/check_host_test_targets.py --print-skip-args)
 
 # Gate A: prove the file list virtualizes. Loads 1,000,000 synthetic rows into the
 # real view-based NSTableView and confirms it materializes only a bounded number of
@@ -101,6 +102,7 @@ ui-test: preflight
 # ever frontmost. Checks tagged vm-only (they need a real key window) are SKIPped and counted in
 # the RESULT line; run them in the Tart VM. The release gate (`make ci`) stays activating.
 ui-test-quiet: preflight
+	python3 scripts/check_host_test_targets.py
 	python3 scripts/check_activation_calls.py
 	python3 test/check_activation_calls_test.py
 	python3 test/quiet_focus_match_test.py
