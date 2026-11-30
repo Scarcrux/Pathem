@@ -11,16 +11,6 @@
       "reason": "A (destructive), Return confirms: intended. Permanent deletion skips Trash. Owner ruling 2026-11-15 supersedes the coordinator Cancel-default policy; native verification must target owned fixtures only."
     },
     {
-      "site": "Sources/Pathem/PathemApp.swift:427:9:makeKeyAndOrderFront",
-      "coverage": "task2",
-      "reason": "Primary browser window, covered by task 2. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
-    },
-    {
-      "site": "Sources/Pathem/BrowserViewController+DemoWorkspace.swift:14:9:makeKeyAndOrderFront",
-      "coverage": "task2",
-      "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
-    },
-    {
       "site": "Sources/Pathem/BrowserViewController+ExternalOpen.swift:18:9:makeKeyAndOrderFront",
       "coverage": "task2",
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
@@ -36,17 +26,17 @@
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },
     {
-      "site": "Sources/Pathem/DockMenu.swift:111:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/DockMenu.swift:113:9:makeKeyAndOrderFront",
       "coverage": "task2",
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },
     {
-      "site": "Sources/Pathem/DockMenu.swift:118:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/DockMenu.swift:120:9:makeKeyAndOrderFront",
       "coverage": "task2",
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },
     {
-      "site": "Sources/Pathem/DockMenu.swift:128:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/DockMenu.swift:130:9:makeKeyAndOrderFront",
       "coverage": "task2",
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },
@@ -64,6 +54,51 @@
       "site": "Sources/Pathem/CursorConfirm.swift:41:13:show",
       "coverage": "core",
       "reason": "Custom content factory; individual caller rows carry the Return action and destructive intent."
+    },
+    {
+      "site": "Sources/Pathem/BrowserViewController+ExportListing.swift:180:9:runModal",
+      "coverage": "skipped",
+      "reason": "NSPrintOperation sheet built by the system; no app-owned layout. No adapter yet: the runModal factory runner has no print-operation profile."
+    },
+    {
+      "site": "Sources/Pathem/BrowserViewController+ExportListing.swift:40:9:beginSheetModal",
+      "coverage": "skipped",
+      "reason": "System save panel with the app-owned ExportListingAccessory. No adapter yet: the mount runner covers the torrent save panel accessory only; this accessory is unmeasured."
+    },
+    {
+      "site": "Sources/Pathem/CommunityThemeGalleryWindow.swift:369:9:runModal",
+      "coverage": "skipped",
+      "reason": "Hosted gallery needs network listings and screenshots; no offline fixture adapter exists. Unmeasured."
+    },
+    {
+      "site": "Sources/Pathem/CommunityThemeGalleryWindow.swift:779:15:runModal",
+      "coverage": "skipped",
+      "reason": "Debug-gallery-only reviewer form; no factory profile yet. Unmeasured."
+    },
+    {
+      "site": "Sources/Pathem/FilteredTransferSheet.swift:115:9:beginSheet",
+      "coverage": "skipped",
+      "reason": "Copy, Move or Trash Matching sheet; no adapter yet. Needs an owned source folder and trap callbacks so no file operation can run. Unmeasured."
+    },
+    {
+      "site": "Sources/Pathem/FilteredTransferSheet.swift:355:9:beginSheetModal",
+      "coverage": "skipped",
+      "reason": "Name-this-preset alert shown over the filter sheet; depends on the unmounted parent sheet. Unmeasured."
+    },
+    {
+      "site": "Sources/Pathem/SelectionSummaryPopover.swift:128:13:show",
+      "coverage": "skipped",
+      "reason": "Read-only status-bar popover; the mount runner has no popover-anchor presentation kind. Unmeasured."
+    },
+    {
+      "site": "Sources/Pathem/TabSwitcher.swift:171:9:orderFront",
+      "coverage": "skipped",
+      "reason": "Non-activating Ctrl-Tab overlay panel; the mount runner has no orderFront presentation kind. Unmeasured beyond its in-process shot."
+    },
+    {
+      "site": "Sources/Pathem/ThemeSubmissionDialog.swift:71:15:runModal",
+      "coverage": "skipped",
+      "reason": "Listing-field form; no factory profile yet. Unmeasured."
     }
   ]
 }

@@ -226,7 +226,7 @@
     },
     {
       "id": "m33",
-      "site": "Sources/Pathem/ChangelogWindowController.swift:42:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/ChangelogWindowController.swift:43:9:makeKeyAndOrderFront",
       "filename": false,
       "group": 5,
       "content_change": false
@@ -282,7 +282,7 @@
     },
     {
       "id": "m41",
-      "site": "Sources/Pathem/MarkupController.swift:35:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/MarkupController.swift:36:9:makeKeyAndOrderFront",
       "filename": true,
       "group": 6,
       "content_change": false
@@ -401,14 +401,14 @@
     },
     {
       "id": "m58",
-      "site": "Sources/Pathem/WindowManager.swift:95:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/AutomationActivation.swift:39:13:makeKeyAndOrderFront",
       "filename": false,
       "group": 8,
       "content_change": false
     },
     {
       "id": "m59",
-      "site": "Sources/Pathem/SlideshowController.swift:40:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/SlideshowController.swift:43:9:makeKeyAndOrderFront",
       "filename": true,
       "group": 8,
       "content_change": false

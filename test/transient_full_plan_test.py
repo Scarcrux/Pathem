@@ -8,7 +8,11 @@ class CoverageControls(unittest.TestCase):
         self.adapters = [{'site':'mount'}]
         self.special = [dict(site='core', coverage='core', reason='real core'), dict(site='delegated', coverage='task2', reason='accepted main-window check')]
     def test_complete_accounting(self):
-        self.assertEqual(classify_coverage(self.inventory,self.adapters,[],self.special),dict(A_total=3,A_native=2,A_delegated=1,B_total=1))
+        self.assertEqual(classify_coverage(self.inventory,self.adapters,[],self.special),dict(A_total=3,A_native=2,A_delegated=1,A_skipped=0,B_total=1))
+    def test_skipped_site_is_counted_with_its_reason(self):
+        self.inventory['skip']={'class':'A'}
+        rows=self.special+[dict(site='skip',coverage='skipped',reason='no adapter yet')]
+        self.assertEqual(classify_coverage(self.inventory,self.adapters,[],rows)['A_skipped'],1)
     def test_new_A_is_not_covered_by_existing_counts(self):
         self.inventory['new']={'class':'A'}
         with self.assertRaisesRegex(ValueError,'coverage missing'):classify_coverage(self.inventory,self.adapters,[],self.special)
