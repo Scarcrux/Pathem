@@ -328,6 +328,10 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
 
     private func build() {
         statusLabel.font = .systemFont(ofSize: 11)
+        // The status line carries the queue title (often a file name): bound and truncate it
+        // instead of letting its intrinsic width stretch the window.
+        statusLabel.lineBreakMode = .byTruncatingMiddle
+        statusLabel.widthAnchor.constraint(lessThanOrEqualToConstant: 360).isActive = true
         statusLabel.textColor = .secondaryLabelColor
         updateStatus()
 
