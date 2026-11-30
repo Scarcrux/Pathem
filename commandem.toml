@@ -1121,7 +1121,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-f26342e6"
     title = "Exercise the actual distribution shape: universal arm64+x86_64 app and helpers, Hardened Runtime configuration, bundle/signature architecture checks, launch, CLI/open/reveal, and update metadata"
-    state = "ask"
+    state = "skip"
 
   [[mission.task]]
     id = "t-195800cd"
@@ -2380,6 +2380,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Task 53.61 (TS-F2, Reclaim Space Delete Now default) closed: Superseded by 53.60 owner ruling 2026-11-15; Return deletes, no change. Source re-verified 2026-11-28: Delete Permanently remains the first (Return) button."
     at = "2026-11-28T12:25:55Z"
+
+  [[mission.comment]]
+    text = "2026-11-30 lane 3: 53.4 done. check_bundle.sh verifies every bundled Mach-O (lipo, codesign, hardened runtime, one identity), the admin helper identifier, Sparkle feed and key, CLI routing and appcast structure, each shown red on a negative fixture; architectures asserted only when ARCHS names several. Packaged launch probe moved to the VM: the as-built ad-hoc bundle is rejected by library validation (different Team IDs) though codesign verifies; a Developer ID build has not been launch-tested. 53.8 progress: venue-aware sign-off recorder (SKIP never promoted, manual legs pending until signed) and a VM-only locale/appearance/accent pass (8 of 8 variants, injected defect red); the environmental run and all 12 manual legs remain. 53.10 progress: F4 Tags engine, menus and Settings editor with 17 red-first tests and a context-surface audit; the new UI has not been exercised on screen and the real Spotlight rewrite path is untested. Its new presentation sites still need transient-inventory classification."
+    at = "2026-11-30T13:36:18Z"
 
 [[mission]]
   id = "m-e1443252"
