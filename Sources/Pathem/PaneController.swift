@@ -2997,6 +2997,52 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
         reload()
     }
 
+    /// Add a free-form tag (or recolor it where already present) on every selected item (local only).
+    func applyTag(_ tag: FileTag) {
+        guard remote == nil, !smartActive else {
+            NSSound.beep()
+            return
+        }
+        let urls = selectedLocalURLs()
+        guard !urls.isEmpty else {
+            NSSound.beep()
+            return
+        }
+        var failures = 0
+        for url in urls {
+            do { try FileTags.apply(tag, on: url) } catch { failures += 1 }
+        }
+        if failures > 0 { presentTagWriteFailure(failures) }
+        content.invalidateTagCache()
+        reload()
+    }
+
+    /// The distinct tags on the selection, what "Remove Tag" offers (bounded for huge selections).
+    func tagsOnSelection() -> [FileTag] {
+        guard remote == nil, !smartActive else { return [] }
+        return FileTags.union(of: Array(selectedLocalURLs().prefix(500)))
+    }
+
+    /// Remove one tag, by name, from every selected item that carries it (local only).
+    func removeTag(named name: String) {
+        guard remote == nil, !smartActive else {
+            NSSound.beep()
+            return
+        }
+        let urls = selectedLocalURLs()
+        guard !urls.isEmpty else {
+            NSSound.beep()
+            return
+        }
+        var failures = 0
+        for url in urls {
+            do { try FileTags.remove(named: name, from: url) } catch { failures += 1 }
+        }
+        if failures > 0 { presentTagWriteFailure(failures) }
+        content.invalidateTagCache()
+        reload()
+    }
+
     @objc private func clearTags() { clearSelectionTags() }
 
     /// Remove all tags from every selected file (local only).

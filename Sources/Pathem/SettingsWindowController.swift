@@ -64,6 +64,7 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
     var onTrashRetentionChange: ((Bool) -> Void)?
     private var contextMenuEditor: ContextMenuEditorController?  // retains the Menus pane editor
     private var colorRulesEditor: ColorRulesEditorController?  // retains the Labels pane editor
+    private var tagListEditor: TagListEditorController?  // retains the Labels pane tag list
 
     // Shortcut editor state.
     private var commandList: [(id: String, title: String)] = []
@@ -1810,7 +1811,14 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
             self.onChange?(self.prefs)
         }
         colorRulesEditor = editor  // retain it
-        return form([editor.view])
+        let tags = TagListEditorController(list: prefs.tagList)
+        tags.onChange = { [weak self] list in
+            guard let self else { return }
+            self.prefs.tagList = list
+            self.onChange?(self.prefs)
+        }
+        tagListEditor = tags  // retain it
+        return form([tags.view, editor.view])
     }
 
     private let fontValue = NSTextField(labelWithString: "13")
