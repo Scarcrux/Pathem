@@ -70,5 +70,24 @@ class MatrixTests(unittest.TestCase):
         self.assertEqual(len(cells), len(set(cells)))
 
 
+class PlanTests(unittest.TestCase):
+    def _write(self, d, name, log, status):
+        import pathlib
+        (pathlib.Path(d) / (name + '.log')).write_text(log)
+        (pathlib.Path(d) / (name + '.exit')).write_text(str(status))
+
+    def test_missing_logs_are_red_not_skipped(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as d:
+            self.assertEqual(uv.verify_dir(d), 1)
+
+    def test_module_has_no_host_launcher(self):
+        self.assertFalse(hasattr(uv, 'run_variant'))
+
+    def test_plan_ends_with_one_injected_control(self):
+        lines = uv.plan_lines()
+        self.assertEqual([l for l in lines if l.split('|')[4]], [lines[-1]])
+
+
 if __name__ == '__main__':
     unittest.main()
