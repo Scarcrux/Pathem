@@ -428,6 +428,44 @@ import Testing
         #expect(r["nodes"] != nil)
     }
 
+    /// Ping `port` until it answers. A timeout that fires well after its deadline means the
+    /// cooperative pool (not the server) was starved, so that attempt is inconclusive and is
+    /// retried; `conclusive` timely silences are what fail the test. Every attempt is logged.
+    /// Mechanism (Mission 53, measured): the server's reply runs in a `Task` on the shared
+    /// cooperative pool, so a pool saturated by parallel tests under load delays the reply by
+    /// exactly the saturation time (idle 1 ms; saturated 3.00 s with 2 x cores blockers of 1.5 s).
+    private func pingUntilAnswered(
+        port: UInt16, timeout: TimeInterval = 3, conclusive: Int = 2, wallLimit: TimeInterval = 30
+    ) async -> Data? {
+        let query = DHT.pingQuery(transaction: Data([0xAB, 0xCD]), nodeID: id(0x11))
+        let start = Date()
+        var timelySilences = 0
+        var attempt = 0
+        while timelySilences < conclusive, Date().timeIntervalSince(start) < wallLimit {
+            attempt += 1
+            let began = Date()
+            let reply = await UDP.query(
+                host: "127.0.0.1", port: port, payload: query, timeout: timeout)
+            let elapsed = Date().timeIntervalSince(began)
+            print(
+                "DHT ping attempt \(attempt): \(reply == nil ? "no reply" : "reply") after \(elapsed)s"
+            )
+            if let reply { return reply }
+            if elapsed <= timeout + 1 { timelySilences += 1 }  // else: starved, inconclusive
+        }
+        return nil
+    }
+
+    /// Occupy every cooperative thread with blocking work for `seconds`.
+    private func starveCooperativePool(for seconds: TimeInterval) -> [Task<Void, Never>] {
+        (0..<(ProcessInfo.processInfo.activeProcessorCount * 2)).map { _ in
+            Task.detached {
+                let end = Date().addingTimeInterval(seconds)
+                while Date() < end {}
+            }
+        }
+    }
+
     @Test func servesQueriesOverRealUDPSocket() async throws {
         // Exercises the socket path the pure tests skip: bind, accept a datagram, parse the
         // remote endpoint, answer it. Loopback only, so no external network is touched.
@@ -435,8 +473,7 @@ import Testing
         let server = DHTServer(client: client)
         let port = try await server.start(port: 0)  // ephemeral
         #expect(port != 0)
-        let query = DHT.pingQuery(transaction: Data([0xAB, 0xCD]), nodeID: id(0x11))
-        let reply = await UDP.query(host: "127.0.0.1", port: port, payload: query, timeout: 3)
+        let reply = await pingUntilAnswered(port: port)
         await server.stop()
         guard let reply, let msg = DHT.parseMessage(reply), case .response(let r) = msg.kind else {
             Issue.record("no UDP ping response")
@@ -444,6 +481,66 @@ import Testing
         }
         #expect(msg.transaction == Data([0xAB, 0xCD]))
         #expect(r["id"] != nil)
+    }
+
+    /// Opt-in (DHT_STRESS=1, run with `--filter DHTServerTests/answers --no-parallel`-style isolation):
+    /// starving the shared pool also delays unrelated parallel tests, so it is not in the default run.
+    /// The load case: the pool is starved for longer than one attempt's timeout, and the healthy
+    /// server must still be seen to answer. A single 3 s query fails this (see the control below).
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["DHT_STRESS"] != nil))
+    func answersWhileTheCooperativePoolIsStarved() async throws {
+        let server = DHTServer(client: DHTClient())
+        let port = try await server.start(port: 0)
+        let blockers = starveCooperativePool(for: 4.5)
+        let reply = await pingUntilAnswered(port: port)
+        for blocker in blockers { _ = await blocker.value }
+        await server.stop()
+        #expect(reply.flatMap { DHT.parseMessage($0) } != nil, "healthy server must answer")
+    }
+
+    /// Control for the starvation test: the original single-shot 3 s query does fail under the
+    /// same starvation, so the retry is what the test above exercises (not a vacuous pass).
+    @Test(.enabled(if: ProcessInfo.processInfo.environment["DHT_STRESS"] != nil))
+    func singleShotQueryLosesToPoolStarvation() async throws {
+        let server = DHTServer(client: DHTClient())
+        let port = try await server.start(port: 0)
+        let blockers = starveCooperativePool(for: 4.5)
+        let query = DHT.pingQuery(transaction: Data([1, 2]), nodeID: id(0x11))
+        let reply = await UDP.query(host: "127.0.0.1", port: port, payload: query, timeout: 3)
+        for blocker in blockers { _ = await blocker.value }
+        await server.stop()
+        #expect(
+            reply == nil,
+            "if this passes the starvation did not delay the reply; instrument invalid")
+    }
+
+    /// A peer that never answers must still fail, and quickly: two timely 3 s silences.
+    @Test func aSilentServerStillFailsWithinTheBound() async throws {
+        let fd = socket(AF_INET, SOCK_DGRAM, 0)
+        #expect(fd >= 0)
+        defer { close(fd) }
+        var addr = sockaddr_in()
+        addr.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+        addr.sin_family = sa_family_t(AF_INET)
+        addr.sin_addr.s_addr = inet_addr("127.0.0.1")
+        addr.sin_port = 0
+        let bound = withUnsafePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+                bind(fd, $0, socklen_t(MemoryLayout<sockaddr_in>.size))
+            }
+        }
+        #expect(bound == 0)
+        var len = socklen_t(MemoryLayout<sockaddr_in>.size)
+        _ = withUnsafeMutablePointer(to: &addr) {
+            $0.withMemoryRebound(to: sockaddr.self, capacity: 1) { getsockname(fd, $0, &len) }
+        }
+        let port = UInt16(bigEndian: addr.sin_port)
+        let began = Date()
+        let reply = await pingUntilAnswered(port: port)
+        let elapsed = Date().timeIntervalSince(began)
+        #expect(reply == nil)
+        #expect(
+            elapsed < 8, "a silent server must fail within about two timeouts, took \(elapsed)s")
     }
 }
 #endif
