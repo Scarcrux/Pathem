@@ -1435,6 +1435,11 @@ missions = ["m-1331afb7", "m-b2532fac"]
     title = "Resolve View Options app-owned stack ambiguity (TS-U2-M07-AMBIG). Height is bounded; focused profile remains70/76/native1 solely on six check3 observations of seven stacks. Keep validation targeted."
     done = true
 
+  [[mission.task]]
+    id = "t-b5dcb8d4"
+    title = "No-activate mode for native UI suites (make ui-test-quiet): runs without taking the owner's focus. macOS 27 VM: 72 of 72 full-suite runs clean under an external activation observer, 8 of 8 controls caught the steal; launch-path activate convicted and fixed; static gate on bare activate/makeKey calls; vm-only checks report SKIP; planted-bug controls caught by kept checks, and one racing sort check fixed"
+    done = true
+
   [[mission.comment]]
     text = "Finder parity audit 2026-10-03: files.compress and files.compress7z are implemented, tested, and available in File > Transform/toolbar, but absent from FileContextMenuController.defaultEntries and hideableCommands, so neither right-click nor Settings can expose them. PaneController treats packages as launchable and explicitly says entry is via Show Package Contents, but no command/handler exists. Other surface gaps include Finder Quick Actions/Services, context Quick Look/Make Alias/Show Original, complete iCloud Keep Downloaded/Remove Download semantics, volume Eject, named tag management, and background View/Sort/Group controls. Cause is independent hand-authored surface allowlists rather than a capability-driven menu model."
     at = "2026-10-03T06:41:14Z"
