@@ -79,3 +79,12 @@ Instrument results (2026-10-13, isolated debug launches):
 
 Task 42 stays open: the failure is not reproduced and no fix ships. The next CI
 occurrence will show whether an immediate retry succeeds (transient contention) or not.
+
+## Task 42: owner diagnostics and a 60-run loop (negative result)
+
+The archives scenario now also prints, on a failed create, a `DMGDIAG` line to stderr: the
+command shape, the tool error, `lsof +D` of the output folder and the disk-image related
+processes (read only, nothing signaled). A control run with the existing injected failure
+printed it, so the instrument fires. The scenario alone, run 60 times in sequence on the
+host with no injection, passed 60 of 60. The busy failure was not reproduced, no owner was
+identified and no retry or waiver ships; the next CI occurrence will carry the `DMGDIAG` line.

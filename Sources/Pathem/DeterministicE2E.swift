@@ -390,6 +390,24 @@ enum DeterministicE2E {
         } catch {
             let info = runProcess("/usr/bin/hdiutil", ["info"])
             let attached = info.output.components(separatedBy: "image-path").count - 1
+            // Who owns the target? Record the failed command's own tool error, open files under
+            // the output directory, and every disk-image related process (read only; nothing is
+            // signaled). A busy error with no owner here means the owner is outside these views.
+            let owners = runProcess("/usr/sbin/lsof", ["+D", root.path]).output
+            let procs = runProcess("/bin/ps", ["-axo", "pid,ppid,etime,command"]).output
+                .split(separator: "\n")
+                .filter {
+                    let l = $0.lowercased()
+                    return l.contains("hdiutil") || l.contains("diskimages")
+                        || l.contains("hdik") || l.contains("diskarb")
+                }
+                .prefix(12).joined(separator: " ;; ")
+            FileHandle.standardError.write(
+                Data(
+                    ("DMGDIAG: cmd=/usr/bin/hdiutil create -encryption AES-256 -stdinpass -srcfolder <staging> -volname Pathem-E2E -format UDZO <out>.dmg"
+                        + " error=\(String(describing: error))"
+                        + " lsof-root=[\(owners.replacingOccurrences(of: "\n", with: " ;; "))]"
+                        + " procs=[\(procs)]\n").utf8))
             let retried = try? await DiskImage.createEncrypted(
                 from: [original], volumeName: "Pathem-E2E-retry",
                 password: "deterministic-test-password", in: root)
