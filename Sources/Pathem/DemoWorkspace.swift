@@ -404,7 +404,10 @@ enum DemoWorkspace {
         var box = CGRect(x: 0, y: 0, width: 612, height: 792)
         if let ctx = CGContext(url as CFURL, mediaBox: &box, nil) {
             let ink = DemoArt.c(accent)
-            var seed = UInt64(truncatingIfNeeded: name.hashValue)
+            // Stable across launches (String.hashValue is seeded per process), so the page
+            // art, and any baseline that shows its thumbnail, is reproducible.
+            var seed: UInt64 = 1_469_598_103_934_665_603
+            for byte in name.utf8 { seed = (seed ^ UInt64(byte)) &* 1_099_511_628_211 }
             func rand() -> CGFloat {
                 seed = seed &* 6_364_136_223_846_793_005 &+ 1_442_695_040_888_963_407
                 return CGFloat((seed >> 33) & 0xFFFF) / CGFloat(0xFFFF)
@@ -509,13 +512,24 @@ enum DemoWorkspace {
 
     /// Spread the timestamps through the day as well, so a column of dates is not one repeated
     /// minute (which is what gave earlier screenshots away as staged).
+    private static let anchor: Date? = {
+        guard let text = ProcessInfo.processInfo.environment["PATHEM_DEMO_ANCHOR"] else {
+            return nil
+        }
+        return ISO8601DateFormatter().date(from: text)
+    }()
+
     private static func touch(_ url: URL, daysAgo: Int) {
         var hash: UInt64 = 1_469_598_103_934_665_603
         for byte in url.lastPathComponent.utf8 { hash = (hash ^ UInt64(byte)) &* 1_099_511_628_211 }
         let secondsIntoDay = Double(hash % 36_000) + 8 * 3600  // 08:00 to 18:00
-        let midnight = Calendar.current.startOfDay(for: Date())
+        // PATHEM_DEMO_ANCHOR (ISO 8601, automation only) replaces "now", so every date is
+        // absolute and well in the past: no row reads Today or Yesterday, and a render does not
+        // change with the day it is taken.
+        let now = anchor ?? Date()
+        let midnight = Calendar.current.startOfDay(for: now)
         var date = midnight.addingTimeInterval(-Double(daysAgo) * 86_400 + secondsIntoDay)
-        if date > Date() { date = Date().addingTimeInterval(-Double(hash % 3000) - 120) }
+        if date > now { date = now.addingTimeInterval(-Double(hash % 3000) - 120) }
         try? FileManager.default.setAttributes([.modificationDate: date], ofItemAtPath: url.path)
     }
 }
