@@ -99,6 +99,16 @@
       "site": "Sources/Pathem/ThemeSubmissionDialog.swift:71:15:runModal",
       "coverage": "skipped",
       "reason": "Listing-field form; no factory profile yet. Unmeasured."
+    },
+    {
+      "site": "Sources/Pathem/TagEditorDialog.swift:242:9:beginSheetModal",
+      "coverage": "skipped",
+      "reason": "Tag name and color editor alert with an app-owned accessory; no adapter yet (needs a pure factory profile). Unmeasured."
+    },
+    {
+      "site": "Sources/Pathem/TagEditorDialog.swift:286:9:beginSheetModal",
+      "coverage": "skipped",
+      "reason": "Tag name and color editor alert with an app-owned accessory; no adapter yet (needs a pure factory profile). Unmeasured."
     }
   ]
 }
