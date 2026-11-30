@@ -80,6 +80,38 @@ The common mechanisms, with the first measured example of each:
   zero-size; m15 AI command bar framework clip view 3 to 4 pt outside its field
   (known).
 
+### Check 4 and check 3 triage (2026-12-01)
+
+Check 4 (m58, m59, m61, m59 check 0): an instrument cross-contamination, not a
+product defect. Opening a real browser window applies the stored appearance preference
+to NSApp, which replaces the appearance the cell requested. The new trace line shows it:
+`APPEARANCE-REASSERT mount=m58 requested=NSAppearanceNameAqua found=nil`. The change
+persists into later mounts of the same process. That is why m59 and m61 failed only
+inside group runs and pass when run alone, and why the host and VM group runs agreed.
+The m59 check-0 miss came from a group run that hit the native timeout. The harness now
+reasserts the requested appearance after presenting a mount and logs when it had to.
+Measured, one surface per launch: m58 check 4 cleared (3 cells x 3 cycles to 0), m62
+299/300 to 334/334. Still red on their own: m58 checks 1 and 3, m59 checks 1 and 2, m61
+check 1.
+
+Check 3 (ambiguous app-owned stacks): no shared product cause was convicted.
+
+- Refuted model (negative result): offline, in small in-process alerts, a stack used as
+  an NSAlert accessory with a frame was reported ambiguous while the same stack wrapped
+  in a plain container pinned at its leading and top edges was not, including with a
+  sheet attached. Wrapping 15 production accessory stacks (an NSAlert.setAccessory
+  helper) did not change the real harness: m03, m06, m10, m44, m51, m52, m68 and m71
+  kept exactly their previous check-3 counts (12 pairs each, 24 for m68). The change and
+  the 14 recipe rehashes it needed were reverted. The offline repro does not model the
+  real presentation.
+- The check now names its cause. For m03 (wrapped) the first ambiguous view is the
+  accessory stack, translatesAutoresizingMaskIntoConstraints false, parent a plain
+  NSView, with its own trailing constraint H:[field]-(>=0)-| and an alignment
+  constraint at priority 260, so its width is bounded below by the field and never
+  pinned. This is suggestive of an under-determined stack width, not proven as the cause
+  of ambiguity. No fix was made. The diagnostic stays in the check detail for the next
+  attempt.
+
 ### Defects fixed, red-first
 
 TransferProgress and TransferQueueController (m45, m46, m49): the title, detail and
