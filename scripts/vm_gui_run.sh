@@ -6,6 +6,9 @@
 #       Locale / light-dark / accent layout pass (test/ui_variants.py plan). Each variant
 #       launches the debug app with PATHEM_NO_ACTIVATE=1 under a watchdog; the logs are fetched
 #       to OUTDIR for `python3 test/ui_variants.py verify-dir OUTDIR` on the host.
+#   scripts/vm_gui_run.sh tags OUTDIR
+#       F4 Tags UI verification (docs/TAGS_UI_VERIFICATION.md): one clean run plus two planted-bug
+#       controls, in the dev VM. Renders land in OUTDIR/<run>/.
 #   scripts/vm_gui_run.sh packaged OUTDIR
 #       Packaged app launch probe (release app stays alive) and the bundled CLI open/reveal
 #       smoke. Requires .build/Pathem.app from scripts/package.sh.
@@ -17,9 +20,10 @@
 # captured PID, never by pattern.
 set -u
 mode="${1:-}"; out="${2:-}"
-[[ "$mode" == variants || "$mode" == packaged ]] && [[ -n "$out" ]] || { sed -n '3,15p' "$0" >&2; exit 2; }
+[[ "$mode" == variants || "$mode" == packaged || "$mode" == tags ]] && [[ -n "$out" ]] || { sed -n '3,15p' "$0" >&2; exit 2; }
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-VM=commandem-tahoe27-qa
+# The tags verification uses the dev VM (1920x1200, activating mode is safe in a VM).
+if [[ "$mode" == tags ]]; then VM="${PATHEM_VM:-pathem-tahoe27-dev}"; else VM="${PATHEM_VM:-commandem-tahoe27-qa}"; fi
 mkdir -p "$out"
 # Stage everything BEFORE waiting on the gate, so a later host build cannot change what runs.
 stage="$(mktemp -d)"
@@ -51,6 +55,18 @@ variants)
     launch_watched "$name" 120 env "${envs[@]}" "$st/Pathem" -AppleLanguages "($language)"
     rm -rf "$tmp"
   done <"$root/plan.txt"
+  ;;
+tags)
+  for run in clean remove-noop apply-nocolor; do
+    d="$out/$run"; mkdir -p "$d"
+    tmp="$(getconf DARWIN_USER_TEMP_DIR)/lane3-tags-$run-$$"; mkdir -p "$tmp"
+    envs=(PATHEM_TAGS_UI_TEST=1 PATHEM_DEMO=1 PATHEM_RELEASE_TEST=1 PATHEM_CONFIG_DIR="$tmp/config"
+          PATHEM_DEMO_ROOT="$tmp/demo" PATHEM_TAGS_UI_OUT="$d")
+    [ "$run" != clean ] && envs+=(PATHEM_TAGS_UI_INJECT="$run")
+    launch_watched "tags-$run" 420 env "${envs[@]}" "$st/Pathem"
+    mv "$out/tags-$run.log" "$out/tags-$run.exit" "$d/" 2>/dev/null
+    rm -rf "$tmp"
+  done
   ;;
 packaged)
   [ -d "$st/Pathem.app" ] || ditto -x -k "$st/Pathem.app.zip" "$st"
@@ -96,11 +112,11 @@ GUEST
 chmod +x "$stage/guest.sh"
 
 case "$mode" in
-variants)
+variants|tags)
   bin="$ROOT/.build/debug"
   [[ -x "$bin/Pathem" ]] || { echo "build the debug app first ($bin/Pathem missing)"; exit 1; }
   for item in Pathem Pathem_Pathem.bundle Sparkle.framework SwiftTerm_SwiftTerm.bundle; do cp -R "$bin/$item" "$stage/"; done
-  python3 "$ROOT/test/ui_variants.py" plan >"$stage/plan.txt"
+  [[ "$mode" == variants ]] && python3 "$ROOT/test/ui_variants.py" plan >"$stage/plan.txt"
   ;;
 packaged)
   [[ -d "$ROOT/.build/Pathem.app" ]] || { echo "package first (.build/Pathem.app missing)"; exit 1; }
@@ -167,5 +183,9 @@ if [[ "$mode" == packaged ]]; then
   status=$?
   grep -q '^PASS asis' "$out/launch.res" 2>/dev/null || echo "NOTE: the as-built ad-hoc bundle did not launch as-is; Developer ID launch is not exercised"
   exit $status
+fi
+if [[ "$mode" == tags ]]; then
+  python3 "$ROOT/test/tags_ui_verdict.py" "$out"
+  exit $?
 fi
 python3 "$ROOT/test/ui_variants.py" verify-dir "$out"
