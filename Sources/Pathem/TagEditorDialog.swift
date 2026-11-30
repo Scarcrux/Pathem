@@ -11,7 +11,7 @@ enum TagListStore {
 /// The name + color sheet used for "New Tag…" and for editing an entry in Settings > Labels.
 @MainActor
 enum TagEditorDialog {
-    struct Controls {
+    @MainActor struct Controls {
         let alert: NSAlert
         let name: NSTextField
         let color: NSPopUpButton
@@ -241,7 +241,7 @@ final class TagListEditorController: NSObject, NSTableViewDataSource, NSTableVie
         let controls = TagEditorDialog.make(title: title, name: name, color: color)
         controls.alert.beginSheetModal(for: host) { response in
             guard response == .alertFirstButtonReturn else { return }
-            guard let edited = controls.result else {
+            guard let edited = MainActor.assumeIsolated({ controls.result }) else {
                 NSSound.beep()
                 return
             }
@@ -285,7 +285,7 @@ extension BrowserViewController {
             title: L("tags.dialog.newTitle", "New Tag"), name: "", color: .none)
         controls.alert.beginSheetModal(for: window) { [weak self] response in
             guard response == .alertFirstButtonReturn, let self else { return }
-            guard let tag = controls.result else {
+            guard let tag = MainActor.assumeIsolated({ controls.result }) else {
                 self.presentInfo(
                     L("tags.dialog.newTitle", "New Tag"),
                     L(
