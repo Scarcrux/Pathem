@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS 拒絕了管理員授權";
 "admin.unlockFailed" = "無法解鎖管理員模式";
 "admin.authorizationRejected" = "管理員輔助程式無法驗證授權。";
+"tags.new" = "新增標籤…";
+"tags.removeMenu" = "移除標籤";
+"tags.noneToRemove" = "沒有標籤";
+"tags.dialog.newTitle" = "新增標籤";
+"tags.dialog.editTitle" = "編輯標籤";
+"tags.dialog.nameLabel" = "名稱：";
+"tags.dialog.colorLabel" = "顏色：";
+"tags.dialog.invalidName" = "標籤名稱不能為空，也不能包含換行。";
+"tags.settings.title" = "標籤";
+"tags.settings.hint" = "「標籤」選單中提供的標籤。重新命名、更改顏色或移除標籤時，也會透過 Spotlight 修改已帶有該標籤的檔案。";
+"tags.report.title" = "標籤更新";
+"tags.report.unavailable" = "目前無法搜尋 Spotlight，因此已帶有標籤「%@」的檔案未被更改。您的標籤列表已更新。";
+"tags.report.done" = "標籤「%@」：已更新 Spotlight 找到的 %d 個檔案。Spotlight 尚未索引的檔案不包括在內。";
+"tags.report.failed" = "有 %d 個檔案無法寫入。";

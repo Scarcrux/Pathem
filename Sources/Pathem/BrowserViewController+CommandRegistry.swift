@@ -1114,6 +1114,9 @@ extension BrowserViewController {
                 [weak self] in self?.activePane?.tagSelection(toggle: color)
             }
         }
+        add("tags.new", L("tags.new", "New Tag…"), enabled: taggableSelection) {
+            [weak self] in self?.newTagForSelection()
+        }
         add("tags.clear", L("bvc.cmd.clearTags", "Clear Tags"), enabled: taggableSelection) {
             [weak self] in self?.activePane?.clearSelectionTags()
         }

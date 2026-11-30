@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS отклонила авторизацию администратора";
 "admin.unlockFailed" = "Не удалось разблокировать режим администратора";
 "admin.authorizationRejected" = "Служба администратора не смогла проверить авторизацию.";
+"tags.new" = "Новый тег…";
+"tags.removeMenu" = "Удалить тег";
+"tags.noneToRemove" = "Нет тегов";
+"tags.dialog.newTitle" = "Новый тег";
+"tags.dialog.editTitle" = "Изменить тег";
+"tags.dialog.nameLabel" = "Имя:";
+"tags.dialog.colorLabel" = "Цвет:";
+"tags.dialog.invalidName" = "Имя тега не может быть пустым или содержать перенос строки.";
+"tags.settings.title" = "Теги";
+"tags.settings.hint" = "Теги, предлагаемые в меню «Теги». Переименование, смена цвета или удаление тега также меняет файлы, которые его уже содержат, найденные через Spotlight.";
+"tags.report.title" = "Обновление тега";
+"tags.report.unavailable" = "Spotlight сейчас недоступен для поиска, поэтому файлы с тегом «%@» не изменены. Ваш список тегов обновлён.";
+"tags.report.done" = "Тег «%@»: обновлено файлов, найденных Spotlight: %d. Файлы, не проиндексированные Spotlight, не включены.";
+"tags.report.failed" = "Не удалось записать файлов: %d.";

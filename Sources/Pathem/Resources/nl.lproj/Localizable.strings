@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS heeft de beheerdersautorisatie geweigerd";
 "admin.unlockFailed" = "Kon de beheerdersmodus niet ontgrendelen";
 "admin.authorizationRejected" = "De beheerdershelper kon de autorisatie niet verifiëren.";
+"tags.new" = "Nieuw label…";
+"tags.removeMenu" = "Label verwijderen";
+"tags.noneToRemove" = "Geen labels";
+"tags.dialog.newTitle" = "Nieuw label";
+"tags.dialog.editTitle" = "Label bewerken";
+"tags.dialog.nameLabel" = "Naam:";
+"tags.dialog.colorLabel" = "Kleur:";
+"tags.dialog.invalidName" = "Een labelnaam mag niet leeg zijn of een regeleinde bevatten.";
+"tags.settings.title" = "Labels";
+"tags.settings.hint" = "De labels in de labelmenu’s. Hernoemen, een andere kleur geven of verwijderen wijzigt ook de bestanden die het label al hebben, gevonden via Spotlight.";
+"tags.report.title" = "Labelupdate";
+"tags.report.unavailable" = "Spotlight kan nu niet worden doorzocht, dus bestanden met het label “%@” zijn niet gewijzigd. Je lijst met labels is bijgewerkt.";
+"tags.report.done" = "Label “%@”: %d door Spotlight gevonden bestand(en) bijgewerkt. Bestanden die Spotlight niet heeft geïndexeerd, zijn niet meegenomen.";
+"tags.report.failed" = "%d bestand(en) konden niet worden geschreven.";

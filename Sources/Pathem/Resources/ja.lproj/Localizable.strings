@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS が管理者認証を拒否しました";
 "admin.unlockFailed" = "管理者モードのロックを解除できませんでした";
 "admin.authorizationRejected" = "管理者ヘルパーが認証を確認できませんでした。";
+"tags.new" = "新規タグ…";
+"tags.removeMenu" = "タグを削除";
+"tags.noneToRemove" = "タグなし";
+"tags.dialog.newTitle" = "新規タグ";
+"tags.dialog.editTitle" = "タグを編集";
+"tags.dialog.nameLabel" = "名前:";
+"tags.dialog.colorLabel" = "色:";
+"tags.dialog.invalidName" = "タグ名を空にしたり、改行を含めたりすることはできません。";
+"tags.settings.title" = "タグ";
+"tags.settings.hint" = "「タグ」メニューに表示されるタグです。名前や色の変更、削除は、Spotlightで見つかった、そのタグが付いたファイルにも反映されます。";
+"tags.report.title" = "タグの更新";
+"tags.report.unavailable" = "現在Spotlightを検索できないため、タグ「%@」が付いたファイルは変更されていません。タグの一覧は更新されました。";
+"tags.report.done" = "タグ「%@」: Spotlightで見つかったファイルのうち %d 件を更新しました。Spotlightが未インデックスのファイルは含まれません。";
+"tags.report.failed" = "%d 件のファイルに書き込めませんでした。";

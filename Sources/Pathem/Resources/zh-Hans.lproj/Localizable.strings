@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS 拒绝了管理员授权";
 "admin.unlockFailed" = "无法解锁管理员模式";
 "admin.authorizationRejected" = "管理员辅助程序无法验证授权。";
+"tags.new" = "新建标记…";
+"tags.removeMenu" = "移除标记";
+"tags.noneToRemove" = "无标记";
+"tags.dialog.newTitle" = "新建标记";
+"tags.dialog.editTitle" = "编辑标记";
+"tags.dialog.nameLabel" = "名称：";
+"tags.dialog.colorLabel" = "颜色：";
+"tags.dialog.invalidName" = "标记名称不能为空，也不能包含换行。";
+"tags.settings.title" = "标记";
+"tags.settings.hint" = "“标记”菜单中提供的标记。重命名、更改颜色或移除标记时，也会通过 Spotlight 修改已带有该标记的文件。";
+"tags.report.title" = "标记更新";
+"tags.report.unavailable" = "目前无法搜索 Spotlight，因此已带有标记“%@”的文件未被更改。您的标记列表已更新。";
+"tags.report.done" = "标记“%@”：已更新 Spotlight 找到的 %d 个文件。Spotlight 尚未索引的文件不包括在内。";
+"tags.report.failed" = "有 %d 个文件无法写入。";
