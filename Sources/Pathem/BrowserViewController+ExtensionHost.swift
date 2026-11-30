@@ -12,6 +12,7 @@ extension BrowserViewController {
         for command in commands.all where command.id.hasPrefix("ext.") {
             commands.unregister(command.id)
         }
+        startExtensionKitDiscovery()
         guard AppExtensions.enabled, ExtensionHost.isolationAvailable,
             let dir = AppExtensions.directory
         else { return }
@@ -51,7 +52,7 @@ extension BrowserViewController {
     }
 
     /// Render an extension result as readable text for the info alert.
-    private static func describe(_ value: JSONValue) -> String {
+    static func describe(_ value: JSONValue) -> String {
         switch value {
         case .null: return L("ext.noResult", "Done.")
         case .string(let s): return s
