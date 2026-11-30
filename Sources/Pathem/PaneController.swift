@@ -2998,7 +2998,14 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
     }
 
     /// Add a free-form tag (or recolor it where already present) on every selected item (local only).
-    func applyTag(_ tag: FileTag) {
+    func applyTag(_ requested: FileTag) {
+        var tag = requested
+        #if DEBUG
+        // Verification control (PATHEM_TAGS_UI_INJECT): a planted defect the harness must catch.
+        if ProcessInfo.processInfo.environment["PATHEM_TAGS_UI_INJECT"] == "apply-nocolor" {
+            tag = FileTag(name: requested.name)
+        }
+        #endif
         guard remote == nil, !smartActive else {
             NSSound.beep()
             return
@@ -3025,6 +3032,9 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
 
     /// Remove one tag, by name, from every selected item that carries it (local only).
     func removeTag(named name: String) {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["PATHEM_TAGS_UI_INJECT"] == "remove-noop" { return }
+        #endif
         guard remote == nil, !smartActive else {
             NSSound.beep()
             return

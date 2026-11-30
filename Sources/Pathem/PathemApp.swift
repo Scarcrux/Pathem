@@ -83,6 +83,7 @@ enum PathemApp {
             || launchEnvironment["PATHEM_ADMIN_MODE_TEST"] != nil
             || launchEnvironment["PATHEM_LAYOUT_MATRIX_TEST"] != nil
             || launchEnvironment["PATHEM_TRANSIENT_SURFACES_TEST"] != nil
+            || launchEnvironment["PATHEM_TAGS_UI_TEST"] != nil
             || launchEnvironment["PATHEM_COMMUNITY_GALLERY_TEST"] != nil
             || launchEnvironment["PATHEM_COMMUNITY_GALLERY_SHOT"] != nil
         #else
@@ -494,6 +495,9 @@ enum PathemApp {
         }
         if ProcessInfo.processInfo.environment["PATHEM_BACKGROUND_UI_TEST"] != nil {
             browser.runBackgroundMenuUIAutomation()
+        }
+        if ProcessInfo.processInfo.environment["PATHEM_TAGS_UI_TEST"] != nil {
+            browser.runTagsUIAutomation()
         }
         if ProcessInfo.processInfo.environment["PATHEM_SIDEBAR_TRANSFER_UI_TEST"] != nil {
             browser.runSidebarTransferUIAutomation()
@@ -2275,6 +2279,7 @@ enum PathemApp {
     private static func applyLabelMenuItem() -> NSMenuItem {
         let item = NSMenuItem(title: L("menu.label", "Label"), action: nil, keyEquivalent: "")
         let submenu = NSMenu(title: "Label")
+        submenu.delegate = LabelMenuRefresher.shared
         for label in TagListStore.list.labels {
             let entry = NSMenuItem(
                 title: label.name,

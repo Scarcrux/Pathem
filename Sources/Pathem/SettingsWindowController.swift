@@ -2232,6 +2232,27 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
         return window.windowNumber
     }
 
+    /// Verification harness: show the real Settings window on the Labels pane with these prefs.
+    func debugPresentLabels(prefs: Preferences, onChange: @escaping (Preferences) -> Void)
+        -> NSWindow
+    {
+        self.prefs = prefs
+        self.onChange = onChange
+        commandList = [("files.open", "Open")]
+        effective = Keymap.defaultBindings
+        gestureEffective = GestureMap.defaultBindings
+        terminalThemes = ["Dark"]
+        currentTerminalTheme = "Dark"
+        buildChrome()
+        buildAllPanesAndIndex()
+        sidebar.select(key: Pane.labels.rawValue)
+        select(.labels)
+        window.contentView = rootView
+        window.centerOverMainWindow()
+        window.presentForAutomation()
+        return window
+    }
+
     /// Render each pane to a PNG (run via PATHEM_PREFS_SHOT=1) for headless layout checks.
     func debugRenderPanes(toDir dir: String) {
         commandList = [
