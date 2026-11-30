@@ -260,6 +260,10 @@ extension BrowserViewController {
             "search-this-mac-content-routing",
             settle { !delayed.debugBusy }
                 && delayed.debugResults.map(\.lastPathComponent) == ["mac-content"])
+        check(
+            "search-state-precondition-results-actionable",
+            delayed.debugResults.count == 1 && delayed.debugOpen.isEnabled
+                && delayed.debugReveal.isEnabled)
         delayed.debugSetKeyword("error")
         check(
             "search-error-not-no-matches",
@@ -272,6 +276,11 @@ extension BrowserViewController {
                 && delayed.debugStatus.contains(
                     L("filesearch.limited", "Results limited; narrow your search."))
                 && delayed.debugStatus.contains("2"))
+        // Truncation still returns usable rows: the notice must not disable the actions.
+        check(
+            "search-limited-keeps-results-actionable",
+            delayed.debugResults.count == 1 && delayed.debugOpen.isEnabled
+                && delayed.debugReveal.isEnabled)
         let reopenStarts = receipts.oldRequestsStarted
         let reopenResponses = delayed.debugCompletedBackendRequests.count
         delayed.debugSetKeyword("old")
