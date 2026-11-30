@@ -129,6 +129,15 @@ extension BrowserViewController {
         // Real popover and continuation lifecycle, not just its content constructor.
         window.setContentSize(NSSize(width: 720, height: 420))
         window.presentForAutomation()
+        if let raw = ProcessInfo.processInfo.environment["PATHEM_CURSOR_CONFIRM_LOOP"],
+            let cycles = Int(raw)
+        {
+            let (ran, failed) = runCursorConfirmLoop(cycles: cycles, anchorMode: "window")
+            print(
+                "RESULT: \(failed == 0 ? "PASS" : "FAIL") (cursor-confirm loop \(ran - failed)/\(ran))"
+            )
+            exit(failed == 0 ? 0 : 1)
+        }
         var dismissed = false
         Task { @MainActor in
             let result = await cursorConfirm.ask(
