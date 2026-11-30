@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS denegó la autorización de administrador";
 "admin.unlockFailed" = "No se pudo desbloquear el modo de administrador";
 "admin.authorizationRejected" = "El asistente de administración no pudo verificar la autorización.";
+"tags.new" = "Nueva etiqueta…";
+"tags.removeMenu" = "Quitar etiqueta";
+"tags.noneToRemove" = "Sin etiquetas";
+"tags.dialog.newTitle" = "Nueva etiqueta";
+"tags.dialog.editTitle" = "Editar etiqueta";
+"tags.dialog.nameLabel" = "Nombre:";
+"tags.dialog.colorLabel" = "Color:";
+"tags.dialog.invalidName" = "El nombre de una etiqueta no puede estar vacío ni contener un salto de línea.";
+"tags.settings.title" = "Etiquetas";
+"tags.settings.hint" = "Las etiquetas que ofrecen los menús de etiquetas. Renombrar, cambiar el color o quitar una etiqueta también cambia los archivos que ya la tienen, encontrados con Spotlight.";
+"tags.report.title" = "Actualización de etiqueta";
+"tags.report.unavailable" = "Spotlight no se puede consultar ahora, así que los archivos que ya tienen la etiqueta «%@» no se modificaron. Tu lista de etiquetas se actualizó.";
+"tags.report.done" = "Etiqueta «%@»: %d archivo(s) actualizados de los que encontró Spotlight. Los archivos que Spotlight no ha indexado no están incluidos.";
+"tags.report.failed" = "%d archivo(s) no se pudieron escribir.";

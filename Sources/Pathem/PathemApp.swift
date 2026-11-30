@@ -2275,7 +2275,7 @@ enum PathemApp {
     private static func applyLabelMenuItem() -> NSMenuItem {
         let item = NSMenuItem(title: L("menu.label", "Label"), action: nil, keyEquivalent: "")
         let submenu = NSMenu(title: "Label")
-        for label in LabelSet.default.labels {
+        for label in TagListStore.list.labels {
             let entry = NSMenuItem(
                 title: label.name,
                 action: #selector(BrowserViewController.applyLabelFromMenu(_:)), keyEquivalent: "")
@@ -2284,6 +2284,7 @@ enum PathemApp {
             submenu.addItem(entry)
         }
         submenu.addItem(.separator())
+        submenu.addItem(commandItem("New Tag…", "tags.new"))
         submenu.addItem(commandItem("Clear Tags", "tags.clear"))
         item.submenu = submenu
         return item

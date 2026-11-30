@@ -242,7 +242,9 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
     /// renders inconsistently next to the unified toolbar and was easy to miss).
     let updateBanner = RelaunchBanner()
     /// User preferences (density, font, alternating rows, search OCR).
-    var prefs = Preferences.default
+    var prefs = Preferences.default {
+        didSet { if prefs.tagList != oldValue.tagList { TagListStore.list = prefs.tagList } }
+    }
     /// Runs a local copy/move with a progress sheet; one transfer at a time.
     let transferRunner = TransferRunner()  // driven by runTransfer (BrowserViewController+Transfers)
     var transferInFlight = false

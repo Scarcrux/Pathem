@@ -185,6 +185,9 @@ public struct Preferences: Codable, Sendable, Equatable {
     /// User rules that color and style filenames by extension, name, size, or kind
     /// (Directory-Opus-style labels). Empty = no coloring.
     public var colorRules: ColorRules
+    /// The editable tag list (name + color) offered in the Tags menus and Settings. Applying one
+    /// writes an ordinary Finder tag. Defaults to the starter set.
+    public var tagList: LabelSet
     /// "Super-drag": flick the selection a short way and release (off a drop target) to fire
     /// a directional quick action, with a swipe trail for feedback. Off by default.
     public var dragFlickActions: Bool
@@ -244,6 +247,7 @@ public struct Preferences: Codable, Sendable, Equatable {
         toolbarIconSize: IconSize = .large, hiddenContextItems: [String] = [],
         hiddenPaneHeaderButtons: [String] = [], paneHeaderButtonOrder: [String] = [],
         contextMenuOrder: [String] = [], colorRules: ColorRules = ColorRules(),
+        tagList: LabelSet = .default,
         sizeFormat: SizeFormat = .decimal, dateDisplay: DateDisplay = .relative,
         defaultViewMode: ViewFormat.ViewMode = .list, defaultSortKey: ViewFormat.SortKey = .name,
         defaultSortAscending: Bool = true, foldersFirst: Bool = true,
@@ -278,6 +282,7 @@ public struct Preferences: Codable, Sendable, Equatable {
         self.paneHeaderButtonOrder = paneHeaderButtonOrder
         self.contextMenuOrder = contextMenuOrder
         self.colorRules = colorRules
+        self.tagList = tagList
         self.sizeFormat = sizeFormat
         self.dateDisplay = dateDisplay
         self.defaultViewMode = defaultViewMode
@@ -437,6 +442,7 @@ public struct Preferences: Codable, Sendable, Equatable {
         contextMenuOrder =
             try c.decodeIfPresent([String].self, forKey: .contextMenuOrder) ?? d.contextMenuOrder
         colorRules = try c.decodeIfPresent(ColorRules.self, forKey: .colorRules) ?? d.colorRules
+        tagList = try c.decodeIfPresent(LabelSet.self, forKey: .tagList) ?? d.tagList
         sizeFormat = (try? c.decode(SizeFormat.self, forKey: .sizeFormat)) ?? d.sizeFormat
         dateDisplay = (try? c.decode(DateDisplay.self, forKey: .dateDisplay)) ?? d.dateDisplay
         defaultViewMode =

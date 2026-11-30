@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS가 관리자 인증을 거부했습니다";
 "admin.unlockFailed" = "관리자 모드를 잠금 해제할 수 없습니다";
 "admin.authorizationRejected" = "관리자 도우미가 인증을 확인하지 못했습니다.";
+"tags.new" = "새 태그…";
+"tags.removeMenu" = "태그 제거";
+"tags.noneToRemove" = "태그 없음";
+"tags.dialog.newTitle" = "새 태그";
+"tags.dialog.editTitle" = "태그 편집";
+"tags.dialog.nameLabel" = "이름:";
+"tags.dialog.colorLabel" = "색상:";
+"tags.dialog.invalidName" = "태그 이름은 비워 둘 수 없으며 줄바꿈을 포함할 수 없습니다.";
+"tags.settings.title" = "태그";
+"tags.settings.hint" = "태그 메뉴에 표시되는 태그입니다. 이름이나 색상을 바꾸거나 제거하면 Spotlight로 찾은, 해당 태그가 있는 파일도 함께 변경됩니다.";
+"tags.report.title" = "태그 업데이트";
+"tags.report.unavailable" = "지금은 Spotlight를 검색할 수 없어 “%@” 태그가 있는 파일은 변경되지 않았습니다. 태그 목록은 업데이트되었습니다.";
+"tags.report.done" = "태그 “%@”: Spotlight이 찾은 파일 중 %d개를 업데이트했습니다. Spotlight이 색인하지 않은 파일은 포함되지 않습니다.";
+"tags.report.failed" = "%d개 파일에 쓸 수 없었습니다.";
