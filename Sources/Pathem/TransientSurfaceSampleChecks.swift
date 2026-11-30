@@ -288,7 +288,8 @@ enum TransientSurfaceChecks {
             issues.append(
                 .init(
                     number: 3,
-                    detail: "ambiguous: \(ambiguous.map { String(describing: type(of: $0)) })"))
+                    detail: "ambiguous: \(ambiguous.map { String(describing: type(of: $0)) })"
+                        + ambiguityDescription(ambiguous.first)))
         }
         if let alert {
             let delivered = controls.compactMap { $0 as? NSTextField }.contains {
@@ -325,6 +326,20 @@ enum TransientSurfaceChecks {
             if owned && !helper { app.append(node) } else { framework.append(node) }
         }
         return (app, framework)
+    }
+    /// Names the first ambiguous view's frame, autoresizing mode, parent and the constraints that
+    /// affect it, so a red cell says why rather than only which class.
+    static func ambiguityDescription(_ view: NSView?) -> String {
+        guard let view else { return "" }
+        let horizontal = view.constraintsAffectingLayout(for: .horizontal).prefix(4).map {
+            String(describing: $0).prefix(110)
+        }
+        let vertical = view.constraintsAffectingLayout(for: .vertical).prefix(4).map {
+            String(describing: $0).prefix(110)
+        }
+        return " first-frame=\(view.frame) tamic=\(view.translatesAutoresizingMaskIntoConstraints)"
+            + " parent=\(view.superview.map { String(describing: type(of: $0)) } ?? "nil")"
+            + " h=\(horizontal) v=\(vertical)"
     }
     static func fits(frame: NSRect, screen: NSRect, sheet: Bool, host: NSSize) -> Bool {
         screen.insetBy(dx: -1, dy: -1).contains(frame)
