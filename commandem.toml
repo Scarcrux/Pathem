@@ -3090,6 +3090,18 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-4d51760a"
     title = "Remove the disclaim-based extension runtime once ExtensionKit lands"
 
+  [[mission.task]]
+    id = "t-7deeb662"
+    title = "Approve the signed transport companion and grant host-only Full Disk Access in the Pathem test VM"
+    state = "ask"
+    note = "After the coordinator confirms both signed fixtures are staged in the disposable Pathem VM, approve Pathem Transport Probe in Pathem Settings > Extensions > Manage System Extensions and grant Full Disk Access only to the signed Pathem test host in that VM. Use the synthetic protected test file from the signed transport acceptance plan. Reply when those permissions are set and the probe can run. If the system browser does not list the companion, report that and leave permissions unchanged."
+    asked = "2026-11-30T18:24:42Z"
+    chat_session = "codex@ae87a8a3-030f-4f93-b3db-82a0a646dcf3"
+    anchor = "latest"
+    anchor_note = "unsupported_agent"
+    step_kind = "task"
+    chat_session_id = "01a0db56-78d4-7b91-aa10-51de8c919fe1"
+
   [[mission.comment]]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
@@ -3113,6 +3125,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "ExtensionKit host discovery and command transport now compile behind the existing opt-in. System-enabled identities supply command declarations and the host exchanges bounded replies over a short-lived NSXPC connection. Five focused host/contract tests pass covering interface setup, selected regular read-only files, batch consistency, version and reply correlation, and timeout. Settings management, production companion and signed VM file-handle acceptance remain open."
     at = "2026-11-30T15:43:14Z"
+
+  [[mission.comment]]
+    text = "Settings management and signed production transport probe compiled and source tests passed. The dedicated signed debug host and sandboxed companion are ready. Signed VM transport and the missing-input and protected-file controls remain unverified pending approval in the Pathem test VM."
+    at = "2026-11-30T18:24:42Z"
 
 [[mission]]
   id = "m-ca4b53bc"
