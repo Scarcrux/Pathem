@@ -40,10 +40,12 @@ final class CommitController: NSObject {
     private func build() {
         panel.title = L("git.commitTitle", "Commit")
         infoLabel.font = .systemFont(ofSize: 13, weight: .semibold)
+        infoLabel.truncateInsteadOfStretching(maxWidth: 428)
         textView.font = .monospacedSystemFont(ofSize: 12, weight: .regular)
         textView.isRichText = false
         textView.textContainerInset = NSSize(width: 4, height: 6)
         let scroll = NSScrollView()
+        textView.followScrollViewWidth()
         scroll.documentView = textView
         scroll.hasVerticalScroller = true
         scroll.borderType = .bezelBorder
@@ -53,7 +55,8 @@ final class CommitController: NSObject {
         suggestButton.bezelStyle = .rounded
         suggestButton.target = self
         suggestButton.action = #selector(suggestTapped)
-        let cancel = NSButton(title: L("common.cancel", "Cancel"), target: self, action: #selector(close))
+        let cancel = NSButton(
+            title: L("common.cancel", "Cancel"), target: self, action: #selector(close))
         cancel.bezelStyle = .rounded
         cancel.keyEquivalent = "\u{1b}"
         commitButton.title = L("git.commitButton", "Commit")
@@ -101,7 +104,10 @@ final class CommitController: NSObject {
 
     @objc private func commitTapped() {
         let message = textView.string.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !message.isEmpty else { NSSound.beep(); return }
+        guard !message.isEmpty else {
+            NSSound.beep()
+            return
+        }
         onCommit?(message)
         close()
     }

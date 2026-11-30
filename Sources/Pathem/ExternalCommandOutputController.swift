@@ -23,6 +23,7 @@ final class ExternalCommandOutputController: NSObject {
             styleMask: [.titled, .closable, .resizable], backing: .buffered, defer: true)
         super.init()
         build()
+        statusLabel.truncateInsteadOfStretching(maxWidth: 540)
     }
 
     /// Show the panel and run `command` on `files` in `directory` off-main, streaming its combined
@@ -40,7 +41,9 @@ final class ExternalCommandOutputController: NSObject {
         self.box = box
         Task { @MainActor in
             let exitCode = await Task.detached(priority: .userInitiated) {
-                ExternalCommandRunner.runStreaming(command, files: files, directory: directory, process: box.process) {
+                ExternalCommandRunner.runStreaming(
+                    command, files: files, directory: directory, process: box.process
+                ) {
                     chunk in
                     Task { @MainActor in self.append(chunk, for: box) }
                 }
@@ -102,7 +105,8 @@ final class ExternalCommandOutputController: NSObject {
         panel.makeKeyAndOrderFront(nil)
         Task { @MainActor in
             let output = await Task.detached(priority: .userInitiated, operation: work).value
-            self.textView.string = output.text.isEmpty ? L("extcmd.noOutput", "(no output)") : output.text
+            self.textView.string =
+                output.text.isEmpty ? L("extcmd.noOutput", "(no output)") : output.text
             self.textView.scrollToEndOfDocument(nil)
             self.statusLabel.stringValue =
                 output.succeeded
@@ -131,7 +135,9 @@ final class ExternalCommandOutputController: NSObject {
         stopButton.bezelStyle = .rounded
         stopButton.target = self
         stopButton.action = #selector(stop)
-        let close = NSButton(title: L("common.close", "Close"), target: panel, action: #selector(NSWindow.performClose(_:)))
+        let close = NSButton(
+            title: L("common.close", "Close"), target: panel,
+            action: #selector(NSWindow.performClose(_:)))
         close.bezelStyle = .rounded
         close.keyEquivalent = "\r"
         let bar = NSStackView(views: [statusLabel, NSView(), stopButton, close])

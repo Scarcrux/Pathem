@@ -34,7 +34,10 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
     var onApplied: ((Int, [FileOperations.Failure]) -> Void)?
 
     func present(urls: [URL], over host: NSWindow?) {
-        guard !urls.isEmpty else { NSSound.beep(); return }
+        guard !urls.isEmpty else {
+            NSSound.beep()
+            return
+        }
         self.host = host
         self.allURLs = urls
         self.imageURLs = urls.filter { BrowserViewController.isImageName($0.lastPathComponent) }
@@ -51,7 +54,11 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
         loadBaseline()
 
         if let window {
-            if let host { host.beginSheet(window) { _ in } } else { window.makeKeyAndOrderFront(nil) }
+            if let host {
+                host.beginSheet(window) { _ in }
+            } else {
+                window.makeKeyAndOrderFront(nil)
+            }
         }
     }
 
@@ -61,6 +68,7 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
         guard window == nil else { return }
 
         headerLabel.font = .boldSystemFont(ofSize: 13)
+        headerLabel.truncateInsteadOfStretching()
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false
@@ -74,7 +82,9 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
         datePicker.target = self
         datePicker.action = #selector(dateChanged)
 
-        for field in [descriptionField, authorField, copyrightField, keywordsField, tagsField, commentField] {
+        for field in [
+            descriptionField, authorField, copyrightField, keywordsField, tagsField, commentField,
+        ] {
             field.delegate = self
             field.translatesAutoresizingMaskIntoConstraints = false
             field.widthAnchor.constraint(greaterThanOrEqualToConstant: 320).isActive = true
@@ -93,13 +103,19 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
         dateRow.spacing = 8
 
         let grid = NSGridView(views: [
-            [label(L("meta.fieldImage", "IMAGE (EXIF / IPTC)"), section: true), NSGridCell.emptyContentView],
+            [
+                label(L("meta.fieldImage", "IMAGE (EXIF / IPTC)"), section: true),
+                NSGridCell.emptyContentView,
+            ],
             [label(L("meta.captureDate", "Capture Date:")), dateRow],
             [label(L("meta.description", "Description:")), descriptionField],
             [label(L("meta.author", "Author:")), authorField],
             [label(L("meta.copyright", "Copyright:")), copyrightField],
             [label(L("meta.keywords", "Keywords:")), keywordsField],
-            [label(L("meta.fieldFinder", "FINDER (any file)"), section: true), NSGridCell.emptyContentView],
+            [
+                label(L("meta.fieldFinder", "FINDER (any file)"), section: true),
+                NSGridCell.emptyContentView,
+            ],
             [label(L("meta.tags", "Tags:")), tagsField],
             [label(L("meta.comment", "Comment:")), commentField],
         ])
@@ -107,7 +123,8 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
         grid.rowSpacing = 8
         grid.columnSpacing = 10
 
-        let cancel = NSButton(title: L("common.cancel", "Cancel"), target: self, action: #selector(cancel))
+        let cancel = NSButton(
+            title: L("common.cancel", "Cancel"), target: self, action: #selector(cancel))
         cancel.bezelStyle = .rounded
         cancel.keyEquivalent = "\u{1b}"
         applyButton.title = L("meta.apply", "Apply")
@@ -217,7 +234,8 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
     // MARK: Editing state
 
     func controlTextDidChange(_ notification: Notification) {
-        guard let field = notification.object as? NSTextField, let id = field.identifier?.rawValue else { return }
+        guard let field = notification.object as? NSTextField, let id = field.identifier?.rawValue
+        else { return }
         edited.insert(id)
     }
 
@@ -242,7 +260,10 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
 
         let hasImageWork = !edit.isEmpty && !imageURLs.isEmpty
         let hasFinderWork = tagsEdit != nil || commentEdit != nil
-        guard hasImageWork || hasFinderWork else { close(); return }
+        guard hasImageWork || hasFinderWork else {
+            close()
+            return
+        }
 
         let imageURLs = self.imageURLs
         let allURLs = self.allURLs
@@ -251,24 +272,36 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
         spinner.startAnimation(nil)
 
         Task { @MainActor in
-            let result = await Task.detached { () -> (changed: Int, failures: [FileOperations.Failure]) in
+            let result = await Task.detached {
+                () -> (changed: Int, failures: [FileOperations.Failure]) in
                 var touched: Set<String> = []
                 var failures: [FileOperations.Failure] = []
                 // Record which item failed and why, instead of swallowing it: a read-only file, a
                 // read-only volume, or a format ImageIO can't write should be reported, not hidden
                 // behind an "Updated N" that silently under-counts.
                 func attempt(_ url: URL, _ body: () throws -> Void) {
-                    do { try body(); touched.insert(url.path) }
-                    catch { failures.append(.init(name: url.lastPathComponent, reason: error.localizedDescription)) }
+                    do {
+                        try body()
+                        touched.insert(url.path)
+                    } catch {
+                        failures.append(
+                            .init(name: url.lastPathComponent, reason: error.localizedDescription))
+                    }
                 }
                 if hasImageWork {
-                    for url in imageURLs { attempt(url) { _ = try ImageMetadata.apply(finalEdit, to: url) } }
+                    for url in imageURLs {
+                        attempt(url) { _ = try ImageMetadata.apply(finalEdit, to: url) }
+                    }
                 }
                 if let tagsEdit {
-                    for url in allURLs { attempt(url) { try FileMetadata.setTags(tagsEdit, on: url) } }
+                    for url in allURLs {
+                        attempt(url) { try FileMetadata.setTags(tagsEdit, on: url) }
+                    }
                 }
                 if let commentEdit {
-                    for url in allURLs { attempt(url) { try FileMetadata.setFinderComment(commentEdit, on: url) } }
+                    for url in allURLs {
+                        attempt(url) { try FileMetadata.setFinderComment(commentEdit, on: url) }
+                    }
                 }
                 return (touched.count, failures)
             }.value
@@ -289,7 +322,9 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
     }
 
     private func parseList(_ text: String) -> [String] {
-        text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter {
+            !$0.isEmpty
+        }
     }
 
     @objc private func cancel() { close() }

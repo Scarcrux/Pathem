@@ -125,7 +125,7 @@ extension TransientSurfaceSample {
                 )
                 return controller
             },
-            mount("m17", "BatchCreateController.swift:39") { _, _ in
+            mount("m17", "BatchCreateController.swift:40") { _, _ in
                 let controller = owners.get("m17") { BatchCreateController() }
                 controller.present(
                     over: self.host,
@@ -256,7 +256,7 @@ extension TransientSurfaceSample {
                 controller.present(manager: AutomationManager(storeURL: nil), over: self.host)
                 return controller
             },
-            mount("m33", "ChangelogWindowController.swift:43") { _, _ in
+            mount("m33", "ChangelogWindowController.swift:44") { _, _ in
                 let controller = ChangelogWindowController.shared
                 controller.present()
                 return controller
@@ -290,12 +290,12 @@ extension TransientSurfaceSample {
                 controller.present(root: file.deletingLastPathComponent(), over: nil)
                 return controller
             },
-            mount("m39", "MetadataEditorController.swift:54:27", filename: true) { file, _ in
+            mount("m39", "MetadataEditorController.swift:58:17", filename: true) { file, _ in
                 let controller = owners.get("m39") { MetadataEditorController() }
                 controller.present(urls: [file], over: self.host)
                 return controller
             },
-            mount("m40", "MetadataEditorController.swift:54:69", filename: true) { file, _ in
+            mount("m40", "MetadataEditorController.swift:60:17", filename: true) { file, _ in
                 let controller = owners.get("m40") { MetadataEditorController() }
                 controller.present(urls: [file], over: nil)
                 return controller
@@ -334,12 +334,12 @@ extension TransientSurfaceSample {
                 controller.begin(verb: name, over: nil) { controller.end() }
                 return controller
             },
-            mount("m47", "ExternalCommandOutputController.swift:78", filename: true) { _, name in
+            mount("m47", "ExternalCommandOutputController.swift:81", filename: true) { _, name in
                 let controller = owners.get("m47") { ExternalCommandOutputController() }
                 controller.present(title: name, loading: name) { "Owned completed output" }
                 return controller
             },
-            mount("m48", "ExternalCommandOutputController.swift:102", filename: true) { _, name in
+            mount("m48", "ExternalCommandOutputController.swift:105", filename: true) { _, name in
                 let controller = owners.get("m48") { ExternalCommandOutputController() }
                 controller.run(title: name) {
                     ExternalCommandRunner.Output(text: "Owned completed output", exitCode: 0)
@@ -467,7 +467,7 @@ extension TransientSurfaceSample {
                 }
                 return controller
             },
-            mount("m62", "ExternalCommandOutputController.swift:37", filename: true) { file, name in
+            mount("m62", "ExternalCommandOutputController.swift:38", filename: true) { file, name in
                 let controller = owners.get("m62") { ExternalCommandOutputController() }
                 // Literal command only; never interpolate filenames or owner commands.
                 controller.run(
