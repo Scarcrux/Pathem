@@ -1,4 +1,4 @@
-// Vendored from the shared AppRelaunch package (github.com/Scarcrux/AppRelaunch @ e007472),
+// Vendored from the shared AppRelaunch package (github.com/Scarcrux/AppRelaunch @ 5953094),
 // copied in-tree as a local target so a credential-free clone (CI, the public repo) builds
 // without resolving a private dependency. Upstream stays the source of truth: re-vendor this
 // file and its test when the shared package changes, rather than editing this copy in place.
@@ -61,11 +61,13 @@ public enum AppRelaunch {
         /// nobody saw, so this defaults on.
         public var logToStderr: Bool
 
-        public init(appName: String,
-                    interval: TimeInterval = 30,
-                    graceSeconds: TimeInterval = 5,
-                    suppressWhenEnvSet: [String] = [],
-                    logToStderr: Bool = true) {
+        public init(
+            appName: String,
+            interval: TimeInterval = 30,
+            graceSeconds: TimeInterval = 5,
+            suppressWhenEnvSet: [String] = [],
+            logToStderr: Bool = true
+        ) {
             self.appName = appName
             self.interval = interval
             self.graceSeconds = graceSeconds
@@ -95,18 +97,57 @@ public enum AppRelaunch {
     /// Pure on purpose: this is the whole decision, and a wrong answer either
     /// nags constantly or never fires. Both failure modes are invisible in a
     /// build, so the policy is unit-tested rather than eyeballed.
-    public static func isStale(installed: Date?,
-                               launched: Date,
-                               graceSeconds: TimeInterval = 5) -> Bool {
+    public static func isStale(
+        installed: Date?,
+        launched: Date,
+        graceSeconds: TimeInterval = 5
+    ) -> Bool {
         guard let installed else { return false }
         return installed.timeIntervalSince(launched) > graceSeconds
     }
 
     /// The mtime of the bundle executable ON DISK (by path, see the type doc).
     public static func installedBuildDate(bundle: Bundle = .main) -> Date? {
-        guard let exe = bundle.executableURL else { return nil }
+        guard let exe = canonicalExecutableURL(for: bundle) else { return nil }
         let attrs = try? FileManager.default.attributesOfItem(atPath: exe.path)
         return attrs?[.modificationDate] as? Date
+    }
+
+    /// True when we are running from a bundle an installer moved aside.
+    ///
+    /// This is the case the timestamp comparison CANNOT see, and it silently
+    /// defeated the whole watch for a day of installs. An installer that swaps
+    /// bundles renames the running one aside (Foo.app -> Foo.app.old.NNN) and
+    /// moves the new build into place. The running process keeps executing
+    /// from the RENAMED directory, so Bundle.main resolves there -- and
+    /// stat'ing that path returns the frozen mtime of the build we are already
+    /// running. It can never look newer than itself, so staleness is never
+    /// detected and the user is never told.
+    ///
+    /// Being moved aside is definitive staleness: a newer bundle took our
+    /// place. No timestamp needed.
+    public static func isRunningFromSupersededBundle(bundle: Bundle = .main) -> Bool {
+        supersededSuffixRange(bundle.bundleURL.path) != nil
+    }
+
+    /// The executable path inside the canonical (non-superseded) bundle.
+    static func canonicalExecutableURL(for bundle: Bundle) -> URL? {
+        guard let exe = bundle.executableURL else { return nil }
+        let path = bundle.bundleURL.path
+        guard let r = supersededSuffixRange(path) else { return exe }
+        let canonical = String(path[path.startIndex..<r.lowerBound])
+        let rel = exe.path.replacingOccurrences(of: path, with: "")
+        return URL(fileURLWithPath: canonical + rel)
+    }
+
+    /// Range of a `.old.<digits>` suffix, if present. Requiring DIGITS keeps a
+    /// deliberately-named bundle ("My.app.old") from being mistaken for one an
+    /// installer moved aside.
+    static func supersededSuffixRange(_ path: String) -> Range<String.Index>? {
+        guard let r = path.range(of: ".old.", options: .backwards) else { return nil }
+        let tail = path[r.upperBound...]
+        guard !tail.isEmpty, tail.allSatisfy({ $0.isNumber }) else { return nil }
+        return r
     }
 
     /// Human phrasing for a surface. Kept here so adopters render it the same.
@@ -126,13 +167,18 @@ public enum AppRelaunch {
     private static var launchedAt = Date()
 
     /// Begins the background poll. Idempotent; `onStale` fires at most once.
-    public static func watch(_ config: Config,
-                             onStale: @escaping @MainActor (StaleBuild) -> Void) {
+    public static func watch(
+        _ config: Config,
+        onStale: @escaping @MainActor (StaleBuild) -> Void
+    ) {
         let env = ProcessInfo.processInfo.environment
         for key in config.suppressWhenEnvSet where env[key] != nil { return }
 
         lock.lock()
-        if started { lock.unlock(); return }
+        if started {
+            lock.unlock()
+            return
+        }
         started = true
         launchedAt = Date()
         lock.unlock()
@@ -141,9 +187,11 @@ public enum AppRelaunch {
         schedule(on: q, config: config, onStale: onStale)
     }
 
-    private static func schedule(on q: DispatchQueue,
-                                 config: Config,
-                                 onStale: @escaping @MainActor (StaleBuild) -> Void) {
+    private static func schedule(
+        on q: DispatchQueue,
+        config: Config,
+        onStale: @escaping @MainActor (StaleBuild) -> Void
+    ) {
         q.asyncAfter(deadline: .now() + config.interval) {
             lock.lock()
             let launched = launchedAt
@@ -152,18 +200,30 @@ public enum AppRelaunch {
             if already { return }
 
             let installed = installedBuildDate()
-            guard isStale(installed: installed, launched: launched,
-                          graceSeconds: config.graceSeconds), let installed else {
+            // Being moved aside is staleness on its own; the timestamp only
+            // matters while we are still the canonical bundle.
+            let superseded = isRunningFromSupersededBundle()
+            guard
+                superseded
+                    || isStale(
+                        installed: installed, launched: launched,
+                        graceSeconds: config.graceSeconds),
+                let installed
+            else {
                 schedule(on: q, config: config, onStale: onStale)
                 return
             }
-            lock.lock(); reported = true; lock.unlock()
+            lock.lock()
+            reported = true
+            lock.unlock()
 
             let info = StaleBuild(installedAt: installed, launchedAt: launched)
             if config.logToStderr {
                 let f = ISO8601DateFormatter()
-                FileHandle.standardError.write(Data(
-                    "\(config.appName)-relaunch: STALE running build (installed \(f.string(from: installed)), this process launched \(f.string(from: launched)))\n".utf8))
+                FileHandle.standardError.write(
+                    Data(
+                        "\(config.appName)-relaunch: STALE running build (installed \(f.string(from: installed)), this process launched \(f.string(from: launched)))\n"
+                            .utf8))
             }
             Task { @MainActor in onStale(info) }
             // No reschedule: staleness cannot un-happen.
@@ -193,13 +253,17 @@ public enum AppRelaunch {
     /// On failure it stays alive rather than quitting into nothing; the calling
     /// surface should remain visible so the user can retry.
     @discardableResult
-    public static func relaunch(bundle: Bundle = .main,
-                                terminate: () -> Void = { NSApp.terminate(nil) }) -> Bool {
+    /// `spawn` starts the detached reopen; tests inject one so they never run `open`.
+    public static func relaunch(
+        bundle: Bundle = .main,
+        terminate: () -> Void = { NSApp.terminate(nil) },
+        spawn: (Process) throws -> Void = { try $0.run() }
+    ) -> Bool {
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/sh")
         p.arguments = ["-c", "sleep 1; open \"$1\"", "sh", bundle.bundleURL.path]
         do {
-            try p.run()
+            try spawn(p)
             terminate()
             return true
         } catch {
