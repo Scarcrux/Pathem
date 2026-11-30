@@ -10,9 +10,11 @@ Pathem declares the non-UI point `com.scarcrux.pathem.extension` in the packaged
 app. Version 1 uses a request ID and an explicit hello exchange to advertise
 commands, menu items, keybindings, and columns. Column replies preserve input
 file order and may contain at most 128 values per request. The XPC method
-carries a bounded JSON data envelope and separate file handles. The production
-host manager and companion app still need implementation and signed VM
-acceptance. See the [ExtensionKit spike](EXTENSIONKIT_SPIKE.md) for the
+carries a bounded JSON data envelope and separate file handles. In a packaged app with the existing extension
+opt-in, the command registry tracks system-enabled extensions. Each command
+call is bounded by a deadline and sends read-only handles for selected regular
+files. Settings integration, menu and column consumers, and the signed
+companion acceptance test are still pending. See the [ExtensionKit spike](EXTENSIONKIT_SPIKE.md) for the
 standalone VM evidence.
 
 ## Build and install

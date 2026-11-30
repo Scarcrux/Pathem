@@ -3065,6 +3065,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "ExtensionKit Step 1 defines the production bundle point and a bounded v1 XPC contract for commands, menus, keybindings, and batched columns, reusing the manifest contribution types. The app compiles, the focused wire contract tests pass, and the point ID matches the package script. Production management, companion and signed VM acceptance remain open."
     at = "2026-11-30T14:40:20Z"
 
+  [[mission.comment]]
+    text = "ExtensionKit host discovery and command transport now compile behind the existing opt-in. System-enabled identities supply command declarations and the host exchanges bounded replies over a short-lived NSXPC connection. Five focused host/contract tests pass covering interface setup, selected regular read-only files, batch consistency, version and reply correlation, and timeout. Settings management, production companion and signed VM file-handle acceptance remain open."
+    at = "2026-11-30T15:43:14Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
