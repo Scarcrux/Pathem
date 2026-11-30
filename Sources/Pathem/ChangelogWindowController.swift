@@ -29,6 +29,7 @@ final class ChangelogWindowController: NSWindowController {
         textView.isSelectable = true
         textView.drawsBackground = false
         textView.textContainerInset = NSSize(width: 22, height: 20)
+        textView.followScrollViewWidth()
         scroll.documentView = textView
         window.contentView = scroll
     }

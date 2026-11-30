@@ -8,7 +8,8 @@ import PathemEngine
 @MainActor
 final class BatchCreateController: NSObject, NSTextViewDelegate {
     private let panel: NSPanel
-    private let kindControl = NSSegmentedControl(labels: [], trackingMode: .selectOne, target: nil, action: nil)
+    private let kindControl = NSSegmentedControl(
+        labels: [], trackingMode: .selectOne, target: nil, action: nil)
     private let input = NSTextView()
     private let preview = NSTextField(wrappingLabelWithString: "")
     private let createButton = NSButton()
@@ -53,7 +54,8 @@ final class BatchCreateController: NSObject, NSTextViewDelegate {
             wrappingLabelWithString:
                 L(
                     "batch.help",
-                    "One name per line, or a pattern with a range like “Chapter {01..12}” or “shot_{1..3}”."))
+                    "One name per line, or a pattern with a range like “Chapter {01..12}” or “shot_{1..3}”."
+                ))
         help.font = .systemFont(ofSize: 11)
         help.textColor = .secondaryLabelColor
 
@@ -63,6 +65,7 @@ final class BatchCreateController: NSObject, NSTextViewDelegate {
         input.isAutomaticQuoteSubstitutionEnabled = false
         input.textContainerInset = NSSize(width: 4, height: 6)
         let inputScroll = NSScrollView()
+        input.followScrollViewWidth()
         inputScroll.documentView = input
         inputScroll.hasVerticalScroller = true
         inputScroll.borderType = .bezelBorder
@@ -71,7 +74,8 @@ final class BatchCreateController: NSObject, NSTextViewDelegate {
         preview.font = .systemFont(ofSize: 11)
         preview.textColor = .secondaryLabelColor
 
-        let cancel = NSButton(title: L("common.cancel", "Cancel"), target: self, action: #selector(close))
+        let cancel = NSButton(
+            title: L("common.cancel", "Cancel"), target: self, action: #selector(close))
         cancel.bezelStyle = .rounded
         cancel.keyEquivalent = "\u{1b}"
         let save = NSButton(
@@ -127,14 +131,20 @@ final class BatchCreateController: NSObject, NSTextViewDelegate {
 
     @objc private func createTapped() {
         let names = self.names()
-        guard !names.isEmpty else { NSSound.beep(); return }
+        guard !names.isEmpty else {
+            NSSound.beep()
+            return
+        }
         create?(names, kind)
         close()
     }
 
     @objc private func saveAsTemplate() {
         let names = self.names()
-        guard !names.isEmpty else { NSSound.beep(); return }
+        guard !names.isEmpty else {
+            NSSound.beep()
+            return
+        }
         saveTemplate?(names, kind)
     }
 

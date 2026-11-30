@@ -114,7 +114,7 @@
     },
     {
       "id": "m17",
-      "site": "Sources/Pathem/BatchCreateController.swift:39:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/BatchCreateController.swift:40:9:makeKeyAndOrderFront",
       "filename": false,
       "group": 3,
       "content_change": false
@@ -226,7 +226,7 @@
     },
     {
       "id": "m33",
-      "site": "Sources/Pathem/ChangelogWindowController.swift:43:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/ChangelogWindowController.swift:44:9:makeKeyAndOrderFront",
       "filename": false,
       "group": 5,
       "content_change": false
@@ -268,14 +268,14 @@
     },
     {
       "id": "m39",
-      "site": "Sources/Pathem/MetadataEditorController.swift:54:27:beginSheet",
+      "site": "Sources/Pathem/MetadataEditorController.swift:58:17:beginSheet",
       "filename": true,
       "group": 5,
       "content_change": true
     },
     {
       "id": "m40",
-      "site": "Sources/Pathem/MetadataEditorController.swift:54:69:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/MetadataEditorController.swift:60:17:makeKeyAndOrderFront",
       "filename": true,
       "group": 5,
       "content_change": true
@@ -324,14 +324,14 @@
     },
     {
       "id": "m47",
-      "site": "Sources/Pathem/ExternalCommandOutputController.swift:78:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/ExternalCommandOutputController.swift:81:9:makeKeyAndOrderFront",
       "filename": true,
       "group": 6,
       "content_change": true
     },
     {
       "id": "m48",
-      "site": "Sources/Pathem/ExternalCommandOutputController.swift:102:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/ExternalCommandOutputController.swift:105:9:makeKeyAndOrderFront",
       "filename": true,
       "group": 6,
       "content_change": true
@@ -429,7 +429,7 @@
     },
     {
       "id": "m62",
-      "site": "Sources/Pathem/ExternalCommandOutputController.swift:37:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/ExternalCommandOutputController.swift:38:9:makeKeyAndOrderFront",
       "filename": true,
       "group": 8,
       "content_change": true
