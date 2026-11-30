@@ -1453,6 +1453,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     step_kind = "decision"
     chat_session_id = "3931932a-9862-479f-8343-cee4be8d62e1"
 
+  [[mission.task]]
+    id = "t-0a37ecdb"
+    title = "Flaky under host load: TorrentKit DHTServerTests.servesQueriesOverRealUDPSocket fails the pre-commit hook with 'no UDP ping response' (3 s loopback timeout, test took 8.4 s at load about 50) and passes alone. Make it load-tolerant without masking a real socket failure, e.g. retry the ping or raise the timeout with a recorded bound."
+
   [[mission.comment]]
     text = "Finder parity audit 2026-10-03: files.compress and files.compress7z are implemented, tested, and available in File > Transform/toolbar, but absent from FileContextMenuController.defaultEntries and hideableCommands, so neither right-click nor Settings can expose them. PaneController treats packages as launchable and explicitly says entry is via Show Package Contents, but no command/handler exists. Other surface gaps include Finder Quick Actions/Services, context Quick Look/Make Alias/Show Original, complete iCloud Keep Downloaded/Remove Download semantics, volume Eject, named tag management, and background View/Sort/Group controls. Cause is independent hand-authored surface allowlists rather than a capability-driven menu model."
     at = "2026-10-03T06:41:14Z"
