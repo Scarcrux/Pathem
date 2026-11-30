@@ -1456,6 +1456,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-0a37ecdb"
     title = "Flaky under host load: TorrentKit DHTServerTests.servesQueriesOverRealUDPSocket fails the pre-commit hook with 'no UDP ping response' (3 s loopback timeout, test took 8.4 s at load about 50) and passes alone. Make it load-tolerant without masking a real socket failure, e.g. retry the ping or raise the timeout with a recorded bound."
+    done = true
 
   [[mission.comment]]
     text = "Finder parity audit 2026-10-03: files.compress and files.compress7z are implemented, tested, and available in File > Transform/toolbar, but absent from FileContextMenuController.defaultEntries and hideableCommands, so neither right-click nor Settings can expose them. PaneController treats packages as launchable and explicitly says entry is via Show Package Contents, but no command/handler exists. Other surface gaps include Finder Quick Actions/Services, context Quick Look/Make Alias/Show Original, complete iCloud Keep Downloaded/Remove Download semantics, volume Eject, named tag management, and background View/Sort/Group controls. Cause is independent hand-authored surface allowlists rather than a capability-driven menu model."
@@ -2404,6 +2405,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "2026-11-30 lane 1 (53.1 Unit 1, 53.3): pixel-baseline gate recorded in the macOS 27 VM for four surfaces (list, terminal plus list, icon view, Rename sheet first frame). Comparator self-tests pass; each layout-matrix injection turns exactly its own baseline red; a wrong environment key SKIPs. icon-dark and rename-sheet are byte-identical across launches; list-dark and terminal-list-dark are identical outside two masked right-pane buttons (new-tab + and hidden-files eye), whose per-launch glyph variation is unexplained (key state, pointer, clamp, geometry and a settle delay ruled out; backdrop sampling suspected). Masks are found from live frames and the gap is documented by a blind-spot control. Candidate images await owner approval and are not committed. 53.3: ghost-band pixel test pins the fix; plain inset tables render clean offscreen, so they were not convicted. Open: inventory keyed by line number breaks on every presentation-file edit; key it by symbol instead."
     at = "2026-11-30T20:28:37Z"
+
+  [[mission.comment]]
+    text = "2026-11-30 lane 4: DHT real-socket flake convicted by measurement: the server reply and the client timeout share the cooperative pool, so a saturated pool starves the 3 s timeout (idle ping about 1 ms; saturated 3.00 s, 30 of 30). Test-only fix: retry pings whose timeout resumed late, still fail on two timely silences; a silent server still fails in 6.4 s. The exact load-50 hook failure was not reproduced. 53.13: one new check that a truncated result set keeps Open and Reveal usable, red-first; an error-clears-results check was dropped because it could not go red. Search suite 669 of 669 in the VM, no vmOnly tags needed."
+    at = "2026-11-30T20:43:00Z"
 
 [[mission]]
   id = "m-e1443252"
