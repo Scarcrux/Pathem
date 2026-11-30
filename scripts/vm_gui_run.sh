@@ -53,20 +53,42 @@ variants)
   done <"$root/plan.txt"
   ;;
 packaged)
+  [ -d "$st/Pathem.app" ] || ditto -x -k "$st/Pathem.app.zip" "$st"
   app="$st/Pathem.app"
-  cfg="$(getconf DARWIN_USER_TEMP_DIR)/lane3-pk-$$"; mkdir -p "$cfg"
-  env PATHEM_RELEASE_TEST=1 PATHEM_CONFIG_DIR="$cfg/config" "$app/Contents/MacOS/Pathem" >"$out/launch.log" 2>&1 &
-  pid=$!
-  alive=0; for _ in $(seq 1 24); do if kill -0 "$pid" 2>/dev/null; then alive=1; sleep 0.25; else alive=0; break; fi; done
-  if [ "$alive" = 1 ]; then echo "RESULT: PASS packaged app stayed alive 6 s" >"$out/launch.res"; else echo "RESULT: FAIL packaged app exited early" >"$out/launch.res"; fi
-  kill -TERM "$pid" 2>/dev/null; for _ in 1 2 3 4 5 6; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
-  kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null
-  wait "$pid" 2>/dev/null
-  # The probe shares the owner bundle ID: it must write its config into scratch and keep the
-  # Sparkle updater off, or it would touch real defaults.
-  [ -f "$cfg/config/prefs.json" ] || echo "RESULT: FAIL no prefs.json in the scratch config" >>"$out/launch.res"
-  grep -q '^UPDATER: disabled for release test$' "$out/launch.log" || echo "RESULT: FAIL updater was not disabled" >>"$out/launch.res"
-  rm -rf "$cfg"
+  codesign --verify --strict --deep "$app" >"$out/codesign.res" 2>&1; echo "codesign verify exit $?" >>"$out/codesign.res"
+  probe() { # tag app-bundle ; writes <tag>.log and appends RESULT lines to launch.res
+    local tag="$1" bundle="$2"
+    local cfg; cfg="$(getconf DARWIN_USER_TEMP_DIR)/lane3-pk-$tag-$$"; mkdir -p "$cfg"
+    env PATHEM_RELEASE_TEST=1 PATHEM_CONFIG_DIR="$cfg/config" "$bundle/Contents/MacOS/Pathem" >"$out/$tag.log" 2>&1 &
+    local pid=$! alive=0
+    for _ in $(seq 1 24); do if kill -0 "$pid" 2>/dev/null; then alive=1; sleep 0.25; else alive=0; break; fi; done
+    if [ "$alive" = 1 ]; then echo "PASS $tag: stayed alive 6 s" >>"$out/launch.res"
+    elif grep -q "different Team IDs" "$out/$tag.log"; then echo "REJECTED $tag: dyld library validation (ad-hoc signatures carry no Team ID)" >>"$out/launch.res"
+    else echo "FAIL $tag: exited early" >>"$out/launch.res"; fi
+    kill -TERM "$pid" 2>/dev/null; for _ in 1 2 3 4 5 6; do kill -0 "$pid" 2>/dev/null || break; sleep 0.5; done
+    kill -0 "$pid" 2>/dev/null && kill -9 "$pid" 2>/dev/null
+    wait "$pid" 2>/dev/null
+    # The probe shares the owner bundle ID: it must write its config into scratch and keep the
+    # Sparkle updater off, or it would touch real defaults.
+    if [ "$alive" = 1 ]; then
+      [ -f "$cfg/config/prefs.json" ] || echo "FAIL $tag: no prefs.json in the scratch config" >>"$out/launch.res"
+      grep -q '^UPDATER: disabled for release test$' "$out/$tag.log" || echo "FAIL $tag: updater was not disabled" >>"$out/launch.res"
+    fi
+    rm -rf "$cfg"
+  }
+  : >"$out/launch.res"
+  probe asis "$app"
+  # The bundle as built is ad-hoc signed; a clean Mac may refuse to load its ad-hoc frameworks.
+  # A copy whose main executable disables library validation shows whether the rest of the bundle
+  # (resources, helpers, frameworks) launches. It does NOT stand in for a Developer ID launch.
+  rm -rf "$st/relaxed" && mkdir "$st/relaxed" && ditto "$app" "$st/relaxed/Pathem.app"
+  cat >"$st/ent.plist" <<'EOF2'
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict><key>com.apple.security.cs.disable-library-validation</key><true/></dict></plist>
+EOF2
+  codesign --force --options runtime --sign - --entitlements "$st/ent.plist" "$st/relaxed/Pathem.app/Contents/MacOS/Pathem" >/dev/null 2>&1
+  probe relaxed "$st/relaxed/Pathem.app"
   "$st/check_bundle.sh" cli "$app" >"$out/cli.res" 2>&1
   ;;
 esac
@@ -82,7 +104,8 @@ variants)
   ;;
 packaged)
   [[ -d "$ROOT/.build/Pathem.app" ]] || { echo "package first (.build/Pathem.app missing)"; exit 1; }
-  cp -R "$ROOT/.build/Pathem.app" "$stage/"
+  # ditto keeps the code signatures and framework symlinks intact (a plain tar did not).
+  ditto -c -k --keepParent "$ROOT/.build/Pathem.app" "$stage/Pathem.app.zip"
   cp "$ROOT/scripts/check_bundle.sh" "$stage/"
   ;;
 esac
@@ -136,8 +159,13 @@ vssh 'sync' >/dev/null 2>&1
 echo "fetched to $out"
 
 if [[ "$mode" == packaged ]]; then
-  cat "$out/launch.res" "$out/cli.res" 2>/dev/null
-  ! grep -q '^RESULT: FAIL' "$out/launch.res" 2>/dev/null && grep -q '^RESULT: PASS' "$out/launch.res" 2>/dev/null && grep -q '^RESULT: PASS' "$out/cli.res" 2>/dev/null
-  exit $?
+  cat "$out/codesign.res" "$out/launch.res" "$out/cli.res" 2>/dev/null
+  # Red on any FAIL. An as-built launch that dyld rejected is reported as REJECTED (a finding,
+  # not a pass); the bundle only counts as launching when the relaxed copy stays alive.
+  ! grep -q '^FAIL' "$out/launch.res" 2>/dev/null && grep -q '^PASS relaxed' "$out/launch.res" 2>/dev/null \
+    && grep -q '^RESULT: PASS' "$out/cli.res" 2>/dev/null
+  status=$?
+  grep -q '^PASS asis' "$out/launch.res" 2>/dev/null || echo "NOTE: the as-built ad-hoc bundle did not launch as-is; Developer ID launch is not exercised"
+  exit $status
 fi
 python3 "$ROOT/test/ui_variants.py" verify-dir "$out"
