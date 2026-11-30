@@ -43,6 +43,17 @@ them: `RESULT: PASS (pass=47 fail=0 skip=2 total=49)`. Run those in the Tart VM 
 where they run exactly as before. A PASS with skips is not a full pass. The release gate keeps
 running in activating mode on the release machine or in the VM.
 
+## App-linked tests are VM-only
+
+A SwiftPM test target that depends on the `Pathem` app target (for example `@testable import Pathem`)
+or imports AppKit runs the app inside the test process and can open windows or activate apps on the
+desktop of whoever commits. The pre-commit `swift test` hook and `make test` therefore skip every
+target listed under `vm_only` in `test/host_test_policy.json`, and
+`scripts/check_host_test_targets.py` fails if a target links the app or imports AppKit without being
+listed there (or under `host_appkit_ok` with an audited reason). To run a VM-only target, build the
+tests on the host (`swift build --build-tests` is safe), copy the bundle and its products into the
+macOS VM, and run it there under the activation observer. Never run it on the host.
+
 ## Scenarios
 
 | Scenario | Switch | Asserts |

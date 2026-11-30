@@ -1,0 +1,9 @@
+{
+  "vm_only": {
+    "PathemAppTests": "links the whole AppKit app (@testable import Pathem); touches NSApplication.shared. Run in the VM only."
+  },
+  "host_appkit_ok": {
+    "GestureSupportTests": "vendored; StrokeRecordingTests builds a borderless NSWindow at (-10000,-10000) and never orders it front; no activation, no URL opens.",
+    "PathemEngineTests": "ContentExtractorTests imports AppKit only for CoreGraphics/PDFKit text extraction; no windows, no NSApplication, no NSWorkspace."
+  }
+}
