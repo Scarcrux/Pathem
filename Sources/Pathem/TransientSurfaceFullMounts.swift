@@ -885,6 +885,16 @@ extension TransientSurfaceSample {
                 withExtendedLifetime(owner) {}
                 return
             }
+            // Opening a real browser window applies the stored appearance preference to NSApp.
+            // That is correct product behavior, but it replaces the appearance this cell requested,
+            // and the change would leak into later mounts of the same process. Record it, then
+            // reassert the requested appearance before measuring.
+            if let requested = requestedAppearance, NSApp.appearance?.name != requested {
+                trace(
+                    "TSAMPLE: APPEARANCE-REASSERT mount=\(mount.id) requested=\(requested.rawValue) "
+                        + "found=\(NSApp.appearance?.name.rawValue ?? "nil")")
+                NSApp.appearance = NSAppearance(named: requested)
+            }
             window.presentForAutomation()
             AutomationActivation.activate()
             let keyReady = settle {
