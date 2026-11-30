@@ -1,0 +1,48 @@
+import Foundation
+import Testing
+
+@testable import PathemEngine
+
+struct ExtensionKitHostTests {
+    @Test func interfaceAllowsOnlyTheFileHandleCollectionAtTheFileArgument() {
+        let interface = ExtensionKitHost.makeInterface()
+        let selector = #selector(ExtensionKitService.exchange(_:files:reply:))
+        let classes = interface.classes(for: selector, argumentIndex: 1, ofReply: false)
+        #expect(classes.count == 2)
+    }
+
+    @Test func absentReplyTimesOutAndAReceivedReplySucceeds() async throws {
+        await #expect(throws: ExtensionKitHost.HostError.timedOut) {
+            try await ExtensionKitHost.boundedReply(deadline: .milliseconds(20)) { _ in {} }
+        }
+        let reply = try await ExtensionKitHost.boundedReply { complete in
+            complete(.success(Data([42])))
+            return {}
+        }
+        #expect(reply == Data([42]))
+    }
+
+    @Test func onlySelectedRegularFilesCanBeOpenedAndColumnCountMustMatch() throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? fm.removeItem(at: root) }
+        let file = root.appendingPathComponent("selected")
+        let link = root.appendingPathComponent("link")
+        try Data([42]).write(to: file)
+        try fm.createSymbolicLink(at: link, withDestinationURL: file)
+        let operation = ExtensionKitProtocol.Operation.column(handler: "size", fileCount: 1)
+
+        let files = try ExtensionKitHost.openSelection([file], for: operation)
+        #expect(try files[0].readToEnd() == Data([42]))
+        #expect(throws: (any Error).self) { try files[0].write(contentsOf: Data([0])) }
+        for rejected in [[root], [link], []] {
+            #expect(throws: ExtensionKitHost.HostError.invalidFileSelection) {
+                try ExtensionKitHost.openSelection(rejected, for: operation)
+            }
+        }
+        #expect(throws: ExtensionKitHost.HostError.invalidFileSelection) {
+            try ExtensionKitHost.openSelection([file], for: .hello)
+        }
+    }
+}

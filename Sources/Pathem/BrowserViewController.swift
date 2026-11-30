@@ -1114,6 +1114,9 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
 
     var terminalFollowsFolder: Bool { terminalFollows }
 
+    var extensionKitDiscovery: Task<Void, Never>?
+    deinit { extensionKitDiscovery?.cancel() }
+
     // External-open / reveal / Photos-browser methods live in BrowserViewController+ExternalOpen.
 }
 
