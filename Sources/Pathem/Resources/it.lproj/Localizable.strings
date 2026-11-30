@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS ha negato l’autorizzazione amministratore";
 "admin.unlockFailed" = "Impossibile sbloccare la modalità amministratore";
 "admin.authorizationRejected" = "L’assistente amministratore non ha potuto verificare l’autorizzazione.";
+"tags.new" = "Nuovo tag…";
+"tags.removeMenu" = "Rimuovi tag";
+"tags.noneToRemove" = "Nessun tag";
+"tags.dialog.newTitle" = "Nuovo tag";
+"tags.dialog.editTitle" = "Modifica tag";
+"tags.dialog.nameLabel" = "Nome:";
+"tags.dialog.colorLabel" = "Colore:";
+"tags.dialog.invalidName" = "Il nome di un tag non può essere vuoto né contenere un ritorno a capo.";
+"tags.settings.title" = "Tag";
+"tags.settings.hint" = "I tag offerti nei menu Tag. Rinominare, ricolorare o rimuovere un tag modifica anche i file che lo hanno già, trovati tramite Spotlight.";
+"tags.report.title" = "Aggiornamento tag";
+"tags.report.unavailable" = "Spotlight non è interrogabile al momento, quindi i file che hanno già il tag «%@» non sono stati modificati. L’elenco dei tag è stato aggiornato.";
+"tags.report.done" = "Tag «%@»: %d file aggiornati tra quelli trovati da Spotlight. I file non indicizzati da Spotlight non sono inclusi.";
+"tags.report.failed" = "Impossibile scrivere %d file.";

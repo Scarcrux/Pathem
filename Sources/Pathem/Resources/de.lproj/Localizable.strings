@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS hat die Administratorautorisierung verweigert";
 "admin.unlockFailed" = "Der Admin-Modus konnte nicht entsperrt werden";
 "admin.authorizationRejected" = "Das Admin-Hilfsprogramm konnte die Autorisierung nicht überprüfen.";
+"tags.new" = "Neues Tag…";
+"tags.removeMenu" = "Tag entfernen";
+"tags.noneToRemove" = "Keine Tags";
+"tags.dialog.newTitle" = "Neues Tag";
+"tags.dialog.editTitle" = "Tag bearbeiten";
+"tags.dialog.nameLabel" = "Name:";
+"tags.dialog.colorLabel" = "Farbe:";
+"tags.dialog.invalidName" = "Ein Tag-Name darf nicht leer sein und keinen Zeilenumbruch enthalten.";
+"tags.settings.title" = "Tags";
+"tags.settings.hint" = "Die Tags in den Tag-Menüs. Beim Umbenennen, Umfärben oder Entfernen werden auch Dateien geändert, die das Tag bereits tragen (über Spotlight gefunden).";
+"tags.report.title" = "Tag-Aktualisierung";
+"tags.report.unavailable" = "Spotlight kann gerade nicht durchsucht werden, daher wurden Dateien mit dem Tag „%@“ nicht geändert. Ihre Tag-Liste wurde aktualisiert.";
+"tags.report.done" = "Tag „%@“: %d von Spotlight gefundene Datei(en) aktualisiert. Dateien, die Spotlight nicht indexiert hat, sind nicht enthalten.";
+"tags.report.failed" = "%d Datei(en) konnten nicht geschrieben werden.";

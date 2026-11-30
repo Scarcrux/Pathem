@@ -144,13 +144,46 @@ list or run them was found, so they are out of scope. Whether Shortcuts marked "
 Quick Action" appear under Services was not verified: check it during F3 with a throwaway
 shortcut and record the answer. No separate F5 implementation unit is planned.
 
-## F4. Tags: create, rename, recolour, delete
+## F4. Tags: create, rename, recolor, delete
 
-Evidence: seven colours and a fixed list of named labels can be applied; there is no way to
-apply a tag with a new name, and no way to rename, recolour or delete one.
+Evidence: seven colors and a fixed list of named labels could be applied; there was no way to
+apply a tag with a new name, no way to remove an arbitrary tag, and no way to rename, recolor
+or delete one.
 
-Change (to be detailed after F1 to F3): apply a free-form named tag with a colour to the
-selection; remove any tag from the selection; an editable tag list in Settings. Renaming or
-deleting a tag updates the files that carry it, found through Spotlight; when the index is
-unavailable (it is switched off on the development Mac) the user is told which part could
-not be done, and nothing is reported as complete that was not.
+Change:
+- Apply a free-form named tag with a color to the selection ("New Tag…" in the Tags submenu,
+  the File > Label menu and the command palette as `tags.new`). The tag is also kept in the
+  tag list so it is offered next time. Names are trimmed and refused when empty or when they
+  contain a line break (the xattr encoding is `Name\nColorIndex`).
+- Remove any tag from the selection: the Tags submenu has "Remove Tag", filled each time it
+  opens with the distinct tags carried by the selection (a disabled "No Tags" when none).
+- An editable tag list (`Preferences.tagList`, name + color) replaces the fixed starter list in
+  the menus, with an editor in Settings > Labels: Add, Edit (rename / recolor), Remove.
+- Rename, recolor and delete also rewrite the files that already carry the tag, found through
+  Spotlight (`SpotlightTagIndex`: `mdutil -s /` then `mdfind`). When the index is off or does
+  not answer, nothing on disk is touched and the alert says so ("files that already carry the
+  tag were not changed"; the list itself is still updated). A completed run says how many files
+  Spotlight found and that files it has not indexed are not included. Per-file write failures
+  are counted and reported, never folded into the updated count.
+
+Evidence for the change: `Tests/PathemEngineTests/TagEditingTests.swift` (17 tests, real
+extended attributes on temp files, an injected index). Red first: with the tests present and
+no implementation the target fails to compile (no `TagName`, `TagIndex`, `TagRewriter`);
+green after. The unavailable-index control leaves the file's tags byte-for-byte unchanged and
+`isComplete` false, and a file the index returns that no longer exists lands in `failed`, not
+`updated`.
+
+Not proven: the menu, the Settings editor and the sheets were built but not exercised on
+screen in this unit (window-opening runs happen only in the VM). The real Spotlight query
+(`mdutil` / `mdfind` process path) is not unit-tested because the index is switched off on the
+development Mac; only its pure parts (query escaping, the "disabled" recognition) are.
+
+### Surface audit (task 10)
+
+`scripts/check_context_surfaces.py` checks that Compress, Compress to 7-Zip, Quick Look,
+Make Alias, Show Original, Show Package Contents, Download Now and Remove Download are in the
+right-click entries, the command registry and the application menus, that the selection-only
+ones are hidden in the empty-space menu, and that Services is a right-click entry. Its
+`--self-test` removes one item from each surface of a copy of the real sources and requires
+red each time. The real tree passes. Quick Actions: Automator Quick Actions arrive under
+Services (F3/F5); Finder's own Quick Actions submenu is not available to other apps.

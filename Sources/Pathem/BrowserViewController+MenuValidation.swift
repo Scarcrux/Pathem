@@ -17,6 +17,7 @@ extension BrowserViewController {
 
     func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
         if menuItem.action == #selector(applyLabelFromMenu(_:)) { return canTagSelection }
+        if menuItem.action == #selector(removeTagFromMenu(_:)) { return canTagSelection }
         if menuItem.action == #selector(selectTerminalTheme(_:)) {
             menuItem.state =
                 (menuItem.representedObject as? String == terminal.theme.name) ? .on : .off

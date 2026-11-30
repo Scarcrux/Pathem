@@ -2243,3 +2243,17 @@
 "admin.authorizationDenied" = "macOS denied the administrator authorization";
 "admin.unlockFailed" = "Could not unlock Admin Mode";
 "admin.authorizationRejected" = "The Admin Helper could not verify the authorization.";
+"tags.new" = "New Tag…";
+"tags.removeMenu" = "Remove Tag";
+"tags.noneToRemove" = "No Tags";
+"tags.dialog.newTitle" = "New Tag";
+"tags.dialog.editTitle" = "Edit Tag";
+"tags.dialog.nameLabel" = "Name:";
+"tags.dialog.colorLabel" = "Color:";
+"tags.dialog.invalidName" = "A tag name can’t be empty or contain a line break.";
+"tags.settings.title" = "Tags";
+"tags.settings.hint" = "The tags offered in the Tags menus. Renaming, recoloring or removing a tag also changes the files that already carry it, found through Spotlight.";
+"tags.report.title" = "Tag Update";
+"tags.report.unavailable" = "Spotlight can’t be searched right now, so files that already carry the tag “%@” were not changed. Your tag list was updated.";
+"tags.report.done" = "Tag “%@”: %d file(s) updated that Spotlight found. Files Spotlight has not indexed are not included.";
+"tags.report.failed" = "%d file(s) could not be written.";

@@ -290,7 +290,7 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         }
         tagsMenu.addItem(.separator())
         // Reuse the same Finder-compatible named labels already offered in File > Label.
-        for label in LabelSet.default.labels {
+        for label in TagListStore.list.labels {
             let item = NSMenuItem(
                 title: label.name, action: #selector(BrowserViewController.applyLabelFromMenu(_:)),
                 keyEquivalent: "")
@@ -299,6 +299,19 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
             tagsMenu.addItem(item)
         }
         tagsMenu.addItem(.separator())
+        let newTag = NSMenuItem(
+            title: L("tags.new", "New Tag…"),
+            action: #selector(BrowserViewController.performMenuCommand(_:)), keyEquivalent: "")
+        newTag.representedObject = "tags.new"
+        tagsMenu.addItem(newTag)
+        // Filled from the selection each time the menu opens: any tag on it can be removed.
+        let removeItem = NSMenuItem(
+            title: L("tags.removeMenu", "Remove Tag"), action: nil, keyEquivalent: "")
+        let removeMenu = NSMenu()
+        removeMenu.identifier = Self.removeTagMenuID
+        removeMenu.delegate = self
+        removeItem.submenu = removeMenu
+        tagsMenu.addItem(removeItem)
         let clear = NSMenuItem(
             title: L("list.clearTags", "Clear Tags"),
             action: #selector(BrowserViewController.performMenuCommand(_:)), keyEquivalent: "")
@@ -310,7 +323,28 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
 
     // MARK: - NSMenuDelegate
 
+    static let removeTagMenuID = NSUserInterfaceItemIdentifier("pathem.removeTagMenu")
+
     func menuNeedsUpdate(_ menu: NSMenu) {
+        if menu.identifier == Self.removeTagMenuID {
+            menu.removeAllItems()
+            let tags = FileTags.union(of: Array(selectedURLs().prefix(500)))
+            for tag in tags {
+                let item = NSMenuItem(
+                    title: tag.name, action: #selector(BrowserViewController.removeTagFromMenu(_:)),
+                    keyEquivalent: "")
+                item.representedObject = tag.name
+                item.image = TagColors.dot(tag.color)
+                menu.addItem(item)
+            }
+            if tags.isEmpty {
+                let none = NSMenuItem(
+                    title: L("tags.noneToRemove", "No Tags"), action: nil, keyEquivalent: "")
+                none.isEnabled = false
+                menu.addItem(none)
+            }
+            return
+        }
         if menu.items.contains(where: { $0.representedObject is FileLabel }) {
             let urls = selectedURLs()
             let tags = urls.prefix(2000).map { FileTags.tags(of: $0) }

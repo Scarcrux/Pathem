@@ -2192,3 +2192,17 @@
 "admin.authorizationDenied" = "macOS a refusé l’autorisation administrateur";
 "admin.unlockFailed" = "Impossible de déverrouiller le mode administrateur";
 "admin.authorizationRejected" = "L’assistant administrateur n’a pas pu vérifier l’autorisation.";
+"tags.new" = "Nouveau tag…";
+"tags.removeMenu" = "Retirer un tag";
+"tags.noneToRemove" = "Aucun tag";
+"tags.dialog.newTitle" = "Nouveau tag";
+"tags.dialog.editTitle" = "Modifier le tag";
+"tags.dialog.nameLabel" = "Nom :";
+"tags.dialog.colorLabel" = "Couleur :";
+"tags.dialog.invalidName" = "Un nom de tag ne peut pas être vide ni contenir de saut de ligne.";
+"tags.settings.title" = "Tags";
+"tags.settings.hint" = "Les tags proposés dans les menus Tags. Renommer, recolorer ou retirer un tag modifie aussi les fichiers qui le portent déjà, retrouvés via Spotlight.";
+"tags.report.title" = "Mise à jour du tag";
+"tags.report.unavailable" = "Spotlight n’est pas interrogeable pour le moment : les fichiers qui portent déjà le tag « %@ » n’ont pas été modifiés. Votre liste de tags a été mise à jour.";
+"tags.report.done" = "Tag « %@ » : %d fichier(s) mis à jour parmi ceux trouvés par Spotlight. Les fichiers non indexés par Spotlight ne sont pas inclus.";
+"tags.report.failed" = "%d fichier(s) n’ont pas pu être écrits.";
