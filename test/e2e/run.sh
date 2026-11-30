@@ -198,47 +198,6 @@ if [[ "${1:-}" == "--configuration-root-guards" ]]; then
   exit $?
 fi
 
-# Release builds contain no debug scenario hooks. The explicit release-test mode isolates config.
-# Probe the assembled product from
-# outside: launch the real binary, require it to stay alive, and inspect its on-screen window by
-# owner PID through read-only Core Graphics metadata (no Accessibility permission required).
-packaged_launch_probe() {
-  local log="${TMPDIR:-/tmp}/pathem-packaged-e2e.log"
-  : > "$log"
-  env PATHEM_RELEASE_TEST=1 "$BIN" >"$log" 2>&1 &
-  local pid=$!
-  local alive=0
-  for _ in {1..20}; do
-    if kill -0 "$pid" 2>/dev/null; then alive=1; sleep 0.25; else break; fi
-  done
-  if [[ $alive == 1 ]] && kill -0 "$pid" 2>/dev/null; then
-    printf "  %s ok %s  %-34s %sprocess %s stayed alive%s\n" "$green" "$rst" "release app launches" "$dim" "$pid" "$rst"
-    pass=$((pass+1))
-  else
-    printf "  %sFAIL%s  %-34s\n" "$red" "$rst" "release app launches"
-    tail -12 "$log" | sed 's/^/        /'
-    fail=$((fail+1))
-  fi
-
-  local windows=""
-  windows="$(timeout_run 20 xcrun --toolchain XcodeDefault swift \
-    "$ROOT/test/e2e/window_probe.swift" "$pid" 2>/dev/null || true)"
-  if [[ "$windows" =~ ^[1-9][0-9]*$ ]]; then
-    printf "  %s ok %s  %-34s %s%s visible window(s)%s\n" "$green" "$rst" "release visible window" "$dim" "$windows" "$rst"
-    pass=$((pass+1))
-  else
-    printf "  %sFAIL%s  %-34s %swindow count: %s%s\n" "$red" "$rst" "release visible window" "$dim" "${windows:-unavailable}" "$rst"
-    fail=$((fail+1))
-  fi
-
-  kill -TERM "$pid" 2>/dev/null || true
-  wait "$pid" 2>/dev/null || true
-  assert "release config written in scratch" test -f "$PATHEM_CONFIG_DIR/prefs.json"
-  # The probe shares the owner app's bundle ID: a running Sparkle updater would fetch the feed
-  # and write its state into the owner's real defaults.
-  assert "release probe keeps the updater off" grep -q '^UPDATER: disabled for release test$' "$log"
-}
-
 echo "==> Building product"
 if [[ $PACKAGED == 1 ]]; then
   PACKAGE_LOG="$E2E_SCRATCH/package-build.log"
@@ -299,7 +258,10 @@ if [[ $PACKAGED == 1 ]]; then
     test/shared_theme_catalog_e2e.py "$catalog_tool" "$BIN"
   scenario "private theme review and publication" 'RESULT: PASS' python3 \
     test/theme_admin_e2e.py "$catalog_tool"
-  packaged_launch_probe
+  # The launch probe opens a window, so it never runs on the host desktop: the VM driver
+  # (scripts/vm_gui_run.sh packaged) runs the launch probe and CLI smoke in the macOS VM.
+  printf "  %sSKIP%s  %-34s %swindow-opening probe; run scripts/vm_gui_run.sh packaged <outdir> (VM only)%s\n" "$yellow" "$rst" "release app launches (VM leg)" "$dim" "$rst"
+  skip=$((skip+1))
   echo
   echo "==> ${pass} passed, ${skip} skipped, ${fail} failed"
   [[ $fail -eq 0 ]]
