@@ -46,7 +46,7 @@ final class SizeBrowserController: NSObject {
         upButton.target = self
         upButton.action = #selector(goUp)
         titleLabel.font = .systemFont(ofSize: 12, weight: .semibold)
-        titleLabel.lineBreakMode = .byTruncatingMiddle
+        titleLabel.truncateInsteadOfStretching()
         spinner.style = .spinning
         spinner.controlSize = .small
         spinner.isDisplayedWhenStopped = false

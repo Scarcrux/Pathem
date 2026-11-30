@@ -194,7 +194,7 @@ final class InfoInspectorController: NSObject {
         iconView.heightAnchor.constraint(equalToConstant: 64).isActive = true
         titleLabel.font = .boldSystemFont(ofSize: 14)
         titleLabel.alignment = .center
-        titleLabel.lineBreakMode = .byTruncatingMiddle
+        titleLabel.truncateInsteadOfStretching(maxWidth: 288)
         titleLabel.maximumNumberOfLines = 2
 
         fields.orientation = .vertical
@@ -348,12 +348,16 @@ final class InfoInspectorController: NSObject {
                 let lock = NSButton(
                     checkboxWithTitle: "", target: self, action: #selector(toggleLocked(_:)))
                 lock.state = info.isLocked ? .on : .off
+                lock.toolTip = L("info.lockedLabel", "Locked")
+                lock.setAccessibilityLabel(lock.toolTip)
                 addCustomField(L("info.lockedLabel", "Locked"), lock)
                 if !info.isDirectory, !urls[0].pathExtension.isEmpty {
                     let hide = NSButton(
                         checkboxWithTitle: "", target: self,
                         action: #selector(toggleHideExtension(_:)))
                     hide.state = FileMetadata.hidesExtension(urls[0]) ? .on : .off
+                    hide.toolTip = L("info.hideExtensionLabel", "Hide extension")
+                    hide.setAccessibilityLabel(hide.toolTip)
                     addCustomField(L("info.hideExtensionLabel", "Hide extension"), hide)
                 }
             }
@@ -424,6 +428,8 @@ final class InfoInspectorController: NSObject {
     @discardableResult
     private func addField(_ label: String, _ value: String) -> NSTextField {
         let val = NSTextField(wrappingLabelWithString: value)
+        val.lineBreakMode = .byCharWrapping  // a long name has no word break to wrap at
+        val.widthAnchor.constraint(lessThanOrEqualToConstant: 196).isActive = true
         val.font = .systemFont(ofSize: 12)
         val.isSelectable = true
         addCustomField(label, val)
