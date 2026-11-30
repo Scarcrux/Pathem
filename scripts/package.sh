@@ -117,6 +117,8 @@ install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/Mac
 resourceBundle="$frameworkBinDir/${APP_NAME}_${APP_NAME}.bundle"
 [[ -d "$resourceBundle" ]] && cp -R "$resourceBundle" "$APP/Contents/Resources/"
 cp "$ROOT/Packaging/Info.plist" "$APP/Contents/Info.plist"
+mkdir -p "$APP/Contents/Extensions"
+cp "$ROOT/Packaging/com.scarcrux.pathem.extension.appextensionpoint" "$APP/Contents/Extensions/"
 # Record the source commit so two local builds with the same CFBundleVersion can be told apart
 # (About shows it). CFBundleVersion itself is left alone: Sparkle orders releases by it. It is
 # bumped by hand in Packaging/Info.plist before each release, and release.sh's preflight (P8)

@@ -4,6 +4,17 @@ This draft describes the private Phase 1 extension runtime. Pathem enables it on
 when started with `PATHEM_ENABLE_EXTENSIONS=1`. The public SDK and extension
 catalog are separate work.
 
+## ExtensionKit contract under development
+
+Pathem declares the non-UI point `com.scarcrux.pathem.extension` in the packaged
+app. Version 1 uses a request ID and an explicit hello exchange to advertise
+commands, menu items, keybindings, and columns. Column replies preserve input
+file order and may contain at most 128 values per request. The XPC method
+carries a bounded JSON data envelope and separate file handles. The production
+host manager and companion app still need implementation and signed VM
+acceptance. See the [ExtensionKit spike](EXTENSIONKIT_SPIKE.md) for the
+standalone VM evidence.
+
 ## Build and install
 
 Build a standalone macOS executable. The reference implementation is
