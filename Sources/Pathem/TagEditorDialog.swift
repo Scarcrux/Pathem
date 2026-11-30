@@ -31,9 +31,10 @@ enum TagEditorDialog {
         alert.addButton(withTitle: L("common.ok", "OK"))
         alert.addButton(withTitle: L("common.cancel", "Cancel"))
         let field = NSTextField(string: name)
-        field.placeholderString = L("tags.dialog.nameLabel", "Name:")
+        field.setAccessibilityIdentifier("pathem.tagDialog.name")
         field.translatesAutoresizingMaskIntoConstraints = false
         let popup = NSPopUpButton(frame: .zero, pullsDown: false)
+        popup.setAccessibilityIdentifier("pathem.tagDialog.color")
         let colors = FileTag.Color.displayOrder + [.none]
         for entry in colors {
             popup.addItem(withTitle: TagColors.label(entry))
@@ -109,9 +110,18 @@ final class TagListEditorController: NSObject, NSTableViewDataSource, NSTableVie
     private let index: TagIndex
     var onChange: ((LabelSet) -> Void)?
 
-    init(list: LabelSet, index: TagIndex = SpotlightTagIndex()) {
+    #if DEBUG
+    /// Verification harness only: replaces the Spotlight lookup (for the unavailable-index path).
+    nonisolated(unsafe) static var debugIndexOverride: TagIndex?
+    #endif
+
+    init(list: LabelSet, index: TagIndex? = nil) {
         self.list = list
-        self.index = index
+        #if DEBUG
+        self.index = index ?? Self.debugIndexOverride ?? SpotlightTagIndex()
+        #else
+        self.index = index ?? SpotlightTagIndex()
+        #endif
         super.init()
         build()
     }
@@ -140,11 +150,15 @@ final class TagListEditorController: NSObject, NSTableViewDataSource, NSTableVie
         hint.font = .systemFont(ofSize: 11)
         hint.textColor = .secondaryLabelColor
         hint.preferredMaxLayoutWidth = 390
-        let bar = NSStackView(views: [
-            button(L("common.add", "Add"), #selector(addTag)),
-            button(L("conn.editButton", "Edit"), #selector(editSelected)),
-            button(L("common.remove", "Remove"), #selector(removeSelected)),
-        ])
+        view.setAccessibilityIdentifier("pathem.tagListEditor")
+        table.setAccessibilityIdentifier("pathem.tagListTable")
+        let addButton = button(L("common.add", "Add"), #selector(addTag))
+        addButton.setAccessibilityIdentifier("pathem.tagList.add")
+        let editButton = button(L("conn.editButton", "Edit"), #selector(editSelected))
+        editButton.setAccessibilityIdentifier("pathem.tagList.edit")
+        let removeButton = button(L("common.remove", "Remove"), #selector(removeSelected))
+        removeButton.setAccessibilityIdentifier("pathem.tagList.remove")
+        let bar = NSStackView(views: [addButton, editButton, removeButton])
         bar.orientation = .horizontal
         bar.spacing = 8
         for part in [heading, hint, scroll, bar] {
@@ -306,5 +320,23 @@ extension BrowserViewController {
             return
         }
         activePane?.removeTag(named: name)
+    }
+}
+
+/// Keeps the File > Label menu in step with the tag list (the application menu is built once).
+@MainActor
+final class LabelMenuRefresher: NSObject, NSMenuDelegate {
+    static let shared = LabelMenuRefresher()
+
+    func menuNeedsUpdate(_ menu: NSMenu) {
+        for item in menu.items where item.representedObject is FileLabel { menu.removeItem(item) }
+        for (offset, label) in TagListStore.list.labels.enumerated() {
+            let entry = NSMenuItem(
+                title: label.name,
+                action: #selector(BrowserViewController.applyLabelFromMenu(_:)), keyEquivalent: "")
+            entry.representedObject = label
+            entry.image = TagColors.dot(label.color, diameter: 12)
+            menu.insertItem(entry, at: offset)
+        }
     }
 }

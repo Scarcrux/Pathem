@@ -173,10 +173,12 @@ green after. The unavailable-index control leaves the file's tags byte-for-byte 
 `isComplete` false, and a file the index returns that no longer exists lands in `failed`, not
 `updated`.
 
-Not proven: the menu, the Settings editor and the sheets were built but not exercised on
-screen in this unit (window-opening runs happen only in the VM). The real Spotlight query
-(`mdutil` / `mdfind` process path) is not unit-tested because the index is switched off on the
-development Mac; only its pure parts (query escaping, the "disabled" recognition) are.
+Verified on screen in the macOS 27 dev VM (docs/TAGS_UI_VERIFICATION.md): New Tag, Remove Tag,
+the Settings > Labels editor, the unavailable-index path and the real Spotlight rename, recolor
+and delete, with disk truth read through a separate `xattr` process and two planted-bug controls
+that go red. That run convicted and fixed one defect: the Tags and File > Label menus did not
+show a tag created after launch. Not covered: keyboard use of the sheets, VoiceOver, non-English
+and dark renders, huge selections.
 
 ### Surface audit (task 10)
 
