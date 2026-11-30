@@ -2257,3 +2257,7 @@
 "tags.report.unavailable" = "Spotlight can’t be searched right now, so files that already carry the tag “%@” were not changed. Your tag list was updated.";
 "tags.report.done" = "Tag “%@”: %d file(s) updated that Spotlight found. Files Spotlight has not indexed are not included.";
 "tags.report.failed" = "%d file(s) could not be written.";
+
+"ext.manageSystem" = "Manage System Extensions…";
+"ext.checking" = "Checking connection…";
+"ext.connected" = "Connected";

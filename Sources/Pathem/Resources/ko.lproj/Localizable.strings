@@ -2206,3 +2206,7 @@
 "tags.report.unavailable" = "지금은 Spotlight를 검색할 수 없어 “%@” 태그가 있는 파일은 변경되지 않았습니다. 태그 목록은 업데이트되었습니다.";
 "tags.report.done" = "태그 “%@”: Spotlight이 찾은 파일 중 %d개를 업데이트했습니다. Spotlight이 색인하지 않은 파일은 포함되지 않습니다.";
 "tags.report.failed" = "%d개 파일에 쓸 수 없었습니다.";
+
+"ext.manageSystem" = "시스템 확장 기능 관리…";
+"ext.checking" = "연결 확인 중…";
+"ext.connected" = "연결됨";

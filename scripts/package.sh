@@ -40,6 +40,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 "$ROOT/scripts/toolchain_preflight.sh"
 APP_NAME="Pathem"
 CONFIG="release"
+if [[ "${1:-}" == "--extensionkit-test" ]]; then
+	[[ -n "${DEVELOPER_ID:-}" && -z "${INSTALL:-}${NOTARY_PROFILE:-}${PUBLISH:-}" ]] \
+		|| { echo "ExtensionKit test packaging requires local Developer ID signing." >&2; exit 64; }
+	CONFIG="debug"
+fi
 # Local builds default to the host arch (fast, and a single-arch SwiftTerm build
 # only copies its Metal shader instead of compiling it, so no Metal toolchain is
 # needed). Distribution builds (DEVELOPER_ID set) go universal.
@@ -48,6 +53,9 @@ if [[ -z "${ARCHS:-}" ]]; then
 fi
 BUILD_DIR="$ROOT/.build"
 APP="$BUILD_DIR/$APP_NAME.app"
+if [[ "$CONFIG" == "debug" ]]; then
+	APP="$BUILD_DIR/extensionkit-test/$APP_NAME.app"
+fi
 
 [[ -n "$ARCHS" ]] || { echo "error: ARCHS is empty" >&2; exit 1; }
 

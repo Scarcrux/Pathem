@@ -9,27 +9,40 @@ private let extensionKitLog = Logger(subsystem: "com.scarcrux.pathem", category:
 extension BrowserViewController {
     func startExtensionKitDiscovery() {
         extensionKitDiscovery?.cancel()
-        // The standalone SwiftPM binary has no registered production extension point.
-        guard AppExtensions.enabled, !PathemApp.isAutomationLaunch,
-            Bundle.main.bundleIdentifier == "com.scarcrux.pathem"
-        else { return }
+        guard AppExtensions.enabled, AppExtensions.extensionKitAvailable else { return }
         extensionKitDiscovery = Task { [weak self] in
             do {
                 for await identities in try ExtensionKitHost.enabledExtensions() {
                     guard !Task.isCancelled, self != nil else { return }
                     self?.removeExtensionKitCommands()
+                    ExtensionKitStatus.observe(identities.map(\.bundleIdentifier))
                     for identity in identities {
                         do {
                             let reply = try await ExtensionKitHost.invoke(
                                 .init(.hello), on: identity)
                             guard !Task.isCancelled, let self else { return }
-                            if case .hello(let contributions) = reply.result {
+                            switch reply.result {
+                            case .hello(let contributions):
                                 self.registerExtensionKitCommands(
                                     contributions.commands, from: identity)
+                                ExtensionKitStatus.report(
+                                    identity.bundleIdentifier,
+                                    detail: L("ext.connected", "Connected"))
+                            case .failure(let failure):
+                                ExtensionKitStatus.report(
+                                    identity.bundleIdentifier,
+                                    detail: L("ext.failed", "Extension error") + ": " + failure.code
+                                )
+                            default: break
                             }
                         } catch is CancellationError {
                             return
                         } catch {
+                            guard !Task.isCancelled else { return }
+                            ExtensionKitStatus.report(
+                                identity.bundleIdentifier,
+                                detail: L("ext.failed", "Extension error") + ": "
+                                    + String(describing: error))
                             extensionKitLog.error(
                                 "Extension contribution handshake failed: \(String(describing: error), privacy: .private)"
                             )
@@ -37,6 +50,8 @@ extension BrowserViewController {
                     }
                 }
             } catch {
+                guard !Task.isCancelled else { return }
+                ExtensionKitStatus.failDiscovery(String(describing: error))
                 extensionKitLog.error(
                     "Extension discovery failed: \(String(describing: error), privacy: .private)")
             }

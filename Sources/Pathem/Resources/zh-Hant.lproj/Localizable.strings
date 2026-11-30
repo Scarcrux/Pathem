@@ -2206,3 +2206,7 @@
 "tags.report.unavailable" = "目前無法搜尋 Spotlight，因此已帶有標籤「%@」的檔案未被更改。您的標籤列表已更新。";
 "tags.report.done" = "標籤「%@」：已更新 Spotlight 找到的 %d 個檔案。Spotlight 尚未索引的檔案不包括在內。";
 "tags.report.failed" = "有 %d 個檔案無法寫入。";
+
+"ext.manageSystem" = "管理系統擴充功能…";
+"ext.checking" = "正在檢查連線…";
+"ext.connected" = "已連線";
