@@ -1,0 +1,61 @@
+{
+ "key": "macos27.2-1x-dark-screen1024x768-accentdefault-GMT-en_US",
+ "surfaces": [
+  "list-dark",
+  "icon-dark",
+  "rename-sheet",
+  "terminal-list-dark"
+ ],
+ "masks": {
+  "list-dark": [
+   [
+    1292,
+    106,
+    62,
+    62
+   ],
+   [
+    1856,
+    1252,
+    48,
+    50
+   ]
+  ],
+  "icon-dark": [
+   [
+    1292,
+    106,
+    62,
+    62
+   ],
+   [
+    1856,
+    1252,
+    48,
+    50
+   ]
+  ],
+  "rename-sheet": [],
+  "terminal-list-dark": [
+   [
+    1292,
+    106,
+    62,
+    62
+   ],
+   [
+    1856,
+    774,
+    48,
+    50
+   ],
+   [
+    0,
+    826,
+    1920,
+    478
+   ]
+  ]
+ },
+ "mask_note": "masks cover exactly two right-pane buttons (new-tab plus, hidden-files eye) located from live view frames; their glyph renders one of two ways per launch in the VM, cause unproven (backdrop sampling behind the occluded window is suspected); the terminal mask is the live shell. A defect inside a mask is not caught."
+}
