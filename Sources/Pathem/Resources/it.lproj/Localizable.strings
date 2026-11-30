@@ -2206,3 +2206,7 @@
 "tags.report.unavailable" = "Spotlight non è interrogabile al momento, quindi i file che hanno già il tag «%@» non sono stati modificati. L’elenco dei tag è stato aggiornato.";
 "tags.report.done" = "Tag «%@»: %d file aggiornati tra quelli trovati da Spotlight. I file non indicizzati da Spotlight non sono inclusi.";
 "tags.report.failed" = "Impossibile scrivere %d file.";
+
+"ext.manageSystem" = "Gestisci estensioni di sistema…";
+"ext.checking" = "Verifica della connessione…";
+"ext.connected" = "Connessa";

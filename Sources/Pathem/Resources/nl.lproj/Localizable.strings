@@ -2206,3 +2206,7 @@
 "tags.report.unavailable" = "Spotlight kan nu niet worden doorzocht, dus bestanden met het label “%@” zijn niet gewijzigd. Je lijst met labels is bijgewerkt.";
 "tags.report.done" = "Label “%@”: %d door Spotlight gevonden bestand(en) bijgewerkt. Bestanden die Spotlight niet heeft geïndexeerd, zijn niet meegenomen.";
 "tags.report.failed" = "%d bestand(en) konden niet worden geschreven.";
+
+"ext.manageSystem" = "Systeemextensies beheren…";
+"ext.checking" = "Verbinding controleren…";
+"ext.connected" = "Verbonden";

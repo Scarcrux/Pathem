@@ -2206,3 +2206,7 @@
 "tags.report.unavailable" = "O Spotlight não pode ser consultado agora, então os arquivos que já têm a etiqueta “%@” não foram alterados. Sua lista de etiquetas foi atualizada.";
 "tags.report.done" = "Etiqueta “%@”: %d arquivo(s) atualizados entre os encontrados pelo Spotlight. Arquivos que o Spotlight não indexou não estão incluídos.";
 "tags.report.failed" = "%d arquivo(s) não puderam ser gravados.";
+
+"ext.manageSystem" = "Gerenciar extensões do sistema…";
+"ext.checking" = "Verificando a conexão…";
+"ext.connected" = "Conectada";

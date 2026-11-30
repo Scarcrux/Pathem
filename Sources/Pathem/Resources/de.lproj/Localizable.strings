@@ -2206,3 +2206,7 @@
 "tags.report.unavailable" = "Spotlight kann gerade nicht durchsucht werden, daher wurden Dateien mit dem Tag „%@“ nicht geändert. Ihre Tag-Liste wurde aktualisiert.";
 "tags.report.done" = "Tag „%@“: %d von Spotlight gefundene Datei(en) aktualisiert. Dateien, die Spotlight nicht indexiert hat, sind nicht enthalten.";
 "tags.report.failed" = "%d Datei(en) konnten nicht geschrieben werden.";
+
+"ext.manageSystem" = "Systemerweiterungen verwalten …";
+"ext.checking" = "Verbindung wird geprüft …";
+"ext.connected" = "Verbunden";
