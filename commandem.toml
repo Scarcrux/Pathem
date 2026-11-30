@@ -2401,6 +2401,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-11-30 lane 3 (53.10): F4 Tags UI verified on screen in the macOS 27 VM, 37 of 37 checks with disk truth read by a separate xattr process; planted bugs each turned exactly their own check red. Real Spotlight rename, recolor and delete rewrote tagged files; the index-unavailable path reports honestly. Red-first fix: the Tags context submenu and File > Label were built once at launch, so new or edited tags did not appear until relaunch; both now refresh on open. Not covered: keyboard and VoiceOver use, dark and non-English renders, very large selections."
     at = "2026-11-30T18:02:38Z"
 
+  [[mission.comment]]
+    text = "2026-11-30 lane 1 (53.1 Unit 1, 53.3): pixel-baseline gate recorded in the macOS 27 VM for four surfaces (list, terminal plus list, icon view, Rename sheet first frame). Comparator self-tests pass; each layout-matrix injection turns exactly its own baseline red; a wrong environment key SKIPs. icon-dark and rename-sheet are byte-identical across launches; list-dark and terminal-list-dark are identical outside two masked right-pane buttons (new-tab + and hidden-files eye), whose per-launch glyph variation is unexplained (key state, pointer, clamp, geometry and a settle delay ruled out; backdrop sampling suspected). Masks are found from live frames and the gap is documented by a blind-spot control. Candidate images await owner approval and are not committed. 53.3: ghost-band pixel test pins the fix; plain inset tables render clean offscreen, so they were not convicted. Open: inventory keyed by line number breaks on every presentation-file edit; key it by symbol instead."
+    at = "2026-11-30T20:28:37Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
