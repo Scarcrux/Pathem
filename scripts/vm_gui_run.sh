@@ -21,46 +21,9 @@ mode="${1:-}"; out="${2:-}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VM=commandem-tahoe27-qa
 mkdir -p "$out"
-export COMMANDEM_VM_GATE_WAIT="${COMMANDEM_VM_GATE_WAIT:-7200}" VM_GATE_PGREP_PATTERN='live-snapshots-vm.sh|vm-run.sh|noact27/block.sh|lane-vm|vm_gui_run.sh'
-. ~/Code/Commandem/scripts/vm-gate-guard.sh
-vm_gate_acquire "$VM" || { echo "GATE FAILED"; exit 75; }
-started=0
-cleanup() {
-  vm_gate_release
-  if [[ "$started" == 1 ]]; then
-    if pgrep -f "$VM_GATE_PGREP_PATTERN" | grep -vx "$$" | grep -q .; then echo "VM left running: another gate run is active"
-    else tart stop "$VM" >/dev/null 2>&1; echo "VM stopped (started here, no other gate run)"; fi
-  fi
-  rm -rf "${stage:-/nonexistent}"
-}
-trap cleanup EXIT
-key=~/Library/Application\ Support/commandem/vm-tahoe27/id_ed25519
-state="$(tart list | awk -v n="$VM" '$1=="local"&&$2==n{print $NF}')"
-if [[ "$state" != running ]]; then
-  while [[ "$(tart list | awk '$1=="local"&&$NF=="running"' | wc -l | tr -d ' ')" -ge 2 ]]; do echo "two VMs running, waiting"; sleep 20; done
-  started=1
-  nohup tart run --no-graphics "$VM" >"$out/tart-run.log" 2>&1 &
-fi
-ip="$(tart ip --wait 180 "$VM")" || { echo "no ip"; exit 1; }
-sshopts=(-i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
-vssh() { ssh "${sshopts[@]}" admin@"$ip" "$@"; }
-for _ in $(seq 1 60); do vssh true 2>/dev/null && break; sleep 3; done
-vssh true || { echo "ssh failed"; exit 1; }
-gui_deadline=$((SECONDS + 180)); why=""
-while :; do
-  if ! vssh 'pgrep -q Finder || pgrep -q Dock' >/dev/null 2>&1; then why="no Finder/Dock"
-  elif ! vssh '[ "$(stat -f %Su /dev/console)" = "$(id -un)" ]' >/dev/null 2>&1; then why="console not admin"
-  elif ! vssh '! ioreg -n Root -d1 -a | grep -q CGSSessionScreenIsLocked && ! pgrep -q ScreenSaverEngine' >/dev/null 2>&1; then why="locked"
-  else why=""; break; fi
-  [[ $SECONDS -lt $gui_deadline ]] || { echo "GUI not ready: $why; STOP"; exit 1; }
-  sleep 4
-done
-vssh 'osascript -e "set volume output muted true" -e "set volume alert volume 0"' >/dev/null 2>&1 || true
-uid="$(vssh id -u)"
-
+# Stage everything BEFORE waiting on the gate, so a later host build cannot change what runs.
 stage="$(mktemp -d)"
-guest_dir='~/lane3-gui'
-vssh "rm -rf $guest_dir && mkdir -p $guest_dir/stage $guest_dir/out"
+trap 'rm -rf "$stage"' EXIT
 
 # Guest driver: one launch per line, watchdog by captured PID.
 cat >"$stage/guest.sh" <<'GUEST'
@@ -123,6 +86,45 @@ packaged)
   cp "$ROOT/scripts/check_bundle.sh" "$stage/"
   ;;
 esac
+export COMMANDEM_VM_GATE_WAIT="${COMMANDEM_VM_GATE_WAIT:-7200}" VM_GATE_PGREP_PATTERN='live-snapshots-vm.sh|vm-run.sh|noact27/block.sh|lane-vm|vm_gui_run.sh'
+. ~/Code/Commandem/scripts/vm-gate-guard.sh
+vm_gate_acquire "$VM" || { echo "GATE FAILED"; exit 75; }
+started=0
+cleanup() {
+  vm_gate_release
+  if [[ "$started" == 1 ]]; then
+    if pgrep -f "$VM_GATE_PGREP_PATTERN" | grep -vx "$$" | grep -q .; then echo "VM left running: another gate run is active"
+    else tart stop "$VM" >/dev/null 2>&1; echo "VM stopped (started here, no other gate run)"; fi
+  fi
+  rm -rf "${stage:-/nonexistent}"
+}
+trap cleanup EXIT
+key=~/Library/Application\ Support/commandem/vm-tahoe27/id_ed25519
+state="$(tart list | awk -v n="$VM" '$1=="local"&&$2==n{print $NF}')"
+if [[ "$state" != running ]]; then
+  while [[ "$(tart list | awk '$1=="local"&&$NF=="running"' | wc -l | tr -d ' ')" -ge 2 ]]; do echo "two VMs running, waiting"; sleep 20; done
+  started=1
+  nohup tart run --no-graphics "$VM" >"$out/tart-run.log" 2>&1 &
+fi
+ip="$(tart ip --wait 180 "$VM")" || { echo "no ip"; exit 1; }
+sshopts=(-i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null -o LogLevel=ERROR)
+vssh() { ssh "${sshopts[@]}" admin@"$ip" "$@"; }
+for _ in $(seq 1 60); do vssh true 2>/dev/null && break; sleep 3; done
+vssh true || { echo "ssh failed"; exit 1; }
+gui_deadline=$((SECONDS + 180)); why=""
+while :; do
+  if ! vssh 'pgrep -q Finder || pgrep -q Dock' >/dev/null 2>&1; then why="no Finder/Dock"
+  elif ! vssh '[ "$(stat -f %Su /dev/console)" = "$(id -un)" ]' >/dev/null 2>&1; then why="console not admin"
+  elif ! vssh '! ioreg -n Root -d1 -a | grep -q CGSSessionScreenIsLocked && ! pgrep -q ScreenSaverEngine' >/dev/null 2>&1; then why="locked"
+  else why=""; break; fi
+  [[ $SECONDS -lt $gui_deadline ]] || { echo "GUI not ready: $why; STOP"; exit 1; }
+  sleep 4
+done
+vssh 'osascript -e "set volume output muted true" -e "set volume alert volume 0"' >/dev/null 2>&1 || true
+uid="$(vssh id -u)"
+
+guest_dir='~/lane3-gui'
+vssh "rm -rf $guest_dir && mkdir -p $guest_dir/stage $guest_dir/out"
 # Ship the stage, the plan and the driver.
 tar cf - -C "$stage" . | vssh "tar xf - -C $guest_dir/stage"
 [[ -f "$stage/plan.txt" ]] && vssh "mv $guest_dir/stage/plan.txt $guest_dir/plan.txt"

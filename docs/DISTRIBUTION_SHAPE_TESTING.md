@@ -21,7 +21,11 @@ runs inside the packaged block of `test/e2e/run.sh --packaged` (`make e2e-app`, 
 - C1 to C6 the bundled `pathem-cli`, through `--print`: a folder routes to open, a file to
   reveal, an explicit verb wins, a relative path resolves against the cwd, a missing path
   exits 1, bad usage exits 2. Delivery through Launch Services is not exercised here: the URL
-  scheme may belong to an installed copy, and the launch probe already covers the app itself.
+  scheme may belong to an installed copy.
+- L1 the packaged app stays alive for six seconds with `PATHEM_RELEASE_TEST=1`, writes its
+  config into scratch and keeps the Sparkle updater off. This opens a window, so it runs only
+  in the macOS VM: `scripts/vm_gui_run.sh packaged <outdir>` (it also reruns the CLI smoke
+  there). The host `make e2e-app` records it as a SKIP, never a PASS.
 - D1 appcast structure (https enclosure, numeric `sparkle:version`, `edSignature`, positive
   length, unique versions). With an app argument the newest item must not be older than the
   app's build and must agree on the minimum macOS. `dist/appcast.xml` exists only after
