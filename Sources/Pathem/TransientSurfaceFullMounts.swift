@@ -49,7 +49,7 @@ extension TransientSurfaceSample {
         }
         let b = browser
         return [
-            mount("m01", "BrowserViewController+DynamicMenus.swift:180") { _, _ in
+            mount("m01", "BrowserViewController+DynamicMenus.swift:185") { _, _ in
                 b.saveLayoutPrompt()
                 return b
             },
@@ -58,7 +58,7 @@ extension TransientSurfaceSample {
                 b.setFolderBackgroundColor()
                 return b
             },
-            mount("m03", "BrowserViewController+Permissions.swift:48") { _, _ in
+            mount("m03", "BrowserViewController+Permissions.swift:68") { _, _ in
                 b.changeOwnerViaTerminal()
                 return b
             },
@@ -163,7 +163,7 @@ extension TransientSurfaceSample {
                 )
                 return controller
             },
-            mount("m21", "CommandPalette.swift:125") { _, _ in
+            mount("m21", "CommandPalette.swift:128") { _, _ in
                 let controller = owners.get("m21") { CommandPalette() }
                 controller.present(
                     commands: [("fixture", "Fixture command")], prefill: ">",
@@ -214,7 +214,7 @@ extension TransientSurfaceSample {
                     onOpen: { _ in self.emit("mount-callback", 5, false, "unexpected file open") })
                 return controller
             },
-            mount("m27", "InfoInspectorController.swift:214", filename: true) { file, _ in
+            mount("m27", "InfoInspectorController.swift:231", filename: true) { file, _ in
                 let controller = owners.get("m27") { InfoInspectorController() }
                 controller.present(urls: [file], over: self.host)
                 return controller
@@ -256,7 +256,7 @@ extension TransientSurfaceSample {
                 controller.present(manager: AutomationManager(storeURL: nil), over: self.host)
                 return controller
             },
-            mount("m33", "ChangelogWindowController.swift:42") { _, _ in
+            mount("m33", "ChangelogWindowController.swift:43") { _, _ in
                 let controller = ChangelogWindowController.shared
                 controller.present()
                 return controller
@@ -300,7 +300,7 @@ extension TransientSurfaceSample {
                 controller.present(urls: [file], over: nil)
                 return controller
             },
-            mount("m41", "MarkupController.swift:35", filename: true) { file, _ in
+            mount("m41", "MarkupController.swift:36", filename: true) { file, _ in
                 let controller = owners.get("m41") { MarkupController() }
                 controller.onSaved = { _ in
                     self.emit("mount-callback", 5, false, "unexpected markup save")
@@ -318,7 +318,7 @@ extension TransientSurfaceSample {
                 controller.present(for: file.deletingLastPathComponent(), over: self.host)
                 return controller
             },
-            mount("m44", "SelectByPatternSheet.swift:66") { _, _ in
+            mount("m44", "SelectByPatternSheet.swift:75") { _, _ in
                 SelectByPatternSheet.present(over: self.host) { _, _ in
                     self.emit("mount-callback", 5, false, "unexpected selection edit")
                 }
@@ -346,7 +346,7 @@ extension TransientSurfaceSample {
                 }
                 return controller
             },
-            mount("m49", "TransferQueueController.swift:102", filename: true) { _, name in
+            mount("m49", "TransferQueueController.swift:111", filename: true) { _, name in
                 let controller = owners.get("m49") { TransferQueueController() }
                 controller.run([.init(name: name, run: {})], title: name, over: self.host) {
                     failures, cancelled in
@@ -356,12 +356,12 @@ extension TransientSurfaceSample {
                 }
                 return controller
             },
-            mount("m50", "TransferQueueController.swift:109") { _, _ in
+            mount("m50", "TransferQueueController.swift:118") { _, _ in
                 let controller = owners.get("m50") { TransferQueueController() }
                 controller.showWindow()
                 return controller
             },
-            mount("m51", "SettingsWindowController.swift:200") { _, _ in
+            mount("m51", "SettingsWindowController.swift:207") { _, _ in
                 let controller = owners.get("m51") { SettingsWindowController() }
                 controller.present(
                     prefs: Preferences(), commands: [], effective: [:], gestures: [:],
@@ -380,7 +380,7 @@ extension TransientSurfaceSample {
                     })
                 return controller
             },
-            mount("m52", "SettingsWindowController.swift:2078") { _, _ in
+            mount("m52", "SettingsWindowController.swift:2223") { _, _ in
                 let controller = owners.get("m52") { SettingsWindowController() }
                 _ = controller.debugPresentLive()
                 return controller
@@ -398,7 +398,7 @@ extension TransientSurfaceSample {
                 b.presentCompare([], leftURL: file.deletingLastPathComponent(), rightURL: file)
                 return b
             },
-            mount("m55", "BrowserViewController.swift:927") { _, _ in
+            mount("m55", "BrowserViewController.swift:966") { _, _ in
                 // Return target/action is intercepted; only the real Cancel executes.
                 // Exercise the exact production UI without constructing a callback
                 // that can touch Keychain or the owner's folder-handler default.
@@ -435,10 +435,10 @@ extension TransientSurfaceSample {
                 b.openWorkspace()
                 return b
             },
-            mount("m58", "WindowManager.swift:95") { file, _ in
+            mount("m58", "AutomationActivation.swift:39") { file, _ in
                 WindowManager.shared.openWindow(start: file.deletingLastPathComponent())
             },
-            mount("m59", "SlideshowController.swift:40", filename: true) { file, _ in
+            mount("m59", "SlideshowController.swift:43", filename: true) { file, _ in
                 let controller = owners.get("m59") { SlideshowController() }
                 controller.start(urls: [file])
                 return controller
@@ -479,7 +479,7 @@ extension TransientSurfaceSample {
                 b.deleteImmediatelySelection()
                 return b
             },
-            mount("m64", "BrowserViewController+TrashLedger.swift:117") { _, _ in
+            mount("m64", "BrowserViewController+TrashLedger.swift:128") { _, _ in
                 Task { @MainActor in
                     let choice = await b.cursorConfirm.ask(
                         message: String(
@@ -496,7 +496,7 @@ extension TransientSurfaceSample {
                 }
                 return b
             },
-            mount("m65", "BrowserViewController+TrashLedger.swift:209", filename: true) { _, name in
+            mount("m65", "BrowserViewController+TrashLedger.swift:220", filename: true) { _, name in
                 Task { @MainActor in
                     let choice = await b.cursorConfirm.ask(
                         message: String(
@@ -511,7 +511,7 @@ extension TransientSurfaceSample {
                 }
                 return b
             },
-            mount("m66", "BrowserViewController+TrashLedger.swift:239") { _, _ in
+            mount("m66", "BrowserViewController+TrashLedger.swift:250") { _, _ in
                 Task { @MainActor in
                     let choice = await b.cursorConfirm.ask(
                         message: String(
@@ -529,7 +529,7 @@ extension TransientSurfaceSample {
                 }
                 return b
             },
-            mount("m67", "BrowserViewController+CommandRegistry.swift:211") { _, _ in
+            mount("m67", "BrowserViewController+CommandRegistry.swift:287") { _, _ in
                 b.commands.perform("tools.transfers")
                 return b
             },

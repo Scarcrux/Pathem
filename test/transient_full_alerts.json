@@ -1012,6 +1012,105 @@
         "common.apply",
         "common.cancel"
       ]
+    },
+    {
+      "id": "b49",
+      "site": "Sources/Pathem/BrowserViewController+AdminMode.swift:52:27:presentSheet",
+      "builder": "Sources/Pathem/BrowserViewController+AdminMode.swift:42:29:NSAlert",
+      "source_sha256": "bb8f442b179c221aad28f2df528d050f6d1e8132cc900e58b2d8e7d200b561a1",
+      "sheet": true,
+      "fixture": "Admin Mode unlock failure with the system-denied heading and a runtime error description.",
+      "message": {
+        "key": "admin.authorizationDenied",
+        "args": []
+      },
+      "body": {
+        "literal": "The operation couldn’t be completed. (OSStatus error -60007.)"
+      },
+      "buttons": [
+        "common.ok"
+      ]
+    },
+    {
+      "id": "b50",
+      "site": "Sources/Pathem/CommunityThemeGalleryWindow.swift:688:17:runModal",
+      "builder": "Sources/Pathem/CommunityThemeGalleryWindow.swift:682:29:NSAlert",
+      "source_sha256": "1b9319018b43db820bc79f72c6ebe845f179b6fcd0612155505507c5f17806a4",
+      "sheet": false,
+      "fixture": "Theme preview notice: preview heading plus a theme title and the restore hint. Structural check only for runModal.",
+      "message": {
+        "parts": [
+          {
+            "key": "menu.group.preview",
+            "args": []
+          },
+          {
+            "literal": " · Community Theme"
+          }
+        ]
+      },
+      "body": {
+        "key": "themes.restore",
+        "args": []
+      },
+      "buttons": [
+        "themes.closePreview"
+      ]
+    },
+    {
+      "id": "b51",
+      "site": "Sources/Pathem/CommunityThemeGalleryWindow.swift:843:16:runModal",
+      "builder": "Sources/Pathem/CommunityThemeGalleryWindow.swift:838:21:NSAlert",
+      "source_sha256": "9f071d4a2cf173189cdb86bfa4711905ca0de729e7a7552086c365e4e3491b1a",
+      "sheet": false,
+      "fixture": "Gallery confirmation with a runtime title and detail and a runtime action label. Structural check only for runModal.",
+      "message": {
+        "literal": "Remove Community Theme?"
+      },
+      "body": {
+        "literal": "This removes the installed theme and restores the previous appearance."
+      },
+      "buttons": [
+        "common.cancel",
+        "common.ok"
+      ]
+    },
+    {
+      "id": "b52",
+      "site": "Sources/Pathem/CommunityThemeGalleryWindow.swift:869:5:runModal",
+      "builder": "Sources/Pathem/CommunityThemeGalleryWindow.swift:866:17:NSAlert",
+      "source_sha256": "31852402acc518c384dce54fd78d50df8cac61141b256f53eebef762fe120ef9",
+      "sheet": false,
+      "fixture": "Gallery error alert whose heading is a runtime error description with one OK. Structural check only for runModal.",
+      "message": {
+        "error": true
+      },
+      "body": {
+        "literal": ""
+      },
+      "buttons": [
+        "common.ok"
+      ]
+    },
+    {
+      "id": "b53",
+      "site": "Sources/Pathem/ThemeSubmissionDialog.swift:122:12:runModal",
+      "builder": "Sources/Pathem/ThemeSubmissionDialog.swift:103:20:NSAlert",
+      "source_sha256": "6888f799b37505dcd470bcef3a1ffae57592acf5f03061b503616c2c41bbaec6",
+      "sheet": false,
+      "fixture": "Submission Ready notice; the runtime screenshot accessory is not reproduced. Structural check only for runModal.",
+      "message": {
+        "key": "themeSubmission.ready",
+        "args": []
+      },
+      "body": {
+        "key": "themeSubmission.attach",
+        "args": []
+      },
+      "buttons": [
+        "themeSubmission.open",
+        "themeSubmission.later"
+      ]
     }
   ]
 }
