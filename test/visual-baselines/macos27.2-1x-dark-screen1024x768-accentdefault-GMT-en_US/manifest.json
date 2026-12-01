@@ -4,7 +4,11 @@
   "list-dark",
   "icon-dark",
   "rename-sheet",
-  "terminal-list-dark"
+  "terminal-list-dark",
+  "tree-dark",
+  "list-light",
+  "sidebar-compact-dark",
+  "settings-general"
  ],
  "masks": {
   "list-dark": [
@@ -55,7 +59,27 @@
     1920,
     478
    ]
-  ]
+  ],
+  "tree-dark": [
+   [
+    1292,
+    106,
+    62,
+    62
+   ],
+   [
+    1856,
+    1252,
+    48,
+    50
+   ]
+  ],
+  "list-light": [],
+  "sidebar-compact-dark": [],
+  "settings-general": []
  },
- "mask_note": "masks cover exactly two right-pane buttons (new-tab plus, hidden-files eye) located from live view frames; their glyph renders one of two ways per launch in the VM, cause unproven (backdrop sampling behind the occluded window is suspected); the terminal mask is the live shell. A defect inside a mask is not caught."
+ "mask_note": "masks cover exactly two right-pane buttons (new-tab plus, hidden-files eye) located from live view frames; their glyph renders one of two ways per launch in the VM, cause unproven (backdrop sampling behind the occluded window is suspected); the terminal mask is the live shell. A defect inside a mask is not caught.",
+ "thresholds": {
+  "tree-dark": 6
+ }
 }
