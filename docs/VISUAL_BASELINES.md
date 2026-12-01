@@ -268,6 +268,16 @@ The terminal baseline needed the drawer put away and the split redone by hand af
 under the `terminal-collapse` injection the toggle deliberately skips the re-split, and the
 surfaces after it must not inherit the collapse.
 
+## Approved baselines, Unit 2 (2026-12-01)
+
+The owner approved the four Unit 2 candidate images on 2026-12-01 after looking at them:
+`tree-dark`, `list-light`, `sidebar-compact-dark` and `settings-general`. They are committed
+byte-identical to the reviewed copies (SHA-256 compared before and after) next to the four
+Unit 1 images, which are unchanged, and `manifest.json` now lists all eight surfaces with their
+masks and the `tree-dark` threshold. The re-recorded copies of the Unit 1 images that came with the
+candidates were not taken: they differ from the approved ones only inside the masked buttons, and
+the approved files stay as they are.
+
 ## Out of scope
 
 Approving how the app should look (that is the owner's call on each baseline), animation,
