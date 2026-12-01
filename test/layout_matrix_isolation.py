@@ -7,6 +7,7 @@ import subprocess
 import sys
 import tempfile
 from layout_matrix_support import defaults_snapshot, verify_defaults
+import capture_usable
 
 os.umask(0o077)
 
@@ -48,7 +49,10 @@ for action in ['used', 'removed']:
     paths = [line.split('DEMOISOLATION: ' + action + ' ', 1)[1] for line in receipts
              if line.startswith('DEMOISOLATION: ' + action + ' ')]
     assert len(paths) == 1 and pathlib.Path(paths[0]).resolve() == demo.resolve()
-assert not demo.exists() and capture.stat().st_size > 1000
+assert not demo.exists()
+# Decode and discriminate (a size threshold passes a blank image; see test/capture_usable_test.py).
+usable, reason = capture_usable.usable(capture)
+assert usable, 'terminal capture is not usable: ' + reason
 print('ISOLATION PASS unique demo root delivered and removed; terminal capture delivered')
 assert verify_defaults(before, scratch), 'defaults changed; differing dumps retained privately'
 print('ISOLATION PASS complete before/after defaults domains unchanged')

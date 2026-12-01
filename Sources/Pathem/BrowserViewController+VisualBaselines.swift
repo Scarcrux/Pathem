@@ -131,7 +131,13 @@ extension BrowserViewController {
                 (pane.keyView as? NSTableView)?.deselectAll(nil)
             }
             outerSplit.setPosition(200, ofDividerAt: 0)
-            setRightPaneFraction(0.5)
+            // Planted defect (control): the divider 3 pt off. Every window baseline must go red.
+            if LayoutMatrixGeometry.injection == "plant-pane-shift" {
+                LayoutMatrixGeometry.traceInjection("plant-pane-shift", "divider moved 3 pt")
+                setRightPaneFraction(0.5 + 3.0 / 760.0)
+            } else {
+                setRightPaneFraction(0.5)
+            }
             return delivered
         }
         /// The layout is settled when two consecutive layouts give identical window frames for
@@ -295,6 +301,45 @@ extension BrowserViewController {
                 NSRect(x: r.minX * 2, y: top * 2, width: r.width * 2, height: r.height * 2))
         }
         render("terminal-list-dark", mask: masks, draw: renderWindow)
+        // Put the drawer away, and re-split by hand: under the terminal-collapse injection the
+        // toggle deliberately skips that, and the surfaces after this one must not inherit the
+        // collapse.
+        if !terminal.view.isHidden { toggleTerminal() }
+        vSplit.adjustSubviews()
+        view.layoutSubtreeIfNeeded()
+
+        // Unit 2 surfaces. They come after the Unit 1 surfaces so those render exactly as when
+        // they were approved. Every window surface carries the same two unstable-button masks.
+        // 5. Tree view, dark, with empty space below the last row (the ghost-stripe defect).
+        if freshPanes(leftMode: .tree), settledLayout() {
+            render("tree-dark", mask: unstableButtonMasks(), draw: renderWindow)
+        } else {
+            fail("tree-dark not settled")
+        }
+        // 6. List view, light.
+        window.appearance = NSAppearance(named: .aqua)
+        if freshPanes(leftMode: .list), settledLayout() {
+            render("list-light", draw: renderWindow)
+        } else {
+            fail("list-light not settled")
+        }
+        window.appearance = NSAppearance(named: .darkAqua)
+        // 7. Compact sidebar, dark.
+        toggleCompactSidebar()
+        if freshPanes(leftMode: .list), settledLayout() {
+            render("sidebar-compact-dark", draw: renderWindow)
+        } else {
+            fail("sidebar-compact-dark not settled")
+        }
+        toggleCompactSidebar()
+        // 8. Settings, General pane, dark (its own window, rendered in process).
+        let shift: CGFloat = LayoutMatrixGeometry.injection == "plant-settings-shift" ? 3 : 0
+        if shift != 0 {
+            LayoutMatrixGeometry.traceInjection("plant-settings-shift", "content 3 pt wider")
+        }
+        render("settings-general") { path in
+            SettingsWindowController().debugRenderGeneral(to: path, widthShift: shift)
+        }
         finish()
     }
 }

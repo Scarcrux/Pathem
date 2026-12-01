@@ -26,7 +26,7 @@ BIN="${PATHEM_BIN:-$ROOT/.build/debug/Pathem}"
 BASE_DIR="${VISUAL_BASELINE_DIR:-$ROOT/test/visual-baselines}"
 CANDIDATES="${VISUAL_BASELINE_CANDIDATES:-${TMPDIR:-/tmp}/pathem-visual-candidates}"
 ANCHOR="2020-06-15T12:00:00Z"
-SURFACES=(list-dark icon-dark rename-sheet terminal-list-dark)
+SURFACES=(list-dark icon-dark rename-sheet terminal-list-dark tree-dark list-light sidebar-compact-dark settings-general)
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/pathem-visual.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -81,8 +81,12 @@ compare_set() {
     # The baseline's own mask applies; the actual render's mask is not trusted (an injection can move it).
     masks="$(python3 - "$baseline/manifest.json" "$s" <<'PY'
 import json, sys
-m = json.load(open(sys.argv[1])).get("masks", {}).get(sys.argv[2], [])
-print(" ".join("--mask %d,%d,%d,%d" % tuple(r) for r in m))
+d = json.load(open(sys.argv[1]))
+parts = ["--mask %d,%d,%d,%d" % tuple(r) for r in d.get("masks", {}).get(sys.argv[2], [])]
+t = d.get("thresholds", {}).get(sys.argv[2])
+if t is not None:
+    parts.append("--threshold %d" % t)
+print(" ".join(parts))
 PY
 )"
     # shellcheck disable=SC2086
@@ -104,7 +108,10 @@ note = ("masks cover exactly two right-pane buttons (new-tab plus, hidden-files 
         "view frames; their glyph renders one of two ways per launch in the VM, cause unproven "
         "(backdrop sampling behind the occluded window is suspected); the terminal mask is the live shell. "
         "A defect inside a mask is not caught.")
-json.dump({"key": key, "surfaces": surfaces, "masks": masks, "mask_note": note}, open(d + "/manifest.json", "w"), indent=1)
+# Lower than the default 24 only where renders are byte-identical (outside masks) and the
+# defect is low contrast: the ghost stripes are about 11 of 255 levels apart.
+thresholds = {"tree-dark": 6}
+json.dump({"key": key, "surfaces": surfaces, "masks": masks, "mask_note": note, "thresholds": thresholds}, open(d + "/manifest.json", "w"), indent=1)
 PY
 }
 
@@ -169,7 +176,7 @@ controls)
   find_set || { skip; exit 1; }
   echo "clean render (no injection):"
   compare_set "$WORK/clean" "$WORK/clean.log" "$SET" "$WORK/report-clean" && echo "  clean: PASS" || { echo "  clean: FAIL"; fail=1; }
-  for pair in terminal-collapse:terminal-list-dark icon-label-short:icon-dark accessory-short:rename-sheet; do
+  for pair in terminal-collapse:terminal-list-dark icon-label-short:icon-dark accessory-short:rename-sheet ghost-stripes:tree-dark plant-pane-shift:sidebar-compact-dark plant-settings-shift:settings-general; do
     inj="${pair%%:*}"; target="${pair##*:}"
     render "$WORK/inj-$inj" 1 "$inj" || { fail=1; continue; }
     grep -q "LAYOUTMATRIX: INJECT $inj" "$WORK/inj-$inj.log" || { echo "$inj: injection NOT delivered"; fail=1; continue; }
@@ -182,6 +189,13 @@ controls)
   echo "  $wrong"
   [[ "$wrong" == RESULT:\ SKIP* ]] || { echo "  wrong key did not SKIP"; fail=1; }
   [[ $fail -eq 0 ]] && echo "RESULT: PASS controls" || { echo "RESULT: FAIL controls"; exit 1; }
+  ;;
+inject)
+  # One injected launch, kept for inspection: inject <name>. Compares with the set for this key.
+  render "$WORK/inj" 1 "${2:?injection name}" || exit 1
+  [[ -n "${VISUAL_BASELINE_KEEP:-}" ]] && { rm -rf "$VISUAL_BASELINE_KEEP"; mkdir -p "$VISUAL_BASELINE_KEEP"; cp -R "$WORK"/inj "$WORK"/inj.log "$VISUAL_BASELINE_KEEP"/; }
+  grep -E "LAYOUTMATRIX: INJECT|VISUALBASELINE: (FAIL|KEY)" "$WORK/inj.log"
+  if find_set; then compare_set "$WORK/inj" "$WORK/inj.log" "$SET" "$WORK/report-inj" || true; else skip; fi
   ;;
 session)
   # record, then run the controls against what was just recorded (one VM gate hold).

@@ -194,6 +194,80 @@ unproven-mechanism note). Only the key named in that manifest is compared; on an
 environment `check` reports SKIP. Changing an image needs a new approval and, in the commit body,
 the difference summary (fraction and bounding box).
 
+## Unit 2 pass/fail criteria (written before the run, owner go-ahead 2026-11-30)
+
+Scope: the rest of the baseline set (under 30 images in all), the tier 2 comparison in
+`scripts/site-shots.sh`, and the audit of existing capture checks.
+
+| Criterion | Pass | Design is broken if |
+|---|---|---|
+| U1 set | each new surface is byte-identical across 10 renders in each of two launches (outside the same two button masks, and only where the unmasked images also differ between launches) | a surface differs outside a mask; it is then excluded and listed |
+| U2 each image can go red | every new image has a planted defect or injection that turns it red and leaves unrelated images green: `ghost-stripes` for the tree image, a 3 pt pane shift for the others | any new image stays green under its defect |
+| U3 masks | the button masks are reused only where the unmasked images show the same variation; the per-image evidence is in the manifest | a mask hides a region that was stable |
+| U4 tier 2 | `site-shots.sh --compare` compares captures with references by the same comparator, SKIPs with the reason when no reference set matches the environment key, and fails on a changed capture; no capture runs on the host | it passes with no references, or compares across environments |
+| U5 audit | every capture check in `test/e2e/run.sh`, `test/` and `scripts/` and every `PATHEM_*_SHOT` hook has a disposition (replaced, kept as usability with reason, removed), and a check that only tested size or existence is replaced by a decode and discrimination check, shown red on a blank image | a weak check is left unrecorded or a replacement never saw a blank image |
+
+No image is committed before the owner approves it; candidates go to the handoff folder.
+
+## Audit of existing capture checks (Unit 2)
+
+Every check that reads a captured image, and every `PATHEM_*_SHOT` hook, with its disposition.
+"Usability" means `test/e2e/capture_quality.swift` (decode, complete PNG, size, enough colors and
+detail); it is explicitly not visual approval.
+
+| Check | What it tested | Disposition |
+|---|---|---|
+| `run.sh` capture discrimination controls | the quality checker rejects black, white, transparent, corrupt, truncated and clipped images | kept: it is the instrument's own self-test |
+| `run.sh` settings pixels (`PATHEM_PREFS_SHOT`) | usability of a cached Settings render | kept as usability until the `settings-general` baseline is approved, then replaced by it |
+| `run.sh` sidebar pixels (`PATHEM_SIDEBAR_SHOT`) | usability of a cached sidebar render | kept as usability; the expanded sidebar is in every window baseline and the compact one has its own |
+| `run.sh` browser flow pixels (`pathem-e2e.png`) | usability, transparency allowed | stays a SKIP with its reason restated ("cached pixels rejected; native appearance unverified"); the browser surfaces it shows are covered by the list, icon and tree baselines, not by this flow state, so it is not turned into a pass |
+| `run.sh` conflict popover matrix (8 cells) | usability per appearance, language and label length | kept as usability: popovers are outside the baseline set, with the standing reason that cached pixels cannot show native materials |
+| `test/layout_matrix_isolation.py` terminal capture | `st_size > 1000` | WEAK: a flat 1100 x 700 PNG is over 4 KB and passes. Replaced by the decode-and-discriminate check in `test/capture_usable.py`; `test/capture_usable_test.py` shows the blank image red (reason `flat-capture`), a real render green and a corrupt file red. The replacement is verified offscreen; the native launch that feeds it was not re-run |
+| `test/constraint_conflicts_sample.py` | constraint-conflict log lines; the image is not read | not a capture check; unchanged |
+| `scripts/site-shots.sh` | non-empty PNG plus an active-window (red close button) test, with retries | kept as the capture-validity test; the new `--compare` adds the tier 2 comparison against approved references |
+| `scripts/capture-gate-a.sh` | `test -s` on the encoded video and GIF, after a frame count check | kept: release asset encoding, not a visual gate |
+| `test/transient_*` PNG fixtures and renders | synthetic bytes testing receipt plumbing; failure renders are evidence only | kept; not visual gates |
+| layout matrix and Transient surfaces renders | written beside failures as evidence | kept; geometry checks, not pixel gates |
+
+`PATHEM_*_SHOT` hooks (AI, COMMANDER, COMMUNITY_GALLERY, CONFLICT, DIALOG, EXPORT, FILTER,
+FOLDERBG, ICONGROUP, ICONSET, INFO, LAYOUT, MAIN, NETWORK, PREFS, QUEUE, QUICKBAR, RECLAIM,
+SERVICES, SETTINGS, SIDEBAR, SITE, SUMMARY, TABPOWER, TERMINAL, THEME_MENU, THEME,
+TORRENT_LAYOUT, TREE, TYPEAHEAD, VIEW): screenshot generators for the site, the README and manual
+layout inspection. They are not gates and assert nothing, except the four named above (PREFS,
+SIDEBAR, CONFLICT, SITE) which the checks above consume. Kept.
+
+Deferred, with the reason: the Reclaim Space window. `PATHEM_RECLAIM_SHOT` measures the real home
+folder, so its content is neither private nor deterministic, and a fixture root would need a code
+change that is not part of this unit.
+
+## Unit 2 surfaces and verdicts (2026-11-30, macOS 27.2 VM, 1024 x 768)
+
+Recorded in the same environment as Unit 1 (a different display size is a different key: the
+other Pathem VM is 1920 x 1200 and would need its own set). Appearance in the key means the harness
+default (dark); `list-light` sets light explicitly and its name says so. Four surfaces were added
+after the Unit 1 four, which render exactly as approved (the new record matches the approved images
+outside their masks, byte for byte): `tree-dark`, `list-light`, `sidebar-compact-dark`,
+`settings-general`. Eight images in all, under the 30 limit.
+
+| Criterion | Verdict | Evidence |
+|---|---|---|
+| U1 set | PASS | 8 launches x 2 renders (and 12 launches x 2) with every surface byte-identical, except that `list-dark`, `tree-dark` and `terminal-list-dark` differ only inside the two button masks, in some launches |
+| U2 each image can go red | PASS | `ghost-stripes` turns `tree-dark` red (9.2% of pixels, a 718 x 48 px band); `plant-pane-shift` (divider 3 pt off) turns `sidebar-compact-dark` and `list-light` red along with the other window surfaces and not the sheet or Settings; `plant-settings-shift` turns `settings-general` red (size mismatch); the earlier three injections still turn their own surface red |
+| U3 masks | PASS | `tree-dark` carries the two masks because the same variation showed there; `list-light`, `sidebar-compact-dark` and `settings-general` varied in none of 24 renders and are not masked |
+| U4 tier 2 | PASS offscreen | `site-shots.sh --compare-only` with synthetic references: identical passes, a different image fails, no reference set or another key skips, a missing capture fails. No capture ran on the host |
+| U5 audit | PASS | see the audit above; one weak check found and replaced, shown red on a blank image |
+
+A finding worth keeping: the first `ghost-stripes` control stayed GREEN. The bands differ from the
+background by about 11 of 255 levels, under the default threshold of 24, so the instrument could
+not see the defect it was added for. `tree-dark` therefore records a lower threshold (6) in its
+manifest, and the comparator self-test has two controls: a low-contrast band that is not seen at 24
+and is seen at 6. A lower threshold is used only where renders are byte-identical outside the
+masks, which the determinism runs show; the shape rules and fractions are unchanged.
+
+The terminal baseline needed the drawer put away and the split redone by hand after it renders:
+under the `terminal-collapse` injection the toggle deliberately skips the re-split, and the
+surfaces after it must not inherit the collapse.
+
 ## Out of scope
 
 Approving how the app should look (that is the owner's call on each baseline), animation,
