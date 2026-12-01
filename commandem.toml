@@ -1278,8 +1278,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-fe0f31ea"
     title = "Owner decision: defer historical cleanup while release is held, or approve an isolated private history-cleanup preview; prospective three non-fixture findings affect 850+ ancestor-descendant commits and 28 refs, preserve external private backup and coordinate workbenches; no live ref/force-push/public change implied"
+    done = true
     note = "Three non-fixture findings sit in history touching 850+ commits and 28 refs. Cleanup means a private history rewrite preview first (external backup kept, workbenches coordinated); nothing live, no force-push, nothing public. What happens next: the preview option has a lane build it in an isolated clone and report.\n\n```options\nDefer cleanup while the release is held\nApprove an isolated private cleanup preview\n```"
-    state = "ask"
 
   [[mission.task]]
     id = "t-118aa603"
@@ -1463,6 +1463,11 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-0a37ecdb"
     title = "Flaky under host load: TorrentKit DHTServerTests.servesQueriesOverRealUDPSocket fails the pre-commit hook with 'no UDP ping response' (3 s loopback timeout, test took 8.4 s at load about 50) and passes alone. Make it load-tolerant without masking a real socket failure, e.g. retry the ping or raise the timeout with a recorded bound."
+    done = true
+
+  [[mission.task]]
+    id = "t-5d5a8a96"
+    title = "Done 2026-11-30 (owner-approved rewrite): scrubbed the Mac home path from public history. Evidence: 49 occurrences in all-ref history (polaris.toml x46, .claude/settings.json x3; none at the tip) replaced with /Users/me/ via git filter-repo --replace-text; post-rewrite grep over every commit = 0; every old/new commit diff is only those two lines; tip tree byte-identical; 30 refs mapped 1:1; make test 1111 passed; force-push exit 0, main 5124882 -> 9c2e300, ls-remote shows no old ref SHAs. gitleaks: only the owner-accepted FTP demo password. Backup: ~/Backups/Pathem-pre-path-scrub-20261130 (mirror + bundle). Workbenches re-based; backup refs at refs/backup/pre-path-scrub/*"
     done = true
 
   [[mission.comment]]
