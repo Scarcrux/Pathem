@@ -133,6 +133,8 @@ release-safety-controls:
 # The same checks the (now manual-only) GitHub Actions workflow runs.
 ci: preflight
 	python3 scripts/l10n_lint.py
+	python3 test/check_commit_identity_test.py
+	python3 scripts/check_commit_identity.py --range "$$(git rev-list --max-parents=0 HEAD | tail -1)..HEAD"
 	python3 scripts/check_warnings.py --self-test
 	test/e2e/run.sh --scenario-self-test
 	python3 -m unittest discover -s test -p 'signoff_test.py'
