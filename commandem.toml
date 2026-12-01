@@ -2430,6 +2430,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-11-30 owner-step cleanup (Admiral): t-f26342e6 converted from ask to a lane task: building and exercising the universal, hardened-runtime distribution shape is engineering work; only signing credentials or publishing would need the owner. t-fe0f31ea stays an owner step with options added."
     at = "2026-12-01T00:25:33Z"
 
+  [[mission.comment]]
+    text = "2026-11-30 lane 1 (53.1 Unit 2): four more surfaces (tree, light list, compact sidebar, Settings General) recorded in the macOS 27 VM at 1024x768, eight in total; each turns red under its own planted defect and a wrong environment key skips. The ghost-stripe control was first invisible (about 11 of 255 levels under the comparator's 24 threshold), so tree-dark records a threshold of 6, backed by two comparator controls. A weak check was found and replaced: layout_matrix_isolation.py accepted any terminal capture over 1000 bytes, which a blank PNG passes; capture_usable.py now decodes and discriminates. Tier-2 site-shots compare works offscreen with synthetic references. Reclaim Space deferred (reads the real home folder). Candidate images await owner approval and are not committed; the native launch feeding the replaced isolation check was not re-run."
+    at = "2026-12-01T03:29:26Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
