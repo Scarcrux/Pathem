@@ -2434,6 +2434,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-11-30 lane 1 (53.1 Unit 2): four more surfaces (tree, light list, compact sidebar, Settings General) recorded in the macOS 27 VM at 1024x768, eight in total; each turns red under its own planted defect and a wrong environment key skips. The ghost-stripe control was first invisible (about 11 of 255 levels under the comparator's 24 threshold), so tree-dark records a threshold of 6, backed by two comparator controls. A weak check was found and replaced: layout_matrix_isolation.py accepted any terminal capture over 1000 bytes, which a blank PNG passes; capture_usable.py now decodes and discriminates. Tier-2 site-shots compare works offscreen with synthetic references. Reclaim Space deferred (reads the real home folder). Candidate images await owner approval and are not committed; the native launch feeding the replaced isolation check was not re-run."
     at = "2026-12-01T03:29:26Z"
 
+  [[mission.comment]]
+    text = "2026-12-01: GitHub listed codex and claude as Pathem contributors. Cause: three commits authored as codex@users.noreply.github.com and one Claude co-author trailer (nine more carried the name Codex with the owner's noreply address). Owner-approved public history rewrite: all authors and committers now Scarcrux noreply and the trailer removed, on main and on the v0.9.x release tags; trees and commit count unchanged, release downloads still served. Guard: a commit-msg hook (scripts/check_commit_identity.py) refuses any other author or committer and any Co-Authored-By trailer, and make ci checks the whole history; shown red on the pre-rewrite history and green after."
+    at = "2026-12-01T22:15:31Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
