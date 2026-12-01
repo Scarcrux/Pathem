@@ -305,6 +305,32 @@ func selfTest() -> Bool {
         compare(
             actual: block(base, x: 710, y: 300 - 1 - 14, size: 14), baseline: base, masks: [button]),
         pass: false, reasonPrefix: "group-too-large")
+    // Low contrast: a 718 x 48 px band 11 levels brighter than its surroundings, like the ghost
+    // stripes. The default threshold (24) does not see it, which is why a surface that guards
+    // against such a defect records a lower threshold; the lower threshold does.
+    func bandRaster() -> Raster {
+        var r = Raster(width: 1000, height: 700, pixels: base.pixels)
+        for yy in 400..<448 where yy < r.height {
+            for xx in 100..<min(818, r.width) {
+                let o = (yy * r.width + xx) * 4
+                r.pixels[o] = r.pixels[o] &+ 11
+                r.pixels[o + 1] = r.pixels[o + 1] &+ 11
+                r.pixels[o + 2] = r.pixels[o + 2] &+ 11
+            }
+        }
+        return r
+    }
+    expect(
+        "low-contrast-band-NOT-seen-at-default-threshold",
+        compare(actual: bandRaster(), baseline: base), pass: true)
+    channelThreshold = 6
+    expect(
+        "low-contrast-band-seen-at-threshold-6",
+        compare(actual: bandRaster(), baseline: base), pass: false)
+    expect(
+        "identical-still-passes-at-threshold-6", compare(actual: synthetic(), baseline: base),
+        pass: true)
+    channelThreshold = 24
     print("RESULT: \(ok ? "PASS" : "FAIL") visual compare controls")
     return ok
 }
@@ -325,7 +351,13 @@ func main() -> Int32 {
     var out: URL?
     var i = 3
     while i < args.count {
-        if args[i] == "--exact" {
+        if args[i] == "--threshold", i + 1 < args.count, let n = Int(args[i + 1]), n >= 0 {
+            // A lower per-surface threshold, only where renders are proven byte-identical. The
+            // ghost-stripe bands differ from the background by about 11 of 255 levels, below
+            // the default 24.
+            channelThreshold = n
+            i += 2
+        } else if args[i] == "--exact" {
             // Determinism check: any channel difference outside the masks is a difference.
             channelThreshold = 0
             i += 1

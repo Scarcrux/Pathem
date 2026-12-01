@@ -2254,6 +2254,46 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
     }
 
     /// Render each pane to a PNG (run via PATHEM_PREFS_SHOT=1) for headless layout checks.
+    /// The General pane in its own window at 2x, dark, for the visual baselines. `widthShift` is
+    /// the planted defect that makes the render wrong on purpose.
+    func debugRenderGeneral(to path: String, widthShift: CGFloat) {
+        commandList = [
+            ("files.copyToOtherPane", "Copy to Other Pane"), ("files.open", "Open"),
+            ("view.toggleHidden", "Show Hidden Files"), ("palette.show", "Command Palette…"),
+        ]
+        effective = Keymap.defaultBindings
+        gestureEffective = GestureMap.defaultBindings
+        terminalThemes = ["Dark", "Light", "Solarized"]
+        currentTerminalTheme = "Dark"
+        buildChrome()
+        buildAllPanesAndIndex()
+        window.appearance = NSAppearance(named: .darkAqua)
+        sidebar.select(key: Pane.general.rawValue)
+        select(.general)
+        window.setContentSize(NSSize(width: 740 + widthShift, height: 480))
+        guard let root = window.contentView else { return }
+        root.layoutSubtreeIfNeeded()
+        let scale = 2
+        guard
+            let rep = NSBitmapImageRep(
+                bitmapDataPlanes: nil, pixelsWide: Int(root.bounds.width) * scale,
+                pixelsHigh: Int(root.bounds.height) * scale, bitsPerSample: 8,
+                samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB,
+                bytesPerRow: 0, bitsPerPixel: 0)
+        else { return }
+        rep.size = root.bounds.size
+        NSGraphicsContext.saveGraphicsState()
+        NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
+        window.effectiveAppearance.performAsCurrentDrawingAppearance {
+            NSColor.windowBackgroundColor.setFill()
+            NSRect(origin: .zero, size: root.bounds.size).fill()
+        }
+        NSGraphicsContext.restoreGraphicsState()
+        root.cacheDisplay(in: root.bounds, to: rep)
+        try? rep.representation(using: .png, properties: [:])?.write(
+            to: URL(fileURLWithPath: path))
+    }
+
     func debugRenderPanes(toDir dir: String) {
         commandList = [
             ("files.copyToOtherPane", "Copy to Other Pane"), ("files.open", "Open"),

@@ -201,6 +201,14 @@ extension NSTableView {
             drawStripes(clipRect)
             return
         }
+        #if DEBUG
+        // Regression control for the visual baselines: draw the stripes down the empty area again.
+        if LayoutMatrixGeometry.injection == "ghost-stripes" {
+            LayoutMatrixGeometry.traceInjection("ghost-stripes", "stripes drawn below the last row")
+            drawStripes(clipRect)
+            return
+        }
+        #endif
         let lastRowBottom = numberOfRows > 0 ? rect(ofRow: numberOfRows - 1).maxY : 0
         let rows = NSRect(x: bounds.minX, y: 0, width: bounds.width, height: lastRowBottom)
         backgroundColor.setFill()
