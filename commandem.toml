@@ -301,7 +301,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-d746cdc4"
     title = "VS Code / Cursor: publish a small Pathem extension (their reveal is locked; a settings edit can't redirect it)"
-    state = "ask"
+    state = "skip"
 
   [[mission.task]]
     id = "t-c9aec7d0"
@@ -325,6 +325,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Owner explicitly requested a hold alongside release work while credentials are pending. Remaining extension publishing separately requires Marketplace/Open VSX publisher tokens; do not collect credentials in chat or attempt publication. Engineering completion remains recorded; resume only on owner direction."
     at = "2026-10-11T23:41:23Z"
+
+  [[mission.comment]]
+    text = "2026-11-30 owner-step cleanup (Admiral): t-d746cdc4 parked (skip) under the owner's explicit hold on extension publishing; it was sitting in Needs you as a question the owner already answered with 'hold'. Reopen as an ask when the owner releases the hold and creates the VSCE_PAT/OVSX_PAT secrets."
+    at = "2026-12-01T00:25:34Z"
 
 [[mission]]
   id = "m-3af18e65"
@@ -649,7 +653,6 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-55fbe2ef"
     title = "Polish: surface buried differentiators (Shelf -> 'Drop Stack', Reclaim-space); a real list-row VoiceOver pass (size/kind/date + the unlabeled custom-drawn icon/gallery/column/tree cells); a native-speaker l10n quality pass on the top-20 visible strings"
-    state = "ask"
 
   [[mission.task]]
     id = "t-408adbb2"
@@ -680,6 +683,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-25b953fa"
     title = "Shelf renamed to 'Drop Stack' (market-recognized name) across commands/menus/panel + 6 locales; docs/PRE_PUBLIC.md written (post-audit state + owner-action items)"
     done = true
+
+  [[mission.comment]]
+    text = "2026-11-30 owner-step cleanup (Admiral): t-55fbe2ef converted from ask to a lane task: renaming surfaces, a VoiceOver pass (VM-only) and an l10n pass are agent work under autonomy-first. If a native-speaker review is wanted, the lane files that one ask with options."
+    at = "2026-12-01T00:25:32Z"
 
 [[mission]]
   id = "m-9f3d0261"
@@ -1121,7 +1128,6 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-f26342e6"
     title = "Exercise the actual distribution shape: universal arm64+x86_64 app and helpers, Hardened Runtime configuration, bundle/signature architecture checks, launch, CLI/open/reveal, and update metadata"
-    state = "ask"
 
   [[mission.task]]
     id = "t-195800cd"
@@ -1272,6 +1278,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-fe0f31ea"
     title = "Owner decision: defer historical cleanup while release is held, or approve an isolated private history-cleanup preview; prospective three non-fixture findings affect 850+ ancestor-descendant commits and 28 refs, preserve external private backup and coordinate workbenches; no live ref/force-push/public change implied"
+    note = "Three non-fixture findings sit in history touching 850+ commits and 28 refs. Cleanup means a private history rewrite preview first (external backup kept, workbenches coordinated); nothing live, no force-push, nothing public. What happens next: the preview option has a lane build it in an isolated clone and report.\n\n```options\nDefer cleanup while the release is held\nApprove an isolated private cleanup preview\n```"
     state = "ask"
 
   [[mission.task]]
@@ -2413,6 +2420,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "2026-11-30 lane 2 (53.11): red-first geometry fixes measured in the macOS 27 VM (German, 1920x1200, activating). Zero-width text views in scroll views (m17, m22, m33) fixed with a follow-width helper; long names widening windows (m22, m27, m39, m40, m43, m47) fixed with hard width caps plus truncation, since fittingSize ignores compression priority; unlabeled permission, Locked and Hide Extension checkboxes in the inspector now carry tooltips and accessibility labels. m17, m22, m33 and m47 fully pass; m27, m39, m40, m43 cleared checks 1 and 2 but keep check-3 ambiguous stacks. Left: empty borderless labels flagged by check 1 (treated as instrument false positives), m39/m40 header 2 pt outside content, check-4 reds on m58, m59 and m61 (not yet triaged), Japanese families."
     at = "2026-11-30T20:46:44Z"
+
+  [[mission.comment]]
+    text = "2026-11-30 owner-step cleanup (Admiral): t-f26342e6 converted from ask to a lane task: building and exercising the universal, hardened-runtime distribution shape is engineering work; only signing credentials or publishing would need the owner. t-fe0f31ea stays an owner step with options added."
+    at = "2026-12-01T00:25:33Z"
 
 [[mission]]
   id = "m-e1443252"
