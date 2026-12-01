@@ -1,8 +1,17 @@
 # One-time: `pre-commit install` (the hooks use Xcode's bundled Swift tools).
 # CONVENTIONS: format on commit; tests via the hook + `make test`'s build system.
+default_install_hook_types: [pre-commit, commit-msg]
+# Hooks without their own stages run only at pre-commit, not again at commit-msg.
+default_stages: [pre-commit]
 repos:
   - repo: local
     hooks:
+      - id: commit-identity
+        name: commit author is Scarcrux noreply, no co-author trailers
+        entry: python3 scripts/check_commit_identity.py
+        language: system
+        stages: [commit-msg]
+        always_run: true
       - id: site-docs
         name: website guide generation, links and search
         entry: make docs-check
