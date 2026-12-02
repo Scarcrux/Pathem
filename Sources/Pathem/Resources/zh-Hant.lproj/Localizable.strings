@@ -442,6 +442,7 @@
 "bvc.remoteDeleteMany" = "要永久刪除 %d 個項目（位於 %@）嗎？";
 "bvc.remoteDeleteOne" = "要永久刪除 %@ 上的此項目嗎？";
 "bvc.remoteOpFailed" = "%@失敗";
+"bvc.remoteSessionChanged" = "已取消%@：等待期間遠端資料夾已變更";
 "bvc.removeBgAction" = "移除背景";
 "bvc.removeBgFailedBody" = "在 %d 個影像中找不到主體。";
 "bvc.removeBgFailedTitle" = "無法移除背景";

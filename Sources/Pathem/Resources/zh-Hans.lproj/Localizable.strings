@@ -441,6 +441,7 @@
 "bvc.remoteDeleteMany" = "永久删除 %2$@ 上的 %1$d 个项目？";
 "bvc.remoteDeleteOne" = "永久删除 %@ 上的此项目？";
 "bvc.remoteOpFailed" = "%@ 失败";
+"bvc.remoteSessionChanged" = "已取消%@：等待期间远程文件夹已更改";
 "bvc.removeBgAction" = "移除背景";
 "bvc.removeBgFailedBody" = "在 %d 张图像中未找到主体。";
 "bvc.removeBgFailedTitle" = "无法移除背景";

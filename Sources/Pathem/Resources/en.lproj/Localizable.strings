@@ -447,6 +447,7 @@
 "bvc.remoteDeleteMany" = "Permanently delete %d items on %@?";
 "bvc.remoteDeleteOne" = "Permanently delete this item on %@?";
 "bvc.remoteOpFailed" = "%@ failed";
+"bvc.remoteSessionChanged" = "%@ canceled: the remote folder changed while waiting";
 "bvc.removeBgAction" = "Remove Background";
 "bvc.removeBgFailedBody" = "No subject was found in %d image(s).";
 "bvc.removeBgFailedTitle" = "Couldn’t remove the background";
