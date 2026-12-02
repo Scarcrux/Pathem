@@ -27,13 +27,16 @@ extension BrowserViewController {
             return
         }  // no single destination
         if pane.isRemote {
+            let origin = captureRemoteOrigin(pane)
             Task { @MainActor in
                 guard
                     let name = await self.promptForName(
                         title: L("bvc.newFolderPrompt", "New Folder"),
                         default: self.prefs.effectiveNewFolderName)
                 else { return }
-                self.performRemoteOp(pane, verb: L("bvc.newFolderVerb", "New Folder")) {
+                self.performRemoteOp(
+                    pane, verb: L("bvc.newFolderVerb", "New Folder"), origin: origin
+                ) {
                     provider, connection, path, password in
                     try await provider.makeDirectory(
                         connection, path: PaneController.joinRemote(path, name), password: password)

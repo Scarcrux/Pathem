@@ -791,18 +791,56 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
         return false
     }
 
-    /// Run a remote file operation off-main, refreshing the pane and reporting errors.
+    /// The remote session a user action was started against, captured before any prompt so a
+    /// confirmation that resolves later still acts on (or refuses) exactly that target.
+    struct RemoteOrigin {
+        let connection: RemoteConnection
+        let path: String
+        let password: String
+        let revision: Int
+    }
+
+    func captureRemoteOrigin(_ pane: PaneController) -> RemoteOrigin? {
+        guard let ctx = pane.remoteContext else { return nil }
+        return RemoteOrigin(
+            connection: ctx.connection, path: ctx.path, password: ctx.password,
+            revision: pane.remoteSessionRevision)
+    }
+
+    /// Run a remote file operation off-main, refreshing the pane and reporting errors. With an
+    /// `origin`, the operation runs against that captured target only; if the pane's session has
+    /// since changed it is refused with a visible message instead of hitting the new target.
     func performRemoteOp(
-        _ pane: PaneController, verb: String,
+        _ pane: PaneController, verb: String, origin: RemoteOrigin? = nil,
         _ op:
             @escaping @Sendable (RemoteProvider, RemoteConnection, String, String) async throws ->
             Void
     ) {
-        guard let ctx = pane.remoteContext else { return }
-        let provider = pane.remoteProvider(for: ctx.connection.proto)
+        let target: RemoteOrigin
+        if let origin {
+            guard
+                let current = pane.remoteContext,
+                pane.remoteSessionRevision == origin.revision,
+                current.connection == origin.connection, current.path == origin.path,
+                current.password == origin.password
+            else {
+                pane.flashStatus(
+                    String(
+                        format: L(
+                            "bvc.remoteSessionChanged",
+                            "%@ canceled: the remote folder changed while waiting"), verb),
+                    isError: true)
+                return
+            }
+            target = origin
+        } else {
+            guard let captured = captureRemoteOrigin(pane) else { return }
+            target = captured
+        }
+        let provider = pane.remoteProvider(for: target.connection.proto)
         Task { @MainActor [weak self] in
             do {
-                try await op(provider, ctx.connection, ctx.path, ctx.password)
+                try await op(provider, target.connection, target.path, target.password)
                 pane.refreshRemote()
             } catch {
                 self?.presentFailures(

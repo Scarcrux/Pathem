@@ -441,6 +441,7 @@
 "bvc.remoteDeleteMany" = "%d項目を%@上から完全に削除しますか？";
 "bvc.remoteDeleteOne" = "%@上のこの項目を完全に削除しますか？";
 "bvc.remoteOpFailed" = "%@に失敗しました";
+"bvc.remoteSessionChanged" = "%@を取り消しました: 待機中にリモートフォルダが変更されました";
 "bvc.removeBgAction" = "背景を削除";
 "bvc.removeBgFailedBody" = "%d枚の画像で被写体が見つかりませんでした。";
 "bvc.removeBgFailedTitle" = "背景を削除できませんでした";

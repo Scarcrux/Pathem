@@ -442,6 +442,7 @@
 "bvc.remoteDeleteMany" = "Удалить без возможности восстановления объекты (%d) на %@?";
 "bvc.remoteDeleteOne" = "Удалить этот объект на %@ без возможности восстановления?";
 "bvc.remoteOpFailed" = "Не удалось: %@";
+"bvc.remoteSessionChanged" = "%@ отменено: удалённая папка изменилась во время ожидания";
 "bvc.removeBgAction" = "Удалить фон";
 "bvc.removeBgFailedBody" = "Не найден объект на изображениях: %d.";
 "bvc.removeBgFailedTitle" = "Не удалось удалить фон";

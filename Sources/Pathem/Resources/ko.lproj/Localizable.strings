@@ -442,6 +442,7 @@
 "bvc.remoteDeleteMany" = "항목 %d개를 영구적으로 삭제하시겠습니까? (%@)";
 "bvc.remoteDeleteOne" = "%@에 있는 이 항목을 영구적으로 삭제하시겠습니까?";
 "bvc.remoteOpFailed" = "%@ 실패";
+"bvc.remoteSessionChanged" = "%@ 취소됨: 대기 중에 원격 폴더가 변경되었습니다";
 "bvc.removeBgAction" = "배경 제거";
 "bvc.removeBgFailedBody" = "이미지 %d개에서 피사체를 찾지 못했습니다.";
 "bvc.removeBgFailedTitle" = "배경을 제거할 수 없음";
