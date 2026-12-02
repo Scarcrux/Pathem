@@ -303,6 +303,7 @@ scenario "offscreen Activity log controls" 'RESULT: PASS' env PATHEM_CONFIG_DIR=
 scenario "offscreen Admin badge" 'RESULT: PASS' env PATHEM_CONFIG_DIR="$E2E_SCRATCH/admin-config" PATHEM_ADMIN_MODE_TEST=1 "$BIN"
 scenario "Finder actions across views" 'RESULT: PASS' env PATHEM_FINDER_UI_TEST=1 "$BIN"
 scenario "background view + arrange menus" 'RESULT: PASS' env PATHEM_BACKGROUND_UI_TEST=1 "$BIN"
+scenario "tree stat refresh in expanded folders" 'RESULT: PASS' env PATHEM_TREE_STAT_TEST=1 "$BIN"
 scenario "sidebar paste + drag preferences" 'RESULT: PASS' env PATHEM_CONFIG_DIR="$E2E_SCRATCH/sidebar-transfer-config" PATHEM_SIDEBAR_TRANSFER_UI_TEST=1 "$BIN"
 scenario "configuration-root refusal guards" 'RESULT: PASS' "$ROOT/test/e2e/run.sh" --configuration-root-guards "$BIN" PATHEM_CONTENT_PREFS_UI_TEST PATHEM_SETTINGS_DEFAULTS_UI_TEST PATHEM_OPENER_UI_TEST PATHEM_LIVE_KEYS_UI_TEST PATHEM_FINDER_TREE_DROP_UI_TEST PATHEM_SIDEBAR_TRANSFER_UI_TEST PATHEM_FILE_SEARCH_TEST PATHEM_ACTIVITY_TEST PATHEM_ADMIN_MODE_TEST PATHEM_LAYOUT_MATRIX_TEST PATHEM_TRANSIENT_SURFACES_TEST PATHEM_RELEASE_TEST
 scenario "pane configuration + real tabs" 'RESULT: PASS' env PATHEM_CONFIG_DIR="$E2E_SCRATCH/content-prefs-config" PATHEM_CONTENT_PREFS_UI_TEST=1 "$BIN"
