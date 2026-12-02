@@ -327,6 +327,9 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
         let snapshot: [String: String]  // contents fingerprint at mount, to detect edits
     }
     private var archiveSession: ArchiveSession?
+    #if DEBUG
+    var debugIsInArchive: Bool { archiveSession != nil }
+    #endif
     var isBrowsingArchive: Bool { archiveSession != nil }
     /// Called when the user opens an archive file: the browser extracts it and calls
     /// `mountArchive` to enter it.
