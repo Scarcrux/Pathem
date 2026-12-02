@@ -1,96 +1,91 @@
 # Pathem extension developer guide
 
-This draft describes the private Phase 1 extension runtime. Pathem enables it only
-when started with `PATHEM_ENABLE_EXTENSIONS=1`. The public SDK and extension
-catalog are separate work.
+Pathem's private ExtensionKit integration uses the non-UI extension point
+`com.scarcrux.pathem.extension`. Use a Developer ID-signed Pathem app on
+macOS 15 or later and launch it with the private opt-in:
 
-## ExtensionKit contract under development
-
-Pathem declares the non-UI point `com.scarcrux.pathem.extension` in the packaged
-app. Version 1 uses a request ID and an explicit hello exchange to advertise
-commands, menu items, keybindings, and columns. Column replies preserve input
-file order and may contain at most 128 values per request. The XPC method
-carries a bounded JSON data envelope and separate file handles. In a packaged app with the existing extension
-opt-in, the command registry tracks system-enabled extensions. Each command
-call is bounded by a deadline and sends read-only handles for selected regular
-files. Settings integration, menu and column consumers, and the signed
-companion acceptance test are still pending. See the [ExtensionKit spike](EXTENSIONKIT_SPIKE.md) for the
-standalone VM evidence.
-
-## Build and install
-
-Build a standalone macOS executable. The reference implementation is
-`Sources/pathem-ext-example/main.swift`. Distribute a Developer ID Application
-signed, notarized executable and its manifest. Use the Hardened Runtime and a
-secure timestamp when signing. Submit the distribution archive to Apple's
-notary service. The host checks the executable's signature against the Developer
-ID and notarization requirement, so approval is unavailable when the ticket
-cannot be verified. Keep the executable self-contained because the host stages
-a private copy of the executable for each invocation.
-
-Create one folder per extension in
-`~/Library/Application Support/Pathem/Extensions/`. Put the executable and
-`manifest.json` in that folder. The executable path is relative, and symlinks
-are rejected. Use a unique reverse-DNS ID. The optional `teamID` is an assertion
-that must match the verified signature. The signed executable supplies the
-developer and team identity shown in Settings.
-
-```json
-{
-  "id": "org.example.pathem.wordcount",
-  "name": "Word Count",
-  "version": "1.0.0",
-  "executable": "word-count",
-  "contributes": {
-    "commands": [
-      {"id": "count", "title": "Count Words", "handler": "wordCount"}
-    ]
-  }
-}
+```sh
+open -n -a "/Applications/Pathem.app" --env PATHEM_ENABLE_EXTENSIONS=1
 ```
 
-Commands are the supported contribution in Phase 1. Pathem does not load
-manifest columns, viewers, menus, keybindings, or theme files.
+Quit any current Pathem instance first. Open the containing app once to register
+its extension, then choose **Settings → Extensions → Manage System Extensions**
+in Pathem. Enable the extension in the system browser. The Settings section
+shows the registered extension's connection or refusal status.
 
-In **Settings → Extensions**, review the signed developer, team, and declared
-commands before selecting **Approve**. Approval binds the full manifest to the
-verified executable's code-directory hash and a digest of its bytes. A changed
-manifest or executable requires approval again. **Disable** clears approval.
-**Remove** moves the extension folder to the Trash and clears its approval.
+## Build a sandboxed app extension
+
+Use [Pathem Extras](../../Sources/pathem-extras-extension/Extras.swift) as
+the Swift reference and [its packaging script](../../extras/package.sh) as
+the bundle template. Give the companion and its extension distinct bundle
+identifiers under a domain you control. Build and package the companion
+separately from Pathem. The bundle structure is:
+
+```text
+Companion.app/Contents/
+  Info.plist
+  MacOS/Companion
+  Extensions/FileTools.appex/Contents/
+    Info.plist
+    MacOS/FileTools
+```
+
+The nested bundle uses package type `XPC!` and declares
+`EXAppExtensionAttributes.EXExtensionPointIdentifier` equal to
+`com.scarcrux.pathem.extension`. The Swift target links with
+`-Xlinker -e -Xlinker _EXExtensionMain`. Conform to
+`AppExtension` and return an `AppExtensionConfiguration` that installs
+`ExtensionKitHost.makeInterface()` and your `ExtensionKitService` object on
+the accepted XPC connection before resuming it.
+
+Sign the extension first with Hardened Runtime, a secure timestamp, and
+`com.apple.security.app-sandbox = true`. Then sign the containing app and
+verify it with `codesign --verify --deep --strict`. For an external
+distribution, submit the signed ZIP using `xcrun notarytool submit --wait`,
+staple the ticket to the app, and recreate the ZIP from the stapled bundle.
+The Extras script produces a local signed ZIP for testing.
 
 ## Protocol v1
 
-Pathem first starts the helper with a `__hello` request. Reply with `ok: true`,
-`protocolVersion: 1`, the same `requestID`, and the capabilities array
-`["commands"]`. The hello exchange carries no browsing context. After validating
-the reply, Pathem starts a fresh process for the actual command. Both exchanges
-use one UTF-8 JSON line on stdin and one on stdout. Send logs to stderr.
+Use [ExtensionKitProtocol.swift](../../Sources/PathemEngine/ExtensionKitProtocol.swift)
+for the Swift definitions. The single method
+`exchange(_:files:reply:)` takes a JSON-encoded `Request` and an ordered
+array of read-only file handles. Build a `Reply` with the request UUID and
+return it through the callback. Report unsupported input using the typed
+failure result.
 
-Each request includes `protocolVersion`, a UUID `requestID`, `capabilities`,
-`handler`, and `arguments`. Command requests may include `context` with the
-current folder and selected local paths. Only use the paths necessary for that
-command. Each reply repeats the version, request ID, and capabilities. A
-success includes `ok: true` and an optional JSON `result`. A handler error
-exits successfully with `ok: false` and a `failure` object containing `code`,
-`message`, and `recoverable`. A nonzero exit is a process failure.
+- **Hello** has no files. Return declarative contributions with stable IDs
+  and handler names. Pathem registers commands from this reply.
+- **Command** receives the selected local regular files and the arguments for
+  the specific operation. Generic commands display their JSON results.
+- **Column** returns one value per requested file, in request order. Use
+  `null` when a value is unavailable. The protocol also represents menu
+  placements and keybindings. Host registration of these declarations
+  requires a separate consumer.
 
-Each exchange is limited to one MiB of request data and one MiB of stdout,
-64 KiB of stderr, with at most 32 nested JSON containers. The normal wall-clock
-limit is ten seconds per exchange. Pathem also limits CPU time and writable file
-size in the launcher. Progress and cancellation messages are reserved for a
-later protocol.
+Each envelope is limited to one MiB and 32 nested containers. Each command or
+column request can carry at most 128 files. The host validates version, reply
+UUID, and operation shape, then closes the connection after the reply or
+deadline. Return promptly and only read the handles the host supplied. Pathem
+rejects symlinks and nonregular files at the handle boundary.
 
-## Process permissions
+The companion has its own process and sandbox. The signed macOS 27.2.1
+[transport probe](EXTENSIONKIT_TRANSPORT_ACCEPTANCE.md) confirmed that the
+extension read its selected file handle and was denied direct access to a
+protected fixture that the host could open. The macOS 15 production acceptance
+run remains open.
 
-Pathem tests responsible-process attribution before it loads any third-party
-extension. If the macOS behavior cannot be verified, the extension runtime
-stays disabled. The launcher uses a private macOS responsibility API and
-separates the helper from Pathem's Full Disk Access attribution. It starts the
-helper with a temporary working directory, an explicit HOME, PATH, and LANG,
-and only the intended standard streams. On timeout or overflow it terminates
-the process group. A helper can have ordinary user-level access and can leave
-its process group. This is not a sandbox or a defense against an already
-approved helper acting with its own access.
+## Troubleshooting
 
-First-party helpers such as curl, SFTP, ADB, and AFC continue to act on Pathem's
-behalf. Pathem plans a supported XPC boundary before a public SDK rollout.
+- **Extensions Settings is missing.** Launch the packaged host with the
+  opt-in and verify that an earlier host instance has quit.
+- **The companion is absent.** Open it once, confirm the nested extension's
+  point identifier, and verify both signatures. Check the system approval
+  browser even if PlugInKit reports an election.
+- **The companion is listed but cannot connect.** Inspect its Settings status.
+  Check that the entrypoint starts the ExtensionKit service, the connection
+  exports the matching interface, and the hello reply uses version 1 and the
+  request's UUID.
+- **Input is rejected.** Check that the selection contains regular local
+  files, the batch is within the 128-item limit, and column outputs match the
+  file count.

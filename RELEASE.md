@@ -138,8 +138,7 @@ publishing; an unsigned item in the appcast also blocks a publish.
 
 - `scripts/package.sh` owns app building, inside-out codesigning (never
   `--deep`), and notarization. It bundles the app, the `pathem-afc` device
-  helper, and Sparkle; it does **not** bundle `pathem-ext-example` (a reference,
-  not a shipped feature).
+  helper and Sparkle. Pathem Extras is a separate companion bundle.
 - `scripts/release.sh` owns everything downstream of a built app: the publish
   preflight and gate, DMG, Sparkle signature, appcast, GitHub publish.
 - `scripts/verify-release.sh` is the read-only artifact check the publish path

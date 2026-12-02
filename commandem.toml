@@ -3130,10 +3130,12 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-1c9d789c"
     title = "Developer guide v1: extension point reference, building, signing and notarizing, enablement, limits, troubleshooting and a template"
+    done = true
 
   [[mission.task]]
     id = "t-4d51760a"
     title = "Remove the disclaim-based extension runtime once ExtensionKit lands"
+    done = true
 
   [[mission.task]]
     id = "t-7deeb662"
@@ -3195,6 +3197,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "The focused macOS 27 VM check mounted the original and updated pickers. The original lacked Done and Escape; the updated sheet dismissed after Done and exposed the Escape key equivalent. The test used the production Settings view and AppKit sheet path in a scratch harness."
     at = "2026-12-02T07:05:57Z"
+
+  [[mission.comment]]
+    text = "The separately signed Pathem Extras prototype builds through SwiftPM. Its sandboxed service declares file tools and consumes bounded selected-file inputs. Pathem can invoke the command handlers; contributed menu and column consumers and native companion acceptance remain open. The developer guide now describes the ExtensionKit reference, packaging, notarization procedure, approval and troubleshooting."
+    at = "2026-12-02T17:16:03Z"
+
+  [[mission.comment]]
+    text = "The prior signed host contained pathem-ext-launch. The rebuilt signed host omits it and passed all local distribution-shape and CLI checks. ExtensionKit is the only active extension path. Existing extension files on disk are untouched. The macOS 15 VM row stays open."
+    at = "2026-12-02T17:20:32Z"
 
 [[mission]]
   id = "m-ca4b53bc"

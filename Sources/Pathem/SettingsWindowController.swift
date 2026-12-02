@@ -58,7 +58,6 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
     let rootView = NSView()
     private var prefs = Preferences.default
     private var onChange: ((Preferences) -> Void)?
-    var onExtensionsChange: (() -> Void)?
     var onThemePreview: ((ThemePreset?) -> Void)?
     var onImportedTerminalPalette: ((ExternalThemeImport.TerminalPalette) -> Void)?
     var onTrashRetentionChange: ((Bool) -> Void)?
@@ -458,7 +457,7 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
         case .gestures: return gesturesPane()
         case .integrations: return integrationsPane()
         case .extensions:
-            return form([ExtensionSettings { [weak self] in self?.onExtensionsChange?() }])
+            return form([ExtensionKitSettings(frame: .zero)])
         case .updates: return updatesPane()
         }
     }
