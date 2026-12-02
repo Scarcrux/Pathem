@@ -78,12 +78,29 @@ extension BrowserViewController {
                     let urls = self.activePane?.selectedLocalURLs() ?? []
                     Task { @MainActor [weak self] in
                         do {
+                            let isExtras =
+                                identity.bundleIdentifier == "com.scarcrux.pathem.extras.file-tools"
+                            var arguments: [String: JSONValue] = [:]
+                            if isExtras && item.handler == "markdown" {
+                                arguments["urls"] = .array(urls.map { .string($0.absoluteString) })
+                            }
                             let reply = try await ExtensionKitHost.invoke(
-                                .init(.command(handler: item.handler, arguments: [:])),
+                                .init(.command(handler: item.handler, arguments: arguments)),
                                 on: identity, selectedFiles: urls)
                             switch reply.result {
                             case .command(let result):
-                                self?.presentInfo(title, Self.describe(result))
+                                if isExtras && item.handler == "markdown",
+                                    let text = result.stringValue
+                                {
+                                    NSPasteboard.general.clearContents()
+                                    NSPasteboard.general.setString(text, forType: .string)
+                                } else if isExtras && item.handler == "editor",
+                                    result.boolValue == true
+                                {
+                                    self?.openExtrasSelectionInEditor(urls)
+                                } else {
+                                    self?.presentInfo(title, Self.describe(result))
+                                }
                             case .failure(let failure):
                                 self?.presentInfo(
                                     L("ext.failed", "Extension error"), failure.message)
@@ -96,4 +113,23 @@ extension BrowserViewController {
                 })
         }
     }
+
+    private func openExtrasSelectionInEditor(_ urls: [URL]) {
+        guard !urls.isEmpty else { return }
+        guard let editor = ExternalEditors.installed().first else {
+            presentInfo(L("ext.failed", "Extension error"), L("menu.noEditors", "No editors found"))
+            return
+        }
+        NSWorkspace.shared.open(
+            urls, withApplicationAt: editor.url, configuration: .init()
+        ) { [weak self] _, error in
+            guard let error else { return }
+            DispatchQueue.main.async {
+                self?.presentInfo(
+                    String(format: L("editor.failedTitle", "Couldn’t open in %@"), editor.name),
+                    error.localizedDescription)
+            }
+        }
+    }
+
 }
