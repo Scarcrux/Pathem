@@ -34,6 +34,20 @@ private final class SortingRemoteFixture: RemoteProvider {
     let entries: [FileEntry]
     private(set) var lists = 0
     private(set) var renames: [Rename] = []
+    private(set) var removes: [Remove] = []
+    private(set) var makes: [Make] = []
+
+    struct Remove: Equatable {
+        let connection: RemoteConnection
+        let path: String
+        let isDirectory: Bool
+        let password: String
+    }
+    struct Make: Equatable {
+        let connection: RemoteConnection
+        let path: String
+        let password: String
+    }
 
     struct Rename: Equatable {
         let connection: RemoteConnection
@@ -56,10 +70,14 @@ private final class SortingRemoteFixture: RemoteProvider {
         _ localFile: URL, to connection: RemoteConnection, remotePath: String, password: String
     ) async throws { throw RemoteError.unsupported("fixture") }
     func makeDirectory(_ connection: RemoteConnection, path: String, password: String) async throws
-    { throw RemoteError.unsupported("fixture") }
+    { makes.append(.init(connection: connection, path: path, password: password)) }
     func remove(_ connection: RemoteConnection, path: String, isDirectory: Bool, password: String)
         async throws
-    { throw RemoteError.unsupported("fixture") }
+    {
+        removes.append(
+            .init(
+                connection: connection, path: path, isDirectory: isDirectory, password: password))
+    }
     func rename(_ connection: RemoteConnection, from: String, to: String, password: String)
         async throws
     { renames.append(.init(connection: connection, from: from, to: to, password: password)) }
@@ -147,6 +165,131 @@ extension BrowserViewController {
         let dispatched = settle { provider.renames.contains(expected) }
         print("RENAME FIXTURE: destinations=\(provider.renames.map(\.to))")
         check("rename-only-same-origin-dispatched", dispatched && provider.renames == [expected])
+    }
+
+    /// Delayed remote Delete and New Folder: the confirmation or name sheet resolves after the
+    /// pane's remote session changed. Nothing may reach any server for a stale origin; the
+    /// unchanged-origin control must perform exactly one operation.
+    func checkDelayedRemoteMutations(
+        check: (String, Bool) -> Void, settle: (() -> Bool) -> Bool
+    ) {
+        guard let window = view.window, let pane = leftTabs.activePane else {
+            check("mutation-fixture-window-and-pane", false)
+            return
+        }
+        let originalFactory = pane.debugRemoteProviderFactory
+        let file = FileEntry(
+            name: "original.txt", isDirectory: false, size: 1, modificationDate: nil)
+        let provider = SortingRemoteFixture([file])
+        pane.debugRemoteProviderFactory = { _ in provider }
+        defer {
+            pane.closeRemote()
+            pane.debugRemoteProviderFactory = originalFactory
+        }
+        window.presentForAutomation()
+        setActiveSide(leftTabs, pane: pane)
+        let origin = RemoteConnection(
+            name: "Mutation origin", proto: .sftp, host: "origin.invalid", path: "/parent/origin")
+        let other = RemoteConnection(
+            name: "Mutation other", proto: .sftp, host: "other.invalid", path: "/parent/origin")
+        let expectedRemove = SortingRemoteFixture.Remove(
+            connection: origin, path: "/parent/origin/original.txt", isDirectory: false,
+            password: "fixture")
+        let expectedMake = SortingRemoteFixture.Make(
+            connection: origin, path: "/parent/origin/created", password: "fixture")
+
+        func buttons(_ view: NSView) -> [NSButton] {
+            (view as? NSButton).map { [$0] } ?? view.subviews.flatMap(buttons)
+        }
+        func openOrigin() -> Bool {
+            let lists = provider.lists
+            pane.openRemote(origin, password: "fixture")
+            return settle { provider.lists > lists && pane.entries.map(\.name) == [file.name] }
+        }
+        // Each helper returns whether the transition under test was actually delivered.
+        func respondDelete(confirm: Bool, change: () -> Bool) -> Bool {
+            guard openOrigin() else { return false }
+            pane.select(name: file.name)
+            trashSelection()
+            guard settle({ cursorConfirm.debugPopover?.isShown == true }) else { return false }
+            let transitioned = change()
+            cursorConfirm.debugPopover?.contentViewController.map {
+                buttons($0.view).first { $0.tag == (confirm ? 0 : 1) }?.performClick(nil)
+            }
+            return transitioned && settle { cursorConfirm.debugPopover == nil }
+        }
+        func respondNewFolder(accept: Bool, change: () -> Bool) -> Bool {
+            guard openOrigin() else { return false }
+            newFolder()
+            guard settle({ window.attachedSheet?.isVisible == true }),
+                let sheet = window.attachedSheet,
+                let field = sheet.initialFirstResponder as? NSTextField
+            else { return false }
+            field.stringValue = "created"
+            let transitioned = change()
+            window.endSheet(
+                sheet, returnCode: accept ? .alertFirstButtonReturn : .alertSecondButtonReturn)
+            return transitioned && settle { window.attachedSheet == nil }
+        }
+
+        let changes: [(String, () -> Bool)] = [
+            (
+                "local",
+                {
+                    pane.closeRemote()
+                    return !pane.isRemote
+                }
+            ),
+            (
+                "path",
+                {
+                    pane.goUp()
+                    return pane.remoteContext?.path == "/parent"
+                }
+            ),
+            (
+                "server",
+                {
+                    pane.openRemote(other, password: "fixture")
+                    return pane.remoteContext?.connection == other
+                }
+            ),
+            (
+                "reopened",
+                {
+                    pane.closeRemote()
+                    pane.openRemote(origin, password: "fixture")
+                    return pane.remoteContext?.connection == origin
+                        && pane.remoteContext?.path == origin.path
+                }
+            ),
+        ]
+        for (name, change) in changes {
+            check("delete-\(name)-delivered", respondDelete(confirm: true, change: change))
+        }
+        check("delete-cancel-delivered", respondDelete(confirm: false) { true })
+        for (name, change) in changes {
+            check("newfolder-\(name)-delivered", respondNewFolder(accept: true, change: change))
+        }
+        check("newfolder-cancel-delivered", respondNewFolder(accept: false) { true })
+        // Let any wrongly dispatched operation land before judging.
+        RunLoop.main.run(until: Date().addingTimeInterval(0.5))
+        print(
+            "MUTATION FIXTURE (stale): removes=\(provider.removes.map { "\($0.connection.host)\($0.path)" }) makes=\(provider.makes.map { "\($0.connection.host)\($0.path)" })"
+        )
+        check("delete-stale-and-cancel-did-not-dispatch", provider.removes.isEmpty)
+        check("newfolder-stale-and-cancel-did-not-dispatch", provider.makes.isEmpty)
+        check("delete-same-origin-delivered", respondDelete(confirm: true) { true })
+        check(
+            "delete-only-same-origin-dispatched",
+            settle { provider.removes.count == 1 } && provider.removes == [expectedRemove])
+        check("newfolder-same-origin-delivered", respondNewFolder(accept: true) { true })
+        check(
+            "newfolder-only-same-origin-dispatched",
+            settle { provider.makes.count == 1 } && provider.makes == [expectedMake])
+        print(
+            "MUTATION FIXTURE (final): removes=\(provider.removes.count) makes=\(provider.makes.count)"
+        )
     }
 
     func checkSortGroupDelivery(
