@@ -2602,7 +2602,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
 [[mission]]
   id = "m-51d5dc66"
   title = "Post-parity ownership and remote-operation audit"
-  status = "next"
+  status = "now"
   note = "Owner requested further audits after Finder parity. Shared remote/archive temp deletion is replaced by per-process namespaces and verified with two browser instances in Mission57. Rename captures and guards origin kind/connection/path/credentials; predicate/source-wiring controls pass, delayed real-sheet/provider validation remains open. Next bounded fixtures: sanitized download destination collisions, stale archive extraction completion, Group/header-Sort smart/remote delivery and expanded Tree sort. Findings are source-confirmed; do not claim provider/UI reproduction or closure. Existing Mission53 tasks44-46 remain open."
   campaign = "A power-user Finder replacement people trust and switch to"
   issue = 0
@@ -2687,6 +2687,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Release triage: one focused native Sort/Group fixture passed 194/194 including a temporary date-format probe on the drilled Column. The selected file remained zebra.bin and the child scroll offset stayed at y=160 after setting Short dates. The sampled reset did not reproduce. This probe directly called the format setter and sampled one child offset; broader Settings and nested-column coverage remains open."
     at = "2026-11-24T07:43:52Z"
+
+  [[mission.comment]]
+    text = "2026-12-02: owner decision via the Admiral: Pathem Claude lane runs a read-only Fable audit of Mission 58 now (no product edits), findings to be recorded here; Mission 53 visual checks follow."
+    at = "2026-12-02T13:38:32Z"
 
 [[mission]]
   id = "m-768176ca"
