@@ -3073,6 +3073,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-052789ef"
     title = "Host-side manager: discovery, enablement state, the XPC connection, and passing in only the selected files (security-scoped bookmarks or file handles)"
+    done = true
 
   [[mission.task]]
     id = "t-b6946c7a"
@@ -3093,7 +3094,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-7deeb662"
     title = "Approve the signed transport companion and grant host-only Full Disk Access in the Pathem test VM"
-    state = "ask"
+    done = true
     note = "After the coordinator confirms both signed fixtures are staged in the disposable Pathem VM, approve Pathem Transport Probe in Pathem Settings > Extensions > Manage System Extensions and grant Full Disk Access only to the signed Pathem test host in that VM. Use the synthetic protected test file from the signed transport acceptance plan. Reply when those permissions are set and the probe can run. If the system browser does not list the companion, report that and leave permissions unchanged."
     asked = "2026-11-30T18:24:42Z"
     chat_session = "codex@ae87a8a3-030f-4f93-b3db-82a0a646dcf3"
@@ -3129,6 +3130,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Settings management and signed production transport probe compiled and source tests passed. The dedicated signed debug host and sandboxed companion are ready. Signed VM transport and the missing-input and protected-file controls remain unverified pending approval in the Pathem test VM."
     at = "2026-11-30T18:24:42Z"
+
+  [[mission.comment]]
+    text = "Signed Pathem on the macOS 27.2.1 test VM opened the synthetic protected fixture, discovered the approved companion, and completed hello. The empty selection returned missing_input. A distinct extension process read exactly the selected fixture and received EPERM on its own protected-path open. The first run stopped with ENOENT before discovery, corrected by provisioning the synthetic fixture. This run does not cover the macOS 15 acceptance task. Picker dismissal still needs focused UI verification."
+    at = "2026-12-02T07:02:31Z"
+
+  [[mission.comment]]
+    text = "The focused macOS 27 VM check mounted the original and updated pickers. The original lacked Done and Escape; the updated sheet dismissed after Done and exposed the Escape key equivalent. The test used the production Settings view and AppKit sheet path in a scratch harness."
+    at = "2026-12-02T07:05:57Z"
 
 [[mission]]
   id = "m-ca4b53bc"
