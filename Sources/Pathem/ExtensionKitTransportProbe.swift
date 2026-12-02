@@ -30,7 +30,21 @@ enum ExtensionKitTransportProbe {
     }
 
     private static func probe() async throws {
-        let protected = NSHomeDirectory() + "/Library/Mail/PathemExtensionSpike.fixture"
+        let protectedDirectory = NSHomeDirectory() + "/Library/Mail"
+        let protected = protectedDirectory + "/PathemExtensionSpike.fixture"
+        // This probe runs only in the disposable VM. Never replace an existing fixture.
+        let createdDirectory = mkdir(protectedDirectory, 0o700) == 0
+        defer { if createdDirectory { _ = rmdir(protectedDirectory) } }
+        let fixture = open(
+            protected, O_WRONLY | O_CREAT | O_EXCL | O_NOFOLLOW | O_CLOEXEC, 0o600)
+        let createdFixture = fixture >= 0
+        if createdFixture {
+            close(fixture)
+        } else if errno != EEXIST {
+            throw ProbeError.fixtureCreation(errno)
+        }
+        defer { if createdFixture { _ = unlink(protected) } }
+
         let fd = open(protected, O_RDONLY | O_NOFOLLOW | O_CLOEXEC | O_NONBLOCK)
         guard fd >= 0 else { throw ProbeError.hostOpen(errno) }
         close(fd)
@@ -74,6 +88,7 @@ enum ExtensionKitTransportProbe {
     }
 
     private enum ProbeError: Error {
+        case fixtureCreation(Int32)
         case hostOpen(Int32)
         case invalidSelection
         case handshake
