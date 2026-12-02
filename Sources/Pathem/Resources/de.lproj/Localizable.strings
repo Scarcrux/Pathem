@@ -441,6 +441,7 @@
 "bvc.remoteDeleteMany" = "%d Objekte auf %@ endgültig löschen?";
 "bvc.remoteDeleteOne" = "Dieses Objekt auf %@ endgültig löschen?";
 "bvc.remoteOpFailed" = "%@ fehlgeschlagen";
+"bvc.remoteSessionChanged" = "%@ abgebrochen: Der entfernte Ordner hat sich während des Wartens geändert";
 "bvc.removeBgAction" = "Hintergrund entfernen";
 "bvc.removeBgFailedBody" = "In %d Bild(ern) wurde kein Motiv gefunden.";
 "bvc.removeBgFailedTitle" = "Hintergrund konnte nicht entfernt werden";

@@ -442,6 +442,7 @@
 "bvc.remoteDeleteMany" = "%d onderdelen op %@ definitief verwijderen?";
 "bvc.remoteDeleteOne" = "Dit onderdeel op %@ definitief verwijderen?";
 "bvc.remoteOpFailed" = "%@ mislukt";
+"bvc.remoteSessionChanged" = "%@ geannuleerd: de externe map is gewijzigd tijdens het wachten";
 "bvc.removeBgAction" = "Verwijder achtergrond";
 "bvc.removeBgFailedBody" = "Er is geen onderwerp gevonden in %d afbeelding(en).";
 "bvc.removeBgFailedTitle" = "Kan de achtergrond niet verwijderen";

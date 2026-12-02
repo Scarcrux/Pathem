@@ -442,6 +442,7 @@
 "bvc.remoteDeleteMany" = "Vuoi eliminare definitivamente %d elementi su %@?";
 "bvc.remoteDeleteOne" = "Vuoi eliminare definitivamente questo elemento su %@?";
 "bvc.remoteOpFailed" = "%@ non riuscito";
+"bvc.remoteSessionChanged" = "%@ annullato: la cartella remota è cambiata durante l’attesa";
 "bvc.removeBgAction" = "Rimuovi sfondo";
 "bvc.removeBgFailedBody" = "Nessun soggetto trovato in %d immagine/i.";
 "bvc.removeBgFailedTitle" = "Impossibile rimuovere lo sfondo";

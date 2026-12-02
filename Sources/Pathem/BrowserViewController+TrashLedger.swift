@@ -214,6 +214,7 @@ extension BrowserViewController {
                     format: L("bvc.remoteDeleteMany", "Permanently delete %d items on %@?"),
                     entries.count, host)
             let names = entries.map { ($0.name, $0.isDirectory) }
+            let origin = captureRemoteOrigin(pane)
             fileConfirmationPending = true
             Task { @MainActor in
                 defer { fileConfirmationPending = false }
@@ -223,7 +224,7 @@ extension BrowserViewController {
                     over: self.view)
                 guard choice == 0 else { return }
                 fileConfirmationPending = false
-                self.performRemoteOp(pane, verb: L("bvc.deleteVerb", "Delete")) {
+                self.performRemoteOp(pane, verb: L("bvc.deleteVerb", "Delete"), origin: origin) {
                     provider, connection, path, password in
                     for (name, isDir) in names {
                         try await provider.remove(
