@@ -3147,6 +3147,19 @@ missions = ["m-1331afb7", "m-b2532fac"]
     step_kind = "task"
     chat_session_id = "01a0db56-78d4-7b91-aa10-51de8c919fe1"
 
+  [[mission.task]]
+    id = "t-140d826b"
+    title = "Owner: pick a time for the macOS 15 ExtensionKit acceptance clicks in a visible VM (about 15 minutes)"
+    state = "ask"
+    note = "The signed ExtensionKit transport passed on macOS 27; task 68.5 also asks for macOS 15, Pathem's oldest supported release. It needs about 15 minutes of the owner's time at a visible macOS 15 VM window (sequoia-qa): turn on the Pathem Transport Fixture extension in Pathem's Settings > Extensions, then give the host Pathem.app Full Disk Access. The Codex lane stages the builds first; the Claude lane opens the window and puts the password and app path on the VM clipboard. The VM queue is shared, so the coordinator schedules the window.\n\n```options\nSchedule it for the next free VM window\nSchedule it for a specific time I name\nAccept macOS 27 only and close the macOS 15 requirement\n```"
+    asked = "2026-12-02T13:45:57Z"
+    chat_session = "claude@5479a70b-74d1-43c1-b5ea-c2ca88420467"
+    anchor = "uuid:baa2f714-1c18-4699-a349-23e239547ae5"
+    ask_excerpt = "The Admiral now requires a granted VM window before any VM boots. I've asked the Commandem coordinator for one, and no Pathem lane will boot a VM until it answers.\n\n- **Why:** only 2 VMs can run at once. Commandem's beta checks are pending, and Textem is queued next.\n- **Fix lane:** it keeps writing the failing test and the fix on your Mac in the meantime, then stops before the VM run.\n- **What I asked for:** two or three 20-minute sessions on Pathem's own clone, `pathem-tahoe27-dev`, shutting it down after each. Never Commandem's shared VMs.\n- **Codex:** told to wait for a window too, before staging the macOS 15 Extension SDK run in `sequoia-qa`. That run also needs your clicks in a VM window.\n\nI'll start the VM runs when the coordinator names a window."
+    ask_excerpt_at = "2026-12-02T13:45:57Z"
+    step_kind = "decision"
+    chat_session_id = "3931932a-9862-479f-8343-cee4be8d62e1"
+
   [[mission.comment]]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
