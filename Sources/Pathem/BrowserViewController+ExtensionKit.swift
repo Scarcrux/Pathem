@@ -9,7 +9,7 @@ private let extensionKitLog = Logger(subsystem: "com.scarcrux.pathem", category:
 extension BrowserViewController {
     func startExtensionKitDiscovery() {
         extensionKitDiscovery?.cancel()
-        guard AppExtensions.enabled, AppExtensions.extensionKitAvailable else { return }
+        guard AppExtensions.enabled else { return }
         extensionKitDiscovery = Task { [weak self] in
             do {
                 for await identities in try ExtensionKitHost.enabledExtensions() {
@@ -132,4 +132,17 @@ extension BrowserViewController {
         }
     }
 
+    /// Render an extension result as readable text for the info alert.
+    static func describe(_ value: JSONValue) -> String {
+        switch value {
+        case .null: return L("ext.noResult", "Done.")
+        case .string(let s): return s
+        case .bool(let b): return b ? "true" : "false"
+        case .number(let n): return Int(exactly: n).map(String.init) ?? String(n)
+        case .array, .object:
+            let encoder = JSONEncoder()
+            encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+            return String(decoding: (try? encoder.encode(value)) ?? Data(), as: UTF8.self)
+        }
+    }
 }
