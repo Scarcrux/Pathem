@@ -188,10 +188,9 @@ doesn't take the app down and protocol parsing stays out of it. This is crash
 isolation, not a privilege boundary: on macOS the helpers are currently attributed
 to Pathem for privacy permissions, including Full Disk Access. There is no embedded scripting engine and no
 in-process third-party code, so the app keeps a **clean Hardened Runtime with no
-opt-outs** (no `allow-jit`, no `disable-library-validation`). If code-backed
-extensions ever land, they are out-of-process Swift helpers, signed and
-crash-isolated. A stronger isolation model is planned before third-party
-extensions ship. Credentials go to tools
+opt-outs** (no `allow-jit`, no `disable-library-validation`). The private
+[ExtensionKit integration](docs/extensions/README.md) uses separately signed,
+sandboxed Swift extensions. Credentials go to tools
 over stdin, never on a command line, and remote paths and names are escaped so a
 crafted filename can't smuggle a shell or protocol option (there are tests for
 each of these).

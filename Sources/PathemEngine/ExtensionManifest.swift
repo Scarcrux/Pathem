@@ -43,18 +43,16 @@ public enum JSONValue: Codable, Sendable, Equatable {
         }
     }
 
-    public var stringValue: String? { if case .string(let s) = self { return s } else { return nil } }
-    public var doubleValue: Double? { if case .number(let n) = self { return n } else { return nil } }
+    public var stringValue: String? {
+        if case .string(let s) = self { return s } else { return nil }
+    }
+    public var doubleValue: Double? {
+        if case .number(let n) = self { return n } else { return nil }
+    }
     public var boolValue: Bool? { if case .bool(let b) = self { return b } else { return nil } }
 }
 
-/// The "contributes" manifest an extension ships as `manifest.json`. This is the stable
-/// schema an out-of-process Swift helper declares itself with: identity (reverse-DNS id,
-/// version, signing Team ID), the helper executable, and what it adds to the host
-/// (commands, columns, viewers, menu items, keybindings, themes). The host reads and
-/// validates this WITHOUT running anything; execution only happens later, out-of-process,
-/// through `ExtensionHost.invoke`. Designed now so the config format is fixed before any
-/// runtime ships (DESIGN.md "Extensions: Swift only, and out-of-process").
+/// The contribution models shared with the ExtensionKit wire contract.
 public struct ExtensionManifest: Codable, Sendable, Equatable {
     /// Reverse-DNS unique id, e.g. "com.acme.pathem.superzip".
     public let id: String

@@ -3,6 +3,8 @@ import Testing
 
 @testable import PathemEngine
 
+private final class ADBTestBundleAnchor: NSObject {}
+
 @Suite(.serialized) struct ADBProviderTests {
     private func temp() throws -> URL {
         let url = FileManager.default.temporaryDirectory.appendingPathComponent(
@@ -12,7 +14,11 @@ import Testing
     }
 
     /// The test exercises the built helper, and fails if packaging stops producing it.
-    private static var helper: String? { ExtensionExecution.findExecutable("pathem-adb")?.path }
+    private static var helper: String? {
+        let product = Bundle(for: ADBTestBundleAnchor.self).bundleURL
+            .deletingLastPathComponent().appendingPathComponent("pathem-adb").path
+        return FileManager.default.isExecutableFile(atPath: product) ? product : nil
+    }
 
     private func stubHelper(exit code: Int32, message: String, in dir: URL) throws -> String {
         let path = dir.appendingPathComponent("stub-adb")

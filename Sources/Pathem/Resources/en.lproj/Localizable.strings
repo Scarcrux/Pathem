@@ -739,18 +739,9 @@
 "export.title" = "Export Listing";
 "export.truncated" = "(list cut short)";
 "export.working" = "Exporting listing…";
-"ext.approve" = "Approve";
-"ext.approved" = "Signature verified · Approved";
 "ext.cmdTitle" = "%@: %@";
-"ext.disable" = "Disable";
-"ext.empty" = "No extensions installed.";
 "ext.failed" = "Extension error";
-"ext.invalid" = "Invalid signature, manifest, or duplicate extension ID.";
-"ext.isolation" = "Isolated extension launch could not be verified on this macOS version. Extensions are disabled.";
-"ext.noCommands" = "No commands declared.";
 "ext.noResult" = "Done.";
-"ext.optIn" = "Extensions require PATHEM_ENABLE_EXTENSIONS=1.";
-"ext.pending" = "Signature verified · Approval required";
 "ext.settings" = "Extensions";
 "extcmd.colName" = "Command";
 "extcmd.commandTitle" = "Command: %@";
@@ -2162,15 +2153,6 @@
 "export.formatText" = "Plain text (aligned columns)";
 "export.formatHTML" = "HTML table";
 
-"ext.approve" = "Approve";
-"ext.approved" = "Signature verified · Approved";
-"ext.disable" = "Disable";
-"ext.empty" = "No extensions installed.";
-"ext.invalid" = "Invalid signature, manifest, or duplicate extension ID.";
-"ext.isolation" = "Isolated extension launch could not be verified on this macOS version. Extensions are disabled.";
-"ext.noCommands" = "No commands declared.";
-"ext.optIn" = "Extensions require PATHEM_ENABLE_EXTENSIONS=1.";
-"ext.pending" = "Signature verified · Approval required";
 "ext.settings" = "Extensions";
 "bvc.cmd.pinFolderTree" = "Pin to Folder Tree";
 "bvc.cmd.unpinFolderTree" = "Unpin from Folder Tree";
