@@ -26,8 +26,6 @@ let package = Package(
         .package(url: "https://github.com/sparkle-project/Sparkle", exact: "2.9.3"),
     ],
     targets: [
-        .target(name: "PathemExtensionRuntime"),
-        .executableTarget(name: "pathem-ext-launch"),
         .executableTarget(
             name: "pathem-extensionkit-fixture", dependencies: ["PathemEngine"],
             path: "test/extensionkit-transport", exclude: ["package.sh"],
@@ -39,8 +37,7 @@ let package = Package(
         .target(
             name: "PathemEngine",
             dependencies: [
-                "PathemExtensionRuntime",
-                .product(name: "GestureSupport", package: "GestureSupport"),
+                .product(name: "GestureSupport", package: "GestureSupport")
             ]),
 
         // AppRelaunch: the shared stale-build watcher (notices when a newer bundle is installed
@@ -112,11 +109,6 @@ let package = Package(
         .executableTarget(name: "pathem-cli", dependencies: ["PathemEngine"]),
 
         .executableTarget(name: "pathem-theme-catalog", dependencies: ["PathemEngine"]),
-
-        // Reference out-of-process Swift extension helper. Not shipped in the app; it is the
-        // canonical example an extension author copies, and it exercises the ExtensionHost
-        // wire protocol (line-delimited JSON over stdio) so the seam can't rot.
-        .executableTarget(name: "pathem-ext-example", dependencies: ["PathemEngine"]),
 
         // Opt-in environmental verifier. Kept out of the app bundle: it exercises real host
         // boundaries (secondary volumes, local protocol servers, Spotlight, routers and public

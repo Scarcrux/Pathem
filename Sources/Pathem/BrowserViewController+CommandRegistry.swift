@@ -1142,6 +1142,6 @@ extension BrowserViewController {
         add("edit.showHistory", L("bvc.cmd.showHistory", "Undo History…")) { [weak self] in
             self?.showUndoHistory()
         }
-        loadExtensionsIfEnabled()
+        startExtensionKitDiscovery()
     }
 }

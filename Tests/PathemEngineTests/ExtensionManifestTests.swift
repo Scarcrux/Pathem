@@ -46,36 +46,6 @@ import Testing
         #expect(try JSONDecoder().decode(JSONValue.self, from: data) == value)
     }
 
-    @Test func requestResponseRoundTrip() throws {
-        let request = ExtensionProtocol.Request(
-            handler: "wordCount", arguments: ["path": .string("/tmp/a.txt")],
-            context: .init(folder: "/tmp", selection: ["/tmp/a.txt"]))
-        let line = try ExtensionProtocol.encodeLine(request)
-        #expect(line.last == 0x0A)  // newline-framed
-        let decoded = try JSONDecoder().decode(
-            ExtensionProtocol.Request.self, from: line.dropLast())
-        #expect(decoded == request)
-
-        let response = ExtensionProtocol.Response.success(.number(42))
-        let parsed = try ExtensionProtocol.decodeResponse(
-            try JSONEncoder().encode(response) + Data("\n".utf8))
-        #expect(parsed == response)
-    }
-
-    @Test func decodeResponseTakesFirstNonEmptyLine() throws {
-        // Helpers may print blank lines or trailing noise; take the first real line.
-        let stdout = Data("\n{\"ok\":true,\"result\":\"pong\"}\ntrailing\n".utf8)
-        let r = try ExtensionProtocol.decodeResponse(stdout)
-        #expect(r.ok)
-        #expect(r.result == .string("pong"))
-    }
-
-    @Test func decodeResponseThrowsOnNoOutput() {
-        #expect(throws: ExtensionProtocol.MalformedResponse.self) {
-            try ExtensionProtocol.decodeResponse(Data("   \n\n".utf8))
-        }
-    }
-
     @Test func rejectsDeepAndOversizedProtocolInput() {
         let deep = Data(
             (String(repeating: "[", count: 33) + "0" + String(repeating: "]", count: 33)).utf8)
@@ -83,31 +53,8 @@ import Testing
             try ExtensionProtocol.checkJSON(deep)
         }
         #expect(throws: ExtensionProtocol.MalformedResponse.self) {
-            try ExtensionProtocol.decodeResponse(
+            try ExtensionProtocol.checkJSON(
                 Data(repeating: 0x20, count: ExtensionProtocol.maximumBytes + 1))
         }
-    }
-
-    @Test func validationRejectsBadManifests() {
-        func expectInvalid(_ m: ExtensionManifest) {
-            #expect(throws: ExtensionHost.ExtensionError.self) { try ExtensionHost.validate(m) }
-        }
-        expectInvalid(.init(id: "noDots", name: "X", version: "1", executable: "h"))
-        expectInvalid(.init(id: "com.a.b", name: "", version: "1", executable: "h"))
-        expectInvalid(.init(id: "com.a.b", name: "X", version: "1", executable: "/abs/path"))
-        expectInvalid(.init(id: "com.a.b", name: "X", version: "1", executable: "../escape"))
-        // A well-formed one passes.
-        #expect(throws: Never.self) {
-            try ExtensionHost.validate(
-                .init(id: "com.a.b", name: "X", version: "1", executable: "h"))
-        }
-    }
-
-    @Test func versionComparison() {
-        #expect(ExtensionHost.versionAtLeast("0.8.0", "0.8.0"))
-        #expect(ExtensionHost.versionAtLeast("0.9.0", "0.8.0"))
-        #expect(ExtensionHost.versionAtLeast("1.0", "0.8.0"))
-        #expect(!ExtensionHost.versionAtLeast("0.7.9", "0.8.0"))
-        #expect(ExtensionHost.versionAtLeast("0.8", "0.8.0"))  // missing patch reads as 0
     }
 }

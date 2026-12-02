@@ -72,7 +72,7 @@ frameworkBinDir=""
 # Out-of-process helpers bundled next to the app: the iOS-device (AFC) client and the
 # torrent daemon. Both keep risky parsing / network code out of the Full-Disk-Access process.
 adminService="com.scarcrux.pathem.admin-helper"
-helperNames=(pathem-afc pathem-adb pathem-torrentd pathem-cli pathem-ext-launch pathem-admin-helper)
+helperNames=(pathem-afc pathem-adb pathem-torrentd pathem-cli pathem-admin-helper)
 for arch in $ARCHS; do
 	echo "    building $arch"
 	swift build --build-system native -c "$CONFIG" --arch "$arch" --jobs "$SWIFT_BUILD_JOBS"

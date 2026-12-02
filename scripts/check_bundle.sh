@@ -25,7 +25,7 @@
 set -uo pipefail
 
 # Keep in step with helperNames in scripts/package.sh.
-EXPECTED_HELPERS=(pathem-afc pathem-adb pathem-torrentd pathem-cli pathem-ext-launch pathem-admin-helper)
+EXPECTED_HELPERS=(pathem-afc pathem-adb pathem-torrentd pathem-cli pathem-admin-helper)
 ADMIN_ID="com.scarcrux.pathem.admin-helper"
 
 failures=0
