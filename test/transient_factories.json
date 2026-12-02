@@ -93,7 +93,7 @@
     },
     {
       "id": "f08",
-      "site": "Sources/Pathem/PathemApp.swift:2626:16:runModal",
+      "site": "Sources/Pathem/PathemApp.swift:2631:16:runModal",
       "file": "Sources/Pathem/PathemApp.swift",
       "caller": "applicationShouldTerminate",
       "maker": "makeTransferQuitConfirmation",
@@ -276,7 +276,7 @@
     {
       "id": "f22",
       "file": "Sources/Pathem/BrowserViewController+ItemCreation.swift",
-      "site": "Sources/Pathem/BrowserViewController+ItemCreation.swift:270:30:presentSheet",
+      "site": "Sources/Pathem/BrowserViewController+ItemCreation.swift:273:30:presentSheet",
       "caller": "showShortcutPicker",
       "maker": "makeShortcutDialog",
       "owner_type": "BrowserViewController",
@@ -425,7 +425,7 @@
     },
     {
       "id": "f32",
-      "site": "Sources/Pathem/BrowserViewController.swift:968:30:presentSheet",
+      "site": "Sources/Pathem/BrowserViewController.swift:1010:30:presentSheet",
       "file": "Sources/Pathem/BrowserViewController.swift",
       "caller": "resetPathemData",
       "maker": "makeResetDialog",

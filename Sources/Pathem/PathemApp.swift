@@ -64,8 +64,13 @@ enum PathemApp {
         let launchEnvironment = ProcessInfo.processInfo.environment
         #if DEBUG
         if launchEnvironment["PATHEM_TREE_STAT_TEST"] == "1" {
-            do { exit(try TreeMetadataProbe.run() ? 0 : 1) } catch {
+            do {
+                let passed = try TreeMetadataProbe.run()
+                print("RESULT: \(passed ? "PASS" : "FAIL")")
+                exit(passed ? 0 : 1)
+            } catch {
                 print("TREE STAT: \(error.localizedDescription)")
+                print("RESULT: FAIL")
                 exit(1)
             }
         }

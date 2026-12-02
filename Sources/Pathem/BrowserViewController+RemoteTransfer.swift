@@ -178,7 +178,15 @@ extension BrowserViewController {
                 if !mounted { try? FileManager.default.removeItem(at: scratch) }
             }
             do {
+                #if DEBUG
+                if let extractor = self?.debugArchiveExtractor {
+                    try await extractor(archive, mount)
+                } else {
+                    try await Archiver.extract(archive, to: mount)
+                }
+                #else
                 try await Archiver.extract(archive, to: mount)
+                #endif
                 guard let pane, pane.isContentRequestCurrent(request), pane.currentURL == origin
                 else {
                     return

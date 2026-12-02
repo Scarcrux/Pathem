@@ -97,6 +97,11 @@ extension BrowserViewController {
             checkDelayedRemoteRename(check: check, settle: settle)
             finish()
         }
+        if ProcessInfo.processInfo.environment["PATHEM_ARCHIVE_NAV_SAMPLE"] == "1" {
+            checkDelayedArchiveNavigation(
+                root: root.appendingPathComponent("archive-nav"), check: check, settle: settle)
+            finish()
+        }
         if ProcessInfo.processInfo.environment["PATHEM_REMOTE_MUTATION_SAMPLE"] == "1" {
             checkDelayedRemoteMutations(check: check, settle: settle)
             finish()
@@ -348,6 +353,8 @@ extension BrowserViewController {
             root: root.appendingPathComponent("sort-group"), check: check, settle: settle)
         checkDelayedRemoteRename(check: check, settle: settle)
         checkDelayedRemoteMutations(check: check, settle: settle)
+        checkDelayedArchiveNavigation(
+            root: root.appendingPathComponent("archive-nav"), check: check, settle: settle)
         finish()
     }
 }
