@@ -18,16 +18,19 @@ signed debug host from `scripts/package.sh --extensionkit-test`. Both builds
 require a Developer ID Application identity. The host output is
 `.build/extensionkit-test/Pathem.app`. These are private VM artifacts.
 
-In the disposable VM, launch that signed app with
-`PATHEM_ENABLE_EXTENSIONS=1`, then open Settings > Extensions >
-Manage System Extensions. The system browser owns approval and disablement.
+In the disposable VM, open the companion once to register its extension,
+then launch the signed Pathem app with `PATHEM_ENABLE_EXTENSIONS=1`.
+Open Settings > Extensions > Manage System Extensions. The system browser owns approval and disablement.
 After approval and the host-only Full Disk Access grant, make a private
 configuration directory beneath the system temporary directory and write
 `printf 'Pathem ExtensionKit transport fixture\n'` to
-`extensionkit-selected.txt` inside it. The protected synthetic fixture uses
-the same name and location as Step 0.
+`extensionkit-selected.txt` inside it. The probe creates the protected
+synthetic fixture at the same location as Step 0 if it is missing, then removes
+only what it created.
 
+Dismiss the browser with Done and quit the Settings instance.
 Launch the exact signed host with Launch Services and pass
+`PATHEM_ENABLE_EXTENSIONS=1`,
 `PATHEM_CONFIG_DIR=<temporary-directory>` and
 `PATHEM_EXTENSIONKIT_TRANSPORT_TEST=1` with `open --env`. Capture stdout
 and stderr. The automated probe uses the same transport dispatcher as the

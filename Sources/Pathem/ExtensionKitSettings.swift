@@ -57,9 +57,7 @@ final class ExtensionKitSettings: NSStackView {
 
     @objc private func manageExtensions() {
         guard let presenter = window?.contentViewController else { return }
-        let browser = EXAppExtensionBrowserViewController()
-        browser.preferredContentSize = NSSize(width: 560, height: 420)
-        presenter.presentAsSheet(browser)
+        presenter.presentAsSheet(ExtensionKitBrowserSheet())
     }
 
     @objc private func refresh() {
@@ -81,5 +79,46 @@ final class ExtensionKitSettings: NSStackView {
         let label = NSTextField(wrappingLabelWithString: text)
         label.preferredMaxLayoutWidth = 380
         report.addArrangedSubview(label)
+    }
+}
+
+@MainActor
+final class ExtensionKitBrowserSheet: NSViewController {
+    init() {
+        super.init(nibName: nil, bundle: nil)
+        preferredContentSize = NSSize(width: 560, height: 480)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func loadView() {
+        let browser = EXAppExtensionBrowserViewController()
+        addChild(browser)
+
+        let done = NSButton(
+            title: L("common.done", "Done"), target: self, action: #selector(closeSheet))
+        done.bezelStyle = .rounded
+        done.keyEquivalent = "\u{1b}"
+
+        let content = NSView()
+        view = content
+        let browserView = browser.view
+        browserView.translatesAutoresizingMaskIntoConstraints = false
+        done.translatesAutoresizingMaskIntoConstraints = false
+        content.addSubview(browserView)
+        content.addSubview(done)
+
+        NSLayoutConstraint.activate([
+            browserView.leadingAnchor.constraint(equalTo: content.leadingAnchor),
+            browserView.trailingAnchor.constraint(equalTo: content.trailingAnchor),
+            browserView.topAnchor.constraint(equalTo: content.topAnchor),
+            done.topAnchor.constraint(equalTo: browserView.bottomAnchor, constant: 12),
+            done.trailingAnchor.constraint(equalTo: content.trailingAnchor, constant: -20),
+            done.bottomAnchor.constraint(equalTo: content.bottomAnchor, constant: -16),
+        ])
+    }
+
+    @objc private func closeSheet() {
+        presentingViewController?.dismiss(self)
     }
 }
