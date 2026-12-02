@@ -295,6 +295,10 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
     /// Confirmations shown as a popover at the pointer (move/copy conflicts, Trash) rather than
     /// a sheet pinned to the title bar.
     let cursorConfirm = CursorConfirm()
+    #if DEBUG
+    /// Test seam: replaces the out-of-process archive extraction so a fixture can hold it open.
+    var debugArchiveExtractor: (@Sendable (URL, URL) async throws -> Void)?
+    #endif
     let filteredSheet = FilteredTransferSheet()  // Copy / Move / Trash Matching…
     let deviceWatcher = DeviceWatcher()  // owns the USB-phone poll timer + name cache (feeds the sidebar)
     var layoutsMenu: NSMenu { menuInstaller.layoutsMenu }
