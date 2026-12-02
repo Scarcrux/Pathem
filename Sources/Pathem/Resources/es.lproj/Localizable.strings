@@ -441,6 +441,7 @@
 "bvc.remoteDeleteMany" = "¿Eliminar permanentemente %d ítems en %@?";
 "bvc.remoteDeleteOne" = "¿Eliminar permanentemente este ítem en %@?";
 "bvc.remoteOpFailed" = "%@ falló";
+"bvc.remoteSessionChanged" = "%@ cancelado: la carpeta remota cambió mientras esperaba";
 "bvc.removeBgAction" = "Eliminar fondo";
 "bvc.removeBgFailedBody" = "No se encontró ningún sujeto en %d imagen(es).";
 "bvc.removeBgFailedTitle" = "No se pudo eliminar el fondo";

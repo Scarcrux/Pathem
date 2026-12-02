@@ -441,6 +441,7 @@
 "bvc.remoteDeleteMany" = "Supprimer définitivement %d éléments sur %@ ?";
 "bvc.remoteDeleteOne" = "Supprimer définitivement cet élément sur %@ ?";
 "bvc.remoteOpFailed" = "Échec de %@";
+"bvc.remoteSessionChanged" = "%@ annulé : le dossier distant a changé pendant l’attente";
 "bvc.removeBgAction" = "Supprimer l’arrière-plan";
 "bvc.removeBgFailedBody" = "Aucun sujet trouvé dans %d image(s).";
 "bvc.removeBgFailedTitle" = "Impossible de supprimer l’arrière-plan";
