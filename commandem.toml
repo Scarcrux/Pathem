@@ -2648,6 +2648,42 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-4161c21b"
     title = "Recognize the 'Desktop - <Mac>' and 'Documents - <Mac>' folders macOS creates when iCloud Desktop & Documents sync is turned on with existing files: show a one-line explanation in that folder and offer 'Combine into Desktop/Documents' via the existing conflict-safe coordinated move (no automatic merge). Trigger: the owner hit the macOS notice on 2026-11-30 and asked whether Pathem handles it; today it shows them as plain folders."
 
+  [[mission.task]]
+    id = "t-ee916606"
+    title = "Capture remote context and session revision before the prompt in performRemoteOp so Remote Delete and New Folder cannot act on a changed pane; extend the delayed Rename fixture to record removes and makeDirectory with a same-origin control (audit findings 1 and 2, data-loss risk)"
+
+  [[mission.task]]
+    id = "t-c7808d33"
+    title = "Transfer Retry must not delete a destination file the job never created; red-first: fail before write, place a file at the path, Retry, assert it survives (finding 3)"
+
+  [[mission.task]]
+    id = "t-3a79139e"
+    title = "Download to a temporary file and move into place without following symlinks; no partial file under the final name on cancel (finding 4)"
+
+  [[mission.task]]
+    id = "t-97571d88"
+    title = "Conflict-check uploads and S3/Azure renames, and refuse typed remote names containing / or .. (finding 5)"
+
+  [[mission.task]]
+    id = "t-d33fff5b"
+    title = "Reserve scratch names across windows for opened remote files; first route openRemoteFile, downloads and uploads through the injectable provider factory so a fixture can reproduce it (finding 6)"
+
+  [[mission.task]]
+    id = "t-6cf339bc"
+    title = "Extract Here and Compress: conflict handling and name reservation; add a ../ traversal control (findings 7 and 8)"
+
+  [[mission.task]]
+    id = "t-67706b31"
+    title = "File-promise drags must not delete an existing non-empty destination (finding 9)"
+
+  [[mission.task]]
+    id = "t-8901c0d9"
+    title = "Turn the done list into gates: commit an archive extraction guard fixture, run the Tree mtime probe in e2e, and make the download reservation test fail if the reserve call is removed"
+
+  [[mission.task]]
+    id = "t-3f0e5090"
+    title = "Activity-log inventory check that fails when a file mutation bypasses recordActivity without an allow-list reason (backs task on direct callers)"
+
   [[mission.comment]]
     text = "Parallel audit expanded remote Rename to local↔remote mode crossings. Rename now captures operation kind/context before sheet, checks exact connection/path/credentials at acceptance, and aborts if ownership changed. Predicate controls cover unchanged local/remote and changed mode/path/server/credentials; full delayed real-sheet/provider reproduction remains pending. Download collision and stale archive completion still unimplemented/source-confirmed findings."
     at = "2026-10-23T05:35:19Z"
@@ -2691,6 +2727,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "2026-12-02: owner decision via the Admiral: Pathem Claude lane runs a read-only Fable audit of Mission 58 now (no product edits), findings to be recorded here; Mission 53 visual checks follow."
     at = "2026-12-02T13:38:32Z"
+
+  [[mission.comment]]
+    text = "2026-12-02 Fable read-only audit (source and history only; no builds or runs). Done-list enforcement: Group/header-Sort and delayed Rename are proven by native fixtures in the e2e gate; download-destination reservation is unit-tested in the planner only (reverting the reserve call stays green; no case or NFC/NFD fixtures); the archive extraction guard has no test (Archiver.extract has no injection seam); the Tree mtime probe is never run by any gate. The Mission note is stale (Rename real-sheet validation and the download/archive fixtures are done). Ranked findings: (1) Remote Delete reads connection, path and password after its confirmation, the same stale-context shape the Rename fixture convicted, so a session change can delete on the wrong target; (2) Remote New Folder has the same shape; (3) Transfer Retry deletes its destination path even if the job never created it; (4) downloads write straight to the final path, following symlinks and leaving partial files on cancel; (5) uploads and S3/Azure renames overwrite without a conflict check, and typed remote names with / or .. become server-side moves; (6) two windows opening a same-named remote file can share one scratch path (unreproduced; openRemoteFile bypasses the provider factory, so no recording provider can be injected); (7) Extract Here overwrites files with no conflict handling, archive traversal unknown; (8) two quick Compress commands can pick the same archive name; (9) a file-promise drag deletes whatever is at the destination, even a non-empty folder; (10) disk image and share mounts navigate without an origin guard. Activity log: recordActivity is called from seven places; permanent deletes, several Trash callers (some also skip Put Back origins), automation and AI moves, all remote operations, folder mirror, creation, metadata, media edits and undo are unlogged. Solid: credentials (stdin and minimal env, Keychain only, never logged) and listing delivery guards. All findings are source-confirmed or suspected; none is reproduced."
+    at = "2026-12-02T13:43:41Z"
 
 [[mission]]
   id = "m-768176ca"
