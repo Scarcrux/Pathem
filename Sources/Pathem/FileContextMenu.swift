@@ -487,6 +487,7 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
                     break
                 }
             }
+            refreshExtrasItems(menu, urls: urls)
             Self.tidySeparators(menu)  // hide dividers left dangling by the hides above
             return
         }
@@ -583,4 +584,37 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         NSWorkspace.shared.open(
             urls, withApplicationAt: app, configuration: NSWorkspace.OpenConfiguration())
     }
+
+    private static let extrasMenuItem = NSUserInterfaceItemIdentifier("PathemExtrasCommand")
+
+    private func refreshExtrasItems(_ menu: NSMenu, urls: [URL]) {
+        for item in menu.items where item.identifier == Self.extrasMenuItem {
+            menu.removeItem(item)
+        }
+        guard !urls.isEmpty, urls.count <= ExtensionKitProtocol.maximumColumnBatch,
+            urls.allSatisfy({ $0.isFileURL && !Self.isDirectory($0) })
+        else { return }
+        for command in ExtrasContributions.menuCommands {
+            let item = NSMenuItem(
+                title: command.title, action: #selector(runExtrasMenuCommand(_:)), keyEquivalent: ""
+            )
+            item.identifier = Self.extrasMenuItem
+            item.target = self
+            item.representedObject = command.id
+            menu.addItem(item)
+        }
+    }
+
+    @objc private func runExtrasMenuCommand(_ item: NSMenuItem) {
+        guard let id = item.representedObject as? String,
+            let command = ExtrasContributions.menuCommands.first(where: { $0.id == id }),
+            let identity = ExtrasContributions.identity,
+            let browser = NSApp.target(
+                forAction: #selector(BrowserViewController.performMenuCommand(_:)),
+                to: nil, from: item) as? BrowserViewController
+        else { return }
+        browser.runExtensionKitCommand(
+            command, from: identity, title: item.title, urls: selectedURLs())
+    }
+
 }

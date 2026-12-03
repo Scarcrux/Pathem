@@ -50,7 +50,11 @@ final class ExtrasService: NSObject, ExtensionKitService {
                             .init(
                                 id: "dimensions", title: "Image Dimensions", handler: "dimensions"),
                         ],
-                        menuItems: [.init(command: "editor", menu: "file")]
+                        menuItems: [
+                            .init(command: "editor", menu: "file"),
+                            .init(command: "markdown", menu: "file"),
+                            .init(command: "dimensions", menu: "file"),
+                        ]
                     )))
         case .command(handler: "markdown", arguments: let args):
             return markdown(args, count: files.count)
@@ -107,10 +111,13 @@ final class ExtrasService: NSObject, ExtensionKitService {
 
     private func sha256(_ file: FileHandle) -> JSONValue {
         let limit = 16 * 1024 * 1024
-        guard let data = try? file.read(upToCount: limit + 1), data.count <= limit else {
+        do {
+            let data = try file.read(upToCount: limit + 1) ?? Data()
+            guard data.count <= limit else { return .null }
+            return .string(SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())
+        } catch {
             return .null
         }
-        return .string(SHA256.hash(data: data).map { String(format: "%02x", $0) }.joined())
     }
 
     private func failure(_ code: String, _ message: String) -> ExtensionKitProtocol.Result {
