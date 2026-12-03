@@ -235,11 +235,11 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
     }
 
     /// Re-queue one failed/cancelled job as a fresh single-item batch (the original batch
-    /// already reported and was discarded). Clears any partial download so it restarts clean.
+    /// already reported and was discarded). The transfer owns its own staging and cleanup.
     private func retry(_ job: Job) {
         guard job.state == .failed || job.state == .cancelled else { return }
         job.progress?.completedUnitCount = 0
-        if let partial = job.progressFile { try? FileManager.default.removeItem(at: partial) }
+        // A progress path can already belong to another operation; it grants no deletion rights.
         let batchID = UUID()
         batches[batchID] = Batch(
             remaining: 1,
@@ -304,15 +304,25 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
     /// Smoke check: while paused (so nothing runs), inject a failed job, retry it, and confirm
     /// it is queued again -- exercises both the pause hold and the retry re-queue deterministically.
     func debugPauseRetry() -> Bool {
+        let manager = FileManager.default
+        let scratch = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        do { try manager.createDirectory(at: scratch, withIntermediateDirectories: false) } catch {
+            return false
+        }
+        defer { try? manager.removeItem(at: scratch) }
+        let destination = scratch.appendingPathComponent("destination")
+        let original = Data("A different operation created this file.".utf8)
         isPaused = true  // hold the queue so the retried job stays queued instead of running
         let batchID = UUID()
         batches[batchID] = Batch(remaining: 1, completion: { _, _ in })
         let job = Job(
-            name: "smoke-retry", batch: batchID, totalBytes: 0, progressFile: nil, run: {})
+            name: "smoke-retry", batch: batchID, totalBytes: 0, progressFile: destination, run: {})
         job.state = .failed
         jobs.append(job)
         let failedBefore = jobs.contains { $0.name == "smoke-retry" && $0.state == .failed }
+        let populated = (try? original.write(to: destination, options: .withoutOverwriting)) != nil
         retryFailed()
+        let keptOtherFile = (try? Data(contentsOf: destination)) == original
         // pump() must NOT have started it (pause), so it is queued, not running/done.
         let queuedAfter = jobs.contains { $0.name == "smoke-retry" && $0.state == .queued }
         let didNotRun = !jobs.contains { $0.name == "smoke-retry" && $0.state == .running }
@@ -321,7 +331,7 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
         batches[batchID] = nil
         jobs.removeAll { $0.name == "smoke-retry" }
         isPaused = false
-        return failedBefore && queuedAfter && didNotRun
+        return failedBefore && populated && keptOtherFile && queuedAfter && didNotRun
     }
 
     // MARK: UI
