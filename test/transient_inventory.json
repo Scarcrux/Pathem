@@ -3065,7 +3065,7 @@
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/FileListController.swift:1937:20:NSMenu": {
+    "Sources/Pathem/FileListController.swift:1939:20:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
