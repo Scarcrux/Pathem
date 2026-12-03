@@ -1470,6 +1470,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     title = "Done 2026-11-30 (owner-approved rewrite): scrubbed the Mac home path from public history. Evidence: 49 occurrences in all-ref history (polaris.toml x46, .claude/settings.json x3; none at the tip) replaced with /Users/me/ via git filter-repo --replace-text; post-rewrite grep over every commit = 0; every old/new commit diff is only those two lines; tip tree byte-identical; 30 refs mapped 1:1; make test 1111 passed; force-push exit 0, main 5124882 -> 9c2e300, ls-remote shows no old ref SHAs. gitleaks: only the owner-accepted FTP demo password. Backup: ~/Backups/Pathem-pre-path-scrub-20261130 (mirror + bundle). Workbenches re-based; backup refs at refs/backup/pre-path-scrub/*"
     done = true
 
+  [[mission.task]]
+    id = "t-57c11c5e"
+    title = "Flaky under host load: DHT aSilentServerStillFailsWithinTheBound (the bound test added by the 53.71 fix) failed elapsed < 8 s in a host-safe run after waiting on load 160; make the bound load-aware without losing its ability to catch a hung client"
+
   [[mission.comment]]
     text = "Finder parity audit 2026-10-03: files.compress and files.compress7z are implemented, tested, and available in File > Transform/toolbar, but absent from FileContextMenuController.defaultEntries and hideableCommands, so neither right-click nor Settings can expose them. PaneController treats packages as launchable and explicitly says entry is via Show Package Contents, but no command/handler exists. Other surface gaps include Finder Quick Actions/Services, context Quick Look/Make Alias/Show Original, complete iCloud Keep Downloaded/Remove Download semantics, volume Eject, named tag management, and background View/Sort/Group controls. Cause is independent hand-authored surface allowlists rather than a capability-driven menu model."
     at = "2026-10-03T06:41:14Z"
@@ -2651,6 +2655,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-ee916606"
     title = "Capture remote context and session revision before the prompt in performRemoteOp so Remote Delete and New Folder cannot act on a changed pane; extend the delayed Rename fixture to record removes and makeDirectory with a same-origin control (audit findings 1 and 2, data-loss risk)"
+    done = true
 
   [[mission.task]]
     id = "t-c7808d33"
@@ -2735,6 +2740,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Transfer Retry source control reproduced data loss: the exact previous cleanup branch removed a fixture created by another operation after a simulated failure before write. The queue now leaves its progress path to the transfer owner. The DEBUG pause/retry regression injects a failed job, places a foreign fixture, requeues and checks the bytes. Native smoke execution awaits a granted VM window."
     at = "2026-12-03T02:05:32Z"
+
+  [[mission.comment]]
+    text = "2026-12-03 58.10 fixed and proven in the macOS 27 VM: a fixture extending the delayed Rename test drove the real Delete popover and New Folder sheet through path, server, reopened-session, local and cancel cases. Unfixed code went red (12 of 16; stale Delete and New Folder dispatched to the wrong folder, the wrong server and a reopened session); with the fix (origin and session revision captured before the prompt, refused with a visible message on change) it passed 16 of 16, and the sidebar-transfer suite 782 of 782. 58.17 partly done: the archive extraction guard now has a fixture that goes red with the guard removed (7 of 9), and the Tree mtime probe runs in the e2e gate and goes red with planted staleness; the download reservation test still passes if the reserve call is removed."
+    at = "2026-12-03T04:13:43Z"
 
 [[mission]]
   id = "m-768176ca"
