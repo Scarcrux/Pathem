@@ -16,19 +16,32 @@ extension BrowserViewController {
                     guard !Task.isCancelled, self != nil else { return }
                     self?.removeExtensionKitCommands()
                     ExtensionKitStatus.observe(identities.map(\.bundleIdentifier))
+                    if !identities.contains(where: {
+                        $0.bundleIdentifier == ExtensionKitHost.fileToolsID
+                    }) {
+                        ExtrasContributions.update(nil)
+                    }
                     for identity in identities {
                         do {
                             let reply = try await ExtensionKitHost.invoke(
-                                .init(.hello), on: identity)
+                                .init(.hello), on: identity,
+                                requireFileTools: identity.bundleIdentifier
+                                    == ExtensionKitHost.fileToolsID)
                             guard !Task.isCancelled, let self else { return }
                             switch reply.result {
                             case .hello(let contributions):
                                 self.registerExtensionKitCommands(
                                     contributions.commands, from: identity)
+                                if identity.bundleIdentifier == ExtensionKitHost.fileToolsID {
+                                    ExtrasContributions.update(identity, contributions)
+                                }
                                 ExtensionKitStatus.report(
                                     identity.bundleIdentifier,
                                     detail: L("ext.connected", "Connected"))
                             case .failure(let failure):
+                                if identity.bundleIdentifier == ExtensionKitHost.fileToolsID {
+                                    ExtrasContributions.update(nil)
+                                }
                                 ExtensionKitStatus.report(
                                     identity.bundleIdentifier,
                                     detail: L("ext.failed", "Extension error") + ": " + failure.code
@@ -39,6 +52,9 @@ extension BrowserViewController {
                             return
                         } catch {
                             guard !Task.isCancelled else { return }
+                            if identity.bundleIdentifier == ExtensionKitHost.fileToolsID {
+                                ExtrasContributions.update(nil)
+                            }
                             ExtensionKitStatus.report(
                                 identity.bundleIdentifier,
                                 detail: L("ext.failed", "Extension error") + ": "
@@ -76,41 +92,48 @@ extension BrowserViewController {
                 .init(id: id, title: title) { [weak self] in
                     guard let self else { return }
                     let urls = self.activePane?.selectedLocalURLs() ?? []
-                    Task { @MainActor [weak self] in
-                        do {
-                            let isExtras =
-                                identity.bundleIdentifier == "com.scarcrux.pathem.extras.file-tools"
-                            var arguments: [String: JSONValue] = [:]
-                            if isExtras && item.handler == "markdown" {
-                                arguments["urls"] = .array(urls.map { .string($0.absoluteString) })
-                            }
-                            let reply = try await ExtensionKitHost.invoke(
-                                .init(.command(handler: item.handler, arguments: arguments)),
-                                on: identity, selectedFiles: urls)
-                            switch reply.result {
-                            case .command(let result):
-                                if isExtras && item.handler == "markdown",
-                                    let text = result.stringValue
-                                {
-                                    NSPasteboard.general.clearContents()
-                                    NSPasteboard.general.setString(text, forType: .string)
-                                } else if isExtras && item.handler == "editor",
-                                    result.boolValue == true
-                                {
-                                    self?.openExtrasSelectionInEditor(urls)
-                                } else {
-                                    self?.presentInfo(title, Self.describe(result))
-                                }
-                            case .failure(let failure):
-                                self?.presentInfo(
-                                    L("ext.failed", "Extension error"), failure.message)
-                            default: break
-                            }
-                        } catch {
-                            self?.presentInfo(L("ext.failed", "Extension error"), "\(error)")
-                        }
-                    }
+                    self.runExtensionKitCommand(item, from: identity, title: title, urls: urls)
                 })
+        }
+    }
+
+    func runExtensionKitCommand(
+        _ item: ExtensionManifest.Command, from identity: AppExtensionIdentity, title: String,
+        urls: [URL]
+    ) {
+        Task { @MainActor [weak self] in
+            do {
+                let isExtras =
+                    identity.bundleIdentifier == ExtensionKitHost.fileToolsID
+                var arguments: [String: JSONValue] = [:]
+                if isExtras && item.handler == "markdown" {
+                    arguments["urls"] = .array(urls.map { .string($0.absoluteString) })
+                }
+                let reply = try await ExtensionKitHost.invoke(
+                    .init(.command(handler: item.handler, arguments: arguments)),
+                    on: identity, selectedFiles: urls, requireFileTools: isExtras)
+                switch reply.result {
+                case .command(let result):
+                    if isExtras && item.handler == "markdown",
+                        let text = result.stringValue
+                    {
+                        NSPasteboard.general.clearContents()
+                        NSPasteboard.general.setString(text, forType: .string)
+                    } else if isExtras && item.handler == "editor",
+                        result.boolValue == true
+                    {
+                        self?.openExtrasSelectionInEditor(urls)
+                    } else {
+                        self?.presentInfo(title, Self.describe(result))
+                    }
+                case .failure(let failure):
+                    self?.presentInfo(
+                        L("ext.failed", "Extension error"), failure.message)
+                default: break
+                }
+            } catch {
+                self?.presentInfo(L("ext.failed", "Extension error"), "\(error)")
+            }
         }
     }
 

@@ -45,4 +45,28 @@ struct ExtensionKitHostTests {
             try ExtensionKitHost.openSelection([file], for: .hello)
         }
     }
+
+    @Test func columnBatchSendsOneRequestAndKeepsUnavailableRowsInPlace() async throws {
+        let fm = FileManager.default
+        let root = fm.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try fm.createDirectory(at: root, withIntermediateDirectories: false)
+        defer { try? fm.removeItem(at: root) }
+        let a = root.appendingPathComponent("a")
+        let b = root.appendingPathComponent("b")
+        try Data([1]).write(to: a)
+        try Data([2]).write(to: b)
+
+        var calls = 0
+        let values = try await ExtensionKitHost.columnBatch([a, root, b], handler: "sha256") {
+            request, files in
+            calls += 1
+            #expect(request.operation == .column(handler: "sha256", fileCount: 2))
+            let bytes = try files.map { try $0.readToEnd() }
+            #expect(bytes == [Data([1]), Data([2])])
+            return .column([.string("first"), .string("last")])
+        }
+        #expect(calls == 1)
+        #expect(values == [.string("first"), .null, .string("last")])
+    }
+
 }
