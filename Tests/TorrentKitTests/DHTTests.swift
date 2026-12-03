@@ -434,13 +434,17 @@ import Testing
     /// Mechanism (Mission 53, measured): the server's reply runs in a `Task` on the shared
     /// cooperative pool, so a pool saturated by parallel tests under load delays the reply by
     /// exactly the saturation time (idle 1 ms; saturated 3.00 s with 2 x cores blockers of 1.5 s).
+    /// Pings until a reply, `conclusive` timely silences, or the wall limit. An attempt whose
+    /// timeout resumed more than a second late was starved by a busy cooperative pool; it is
+    /// inconclusive and counted in `starved` instead of as a silence.
     private func pingUntilAnswered(
         port: UInt16, timeout: TimeInterval = 3, conclusive: Int = 2, wallLimit: TimeInterval = 30
-    ) async -> Data? {
+    ) async -> (reply: Data?, starved: Int) {
         let query = DHT.pingQuery(transaction: Data([0xAB, 0xCD]), nodeID: id(0x11))
         let start = Date()
         var timelySilences = 0
         var attempt = 0
+        var starved = 0
         while timelySilences < conclusive, Date().timeIntervalSince(start) < wallLimit {
             attempt += 1
             let began = Date()
@@ -450,10 +454,14 @@ import Testing
             print(
                 "DHT ping attempt \(attempt): \(reply == nil ? "no reply" : "reply") after \(elapsed)s"
             )
-            if let reply { return reply }
-            if elapsed <= timeout + 1 { timelySilences += 1 }  // else: starved, inconclusive
+            if let reply { return (reply, starved) }
+            if elapsed <= timeout + 1 {
+                timelySilences += 1
+            } else {
+                starved += 1  // starved, inconclusive
+            }
         }
-        return nil
+        return (nil, starved)
     }
 
     /// Occupy every cooperative thread with blocking work for `seconds`.
@@ -473,7 +481,7 @@ import Testing
         let server = DHTServer(client: client)
         let port = try await server.start(port: 0)  // ephemeral
         #expect(port != 0)
-        let reply = await pingUntilAnswered(port: port)
+        let reply = await pingUntilAnswered(port: port).reply
         await server.stop()
         guard let reply, let msg = DHT.parseMessage(reply), case .response(let r) = msg.kind else {
             Issue.record("no UDP ping response")
@@ -492,7 +500,7 @@ import Testing
         let server = DHTServer(client: DHTClient())
         let port = try await server.start(port: 0)
         let blockers = starveCooperativePool(for: 4.5)
-        let reply = await pingUntilAnswered(port: port)
+        let reply = await pingUntilAnswered(port: port).reply
         for blocker in blockers { _ = await blocker.value }
         await server.stop()
         #expect(reply.flatMap { DHT.parseMessage($0) } != nil, "healthy server must answer")
@@ -536,11 +544,19 @@ import Testing
         }
         let port = UInt16(bigEndian: addr.sin_port)
         let began = Date()
-        let reply = await pingUntilAnswered(port: port)
+        let (reply, starved) = await pingUntilAnswered(port: port)
         let elapsed = Date().timeIntervalSince(began)
         #expect(reply == nil)
+        // A hung client would never return; the helper must always stop at its wall limit
+        // plus one timeout. The tight two-timeout bound only holds when no attempt was starved:
+        // under heavy host load a starved attempt is retried by design, so elapsed grows.
         #expect(
-            elapsed < 8, "a silent server must fail within about two timeouts, took \(elapsed)s")
+            elapsed < 30 + 3 + 2, "the ping helper must stop at its wall limit, took \(elapsed)s")
+        if starved == 0 {
+            #expect(
+                elapsed < 8, "a silent server must fail within about two timeouts, took \(elapsed)s"
+            )
+        }
     }
 }
 #endif
