@@ -624,8 +624,11 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             tableView.autosaveName = "PathemFileList.v3.\(Self.instanceCount)"
             tableView.autosaveTableColumns = true
         }
-        tableView.headerView = ThemedHeaderView(
+        let header = ThemedHeaderView(
             frame: tableView.headerView?.frame ?? NSRect(x: 0, y: 0, width: 100, height: 28))
+        header.frozenColumnID = Self.frozenNameColumnID
+        tableView.headerView = header
+        tableView.frozenColumnID = Self.frozenNameColumnID
         tableView.headerView?.menu = makeHeaderMenu()
 
         tableView.dataSource = self
@@ -654,6 +657,11 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         clip.postsFrameChangedNotifications = true
         NotificationCenter.default.addObserver(
             self, selector: #selector(fitColumns), name: NSView.frameDidChangeNotification,
+            object: clip)
+        // Frozen Name column: re-pin the visible rows when the list scrolls sideways.
+        clip.postsBoundsChangedNotifications = true
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(clipScrolled), name: NSView.boundsDidChangeNotification,
             object: clip)
         NotificationCenter.default.addObserver(
             self, selector: #selector(columnResized(_:)),
@@ -1286,6 +1294,41 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         return clip > 0 ? (sum + overhead) / clip : 0
     }
 
+    /// The Name column stays pinned at the left edge while the other columns scroll sideways.
+    static let frozenNameColumnID = NSUserInterfaceItemIdentifier(Column.name.rawValue)
+    /// The pinned column for this list's rows (the table and header carry their own copy).
+    private var frozenColumnID: NSUserInterfaceItemIdentifier? = FileListController
+        .frozenNameColumnID
+    private var lastPinnedScrollX: CGFloat = 0
+    #if DEBUG
+    /// Planted-bug control for the native frozen-column check: switch the pin off everywhere.
+    func debugUnpinFrozenColumn() {
+        frozenColumnID = nil
+        tableView.frozenColumnID = nil
+        (tableView.headerView as? FrozenHeaderView)?.frozenColumnID = nil
+        tableView.reloadData()
+    }
+    #endif
+
+    @objc private func clipScrolled() {
+        let x = scrollView.contentView.bounds.origin.x
+        guard x != lastPinnedScrollX else { return }  // vertical scrolling needs no re-pin
+        lastPinnedScrollX = x
+        repinFrozenColumn()
+    }
+
+    /// Re-apply the pin to every live row and redraw the header (its pinned title moves too).
+    func repinFrozenColumn() {
+        let rows = tableView.rows(in: tableView.visibleRect)
+        if rows.location != NSNotFound {
+            for row in rows.location..<(rows.location + rows.length) {
+                (tableView.rowView(atRow: row, makeIfNecessary: false) as? FrozenRowView)?
+                    .applyPin()
+            }
+        }
+        tableView.headerView?.needsDisplay = true
+    }
+
     /// A user drag updates the column's wanted width and refits the rest around it.
     @objc private func columnResized(_ note: Notification) {
         guard !adjustingColumns,
@@ -1873,6 +1916,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
                 return view
             }()
         let color = entryIndex(forRow: row).flatMap { tagColors(for: entries[$0]).first }
+        rowView.frozenColumnID = frozenColumnID
         rowView.tint = color.map { TagColors.nsColor($0) }
         rowView.themedFill = themedRowFill(row)
         return rowView
@@ -2604,7 +2648,7 @@ final class GenerationBox: @unchecked Sendable {
 /// A list row that paints a faint wash of its label color behind the content, so a
 /// tagged file reads as a colored row (not just a dot). Skipped while selected so the
 /// selection highlight stays clear.
-final class TintRowView: NSTableRowView {
+final class TintRowView: FrozenRowView {
     var tint: NSColor? {
         didSet { if tint != oldValue { needsDisplay = true } }
     }
