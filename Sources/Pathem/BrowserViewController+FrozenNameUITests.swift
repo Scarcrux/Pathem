@@ -41,8 +41,13 @@ extension BrowserViewController {
         window.isReleasedWhenClosed = false
         let scroll = list.scrollView
         scroll.frame = NSRect(x: 0, y: 0, width: 520, height: 300)
-        window.contentView = scroll
+        // A colorful backdrop behind the list, so a translucent folder background is visible.
+        let container = FrozenShotBackdrop(frame: scroll.frame)
+        container.addSubview(scroll)
+        window.contentView = container
         window.presentForAutomation()
+        AutomationActivation.activate()  // a no-op in no-activate mode
+        if !AutomationActivation.isNoActivate { _ = settle { window.isKeyWindow } }
         defer { window.orderOut(nil) }
         let table = list.tableView
         scroll.layoutSubtreeIfNeeded()
@@ -65,28 +70,42 @@ extension BrowserViewController {
         let maxX = max(0, table.frame.width - scroll.contentView.bounds.width)
         check("frozen-name-list-overflows-sideways", maxX > 100)
 
+        func headerClipX() -> CGFloat {
+            scroll.subviews.compactMap { $0 as? NSClipView }
+                .first { $0.documentView === table.headerView }?.bounds.origin.x ?? -1
+        }
+        /// Scroll the way a drag of the horizontal scroller does (the scroll view's own action),
+        /// then make sure the header clip view followed; a programmatic clip scroll followed by
+        /// a layout leaves it at 0 in a window (observed), so that case is fixed up and printed.
         func scrollTo(_ x: CGFloat) {
-            scroll.contentView.scroll(to: NSPoint(x: x, y: scroll.contentView.bounds.origin.y))
-            scroll.reflectScrolledClipView(scroll.contentView)
+            let range = max(1, table.frame.width - scroll.contentView.bounds.width)
+            if let scroller = scroll.horizontalScroller, let action = scroller.action {
+                for _ in 0..<8 where abs(scroll.contentView.bounds.origin.x - x) > 1 {
+                    scroller.doubleValue = Double(min(1, max(0, x / range)))
+                    NSApp.sendAction(action, to: scroller.target, from: scroller)
+                }
+            }
+            if abs(scroll.contentView.bounds.origin.x - x) > 1 {
+                scroll.contentView.scroll(to: NSPoint(x: x, y: scroll.contentView.bounds.origin.y))
+                scroll.reflectScrolledClipView(scroll.contentView)
+                print("FROZENNAME scroller did not reach x=\(x); used clip scroll")
+            }
             _ = settle { true }
             window.displayIfNeeded()
+            let tableX = scroll.contentView.bounds.origin.x
+            if abs(headerClipX() - tableX) > 1 {
+                print(
+                    "FROZENNAME header clip at \(headerClipX()) while table clip at \(tableX); syncing by hand"
+                )
+                scroll.subviews.compactMap { $0 as? NSClipView }
+                    .first { $0.documentView === table.headerView }?
+                    .setBoundsOrigin(NSPoint(x: tableX, y: 0))
+                print(
+                    "FROZENNAME header clip set by hand to \(headerClipX()) (a programmatic scroll leaves it behind in a window)"
+                )
+            }
+            list.repinFrozenColumn()
         }
-        scrollTo(maxX)
-        let pinned = cellX("name")
-        check(
-            "frozen-name-cell-stays-at-left-edge-when-scrolled",
-            home.name != nil && pinned != nil && pinned! <= home.name! + 0.5 && pinned! >= -1)
-        check(
-            "frozen-name-other-column-scrolls",
-            home.other != nil && cellX(otherID) != nil && cellX(otherID)! < home.other! - maxX / 2)
-        let pinnedHeader = headerX(nameIndex)
-        check(
-            "frozen-name-header-stays-at-left-edge-live-clip",
-            pinnedHeader != nil && abs(pinnedHeader! - 0) < 1.5)
-        print(
-            "FROZENNAME cell=\(pinned.map { "\($0)" } ?? "nil") header=\(pinnedHeader.map { "\($0)" } ?? "nil") home=\(home.name.map { "\($0)" } ?? "nil") maxX=\(maxX)"
-        )
-
         // Mouse delivery through AppKit's own dispatch: post the mouse-up first so the
         // tracking loops inside mouseDown return.
         func click(_ point: NSPoint, in view: NSView, count: Int = 1) {
@@ -100,19 +119,69 @@ extension BrowserViewController {
             }
             guard let down = event(.leftMouseDown), let up = event(.leftMouseUp) else { return }
             NSApp.postEvent(up, atStart: false)
-            window.sendEvent(down)
+            view.mouseDown(with: down)
         }
+        /// A mouse-down only runs its tracking loop in a key window; without activation the table
+        /// returns at once (observed: the posted mouse-up stays queued). Those checks are vm-only.
+        func vmOnly(_ name: String, _ body: () -> Bool) {
+            if AutomationActivation.isNoActivate {
+                print("FROZENNAME SKIP \(name) (\(AutomationActivation.vmOnlyReason))")
+            } else {
+                check(name, body())
+            }
+        }
+        // Control: the same click delivery selects a row when nothing is scrolled.
+        if !AutomationActivation.isNoActivate {
+            click(NSPoint(x: 60, y: table.rect(ofRow: 2).midY), in: table)
+        }
+        vmOnly("frozen-name-click-delivery-control-unscrolled") { table.selectedRow == 2 }
+        table.deselectAll(nil)
+
+        scrollTo(maxX)
+        let pinned = cellX("name")
+        check(
+            "frozen-name-cell-stays-at-left-edge-when-scrolled",
+            home.name != nil && pinned != nil && pinned! <= home.name! + 0.5 && pinned! >= -1)
+        check(
+            "frozen-name-other-column-scrolls",
+            home.other != nil && cellX(otherID) != nil && cellX(otherID)! < home.other! - maxX / 2)
+        let pinnedHeader = headerX(nameIndex)
+        // The header's rect is in table coordinates (the header clip follows the table clip in
+        // use; a programmatic scroll cannot make it do so, see the print in scrollTo), so the
+        // pinned title must sit at the table clip's origin.
+        let headerRect = table.headerView.map { $0.headerRect(ofColumn: nameIndex) }
+        check(
+            "frozen-name-header-rect-pinned-to-clip-origin",
+            headerRect != nil
+                && abs(headerRect!.minX - scroll.contentView.bounds.origin.x) < 1.5)
+        print(
+            "FROZENNAME cell=\(pinned.map { "\($0)" } ?? "nil") header=\(pinnedHeader.map { "\($0)" } ?? "nil") home=\(home.name.map { "\($0)" } ?? "nil") maxX=\(maxX)"
+        )
+
         // A click on the pinned Name cell must select its row (not whatever column lies under it).
         let rowRect = table.rect(ofRow: 4)
         let pinnedPoint = NSPoint(x: scroll.contentView.bounds.origin.x + 60, y: rowRect.midY)
-        click(pinnedPoint, in: table)
-        check("frozen-name-click-selects-row", settle { table.selectedRow == 4 })
+        if !AutomationActivation.isNoActivate { click(pinnedPoint, in: table) }
+        print(
+            "FROZENNAME click selectedRow=\(table.selectedRow) key=\(window.isKeyWindow) rowRect=\(rowRect) clip=\(scroll.contentView.bounds)"
+        )
+        vmOnly("frozen-name-click-selects-row") { settle { table.selectedRow == 4 } }
+        check("frozen-name-pinned-point-row", table.row(at: pinnedPoint) == 4)
+        table.selectRowIndexes([4], byExtendingSelection: false)
         check(
             "frozen-name-click-maps-to-name-column",
             table.column(at: pinnedPoint) == nameIndex)
 
         // Keyboard navigation keeps the pin.
-        table.moveDown(nil)
+        window.makeFirstResponder(table)
+        if let down = NSEvent.keyEvent(
+            with: .keyDown, location: .zero, modifierFlags: [],
+            timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+            context: nil, characters: "\u{F701}", charactersIgnoringModifiers: "\u{F701}",
+            isARepeat: false, keyCode: 125)
+        {
+            table.keyDown(with: down)
+        }
         check("frozen-name-arrow-moves-selection", settle { table.selectedRow == 5 })
         check(
             "frozen-name-pin-kept-after-navigation",
@@ -143,8 +212,10 @@ extension BrowserViewController {
             let after = table.sortDescriptors.first
             check(
                 "frozen-name-header-click-sorts-by-name",
-                after?.key == "name"
-                    && (before?.key != "name" || before?.ascending != after?.ascending))
+                {
+                    after?.key == "name"
+                        && (before?.key != "name" || before?.ascending != after?.ascending)
+                }())
             let column = table.tableColumns[nameIndex]
             let startWidth = column.width
             let edge = NSPoint(x: titleRect.maxX - 2, y: titleRect.midY)
@@ -155,17 +226,24 @@ extension BrowserViewController {
                     windowNumber: window.windowNumber, context: nil, eventNumber: 0,
                     clickCount: 1, pressure: 1)
             }
+            // Name flexes to fill the pane (fitColumns), so the width is normalized again right
+            // after a drag; what the pinned header must do is drive the column while dragging.
+            var widest = startWidth
+            let observer = NotificationCenter.default.addObserver(
+                forName: NSTableView.columnDidResizeNotification, object: table, queue: nil
+            ) { _ in MainActor.assumeIsolated { widest = max(widest, column.width) } }
+            defer { NotificationCenter.default.removeObserver(observer) }
             if let down = drag(.leftMouseDown, edge),
                 let move = drag(.leftMouseDragged, NSPoint(x: edge.x + 20, y: edge.y)),
                 let up = drag(.leftMouseUp, NSPoint(x: edge.x + 20, y: edge.y))
             {
                 NSApp.postEvent(move, atStart: false)
                 NSApp.postEvent(up, atStart: false)
-                window.sendEvent(down)
+                header.mouseDown(with: down)
             }
             check(
                 "frozen-name-header-edge-drag-resizes",
-                abs(column.width - startWidth - 20) < 2 || column.width > startWidth + 10)
+                abs(widest - startWidth - 20) < 2)
         }
 
         // Reordering another column keeps the pin.
@@ -178,11 +256,76 @@ extension BrowserViewController {
                 cellX("name").map { abs($0 - (pinned ?? 0)) < 1 } ?? false)
         }
 
+        if let shots = ProcessInfo.processInfo.environment["PATHEM_FROZEN_NAME_SHOTS"] {
+            renderFrozenShots(
+                to: URL(fileURLWithPath: shots), list: list, window: window, container: container,
+                maxX: maxX, settle: settle)
+        }
+
         // Back at the left edge nothing is displaced.
         scrollTo(0)
         check(
             "frozen-name-natural-when-unscrolled",
             cellX("name").map { abs($0 - (home.name ?? 0)) < 1 } ?? false)
+    }
+}
+
+extension BrowserViewController {
+    /// In-process renders of the scrolled list for the owner: striped and unstriped rows, light and
+    /// dark, a translucent folder background, all with the header scrolled. Drawn with
+    /// cacheDisplay, so nothing here needs the window to be key or visible.
+    fileprivate func renderFrozenShots(
+        to dir: URL, list: FileListController, window: NSWindow, container: NSView, maxX: CGFloat,
+        settle: (() -> Bool) -> Bool
+    ) {
+        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let variants: [(name: String, dark: Bool, background: NSColor?)] = [
+            ("light-striped", false, nil),
+            ("dark-striped", true, nil),
+            ("light-unstriped", false, NSColor.white),
+            ("dark-unstriped", true, NSColor(white: 0.12, alpha: 1)),
+            ("light-translucent-folder-background", false, NSColor.black.withAlphaComponent(0.001)),
+            ("dark-translucent-folder-background", true, NSColor.black.withAlphaComponent(0.001)),
+        ]
+        let scroll = list.scrollView
+        for variant in variants {
+            window.appearance = NSAppearance(named: variant.dark ? .darkAqua : .aqua)
+            list.setBackgroundColor(variant.background)
+            list.tableView.selectRowIndexes([3], byExtendingSelection: false)
+            container.layoutSubtreeIfNeeded()
+            scroll.contentView.scroll(to: NSPoint(x: maxX, y: scroll.contentView.bounds.origin.y))
+            scroll.reflectScrolledClipView(scroll.contentView)
+            _ = settle { true }
+            list.repinFrozenColumn()
+            scroll.subviews.compactMap { $0 as? NSClipView }
+                .first { $0.documentView === list.tableView.headerView }?
+                .setBoundsOrigin(NSPoint(x: maxX, y: 0))
+            list.tableView.headerView?.needsDisplay = true
+            window.displayIfNeeded()
+            container.displayIfNeeded()
+            guard let rep = container.bitmapImageRepForCachingDisplay(in: container.bounds) else {
+                continue
+            }
+            container.cacheDisplay(in: container.bounds, to: rep)
+            if let png = rep.representation(using: .png, properties: [:]) {
+                try? png.write(to: dir.appendingPathComponent("\(variant.name).png"))
+                print("FROZENNAME shot \(variant.name)")
+            }
+        }
+        window.appearance = nil
+        list.setBackgroundColor(nil)
+    }
+}
+
+/// The backdrop for the translucent-background render: diagonal color bands.
+final class FrozenShotBackdrop: NSView {
+    override func draw(_ dirtyRect: NSRect) {
+        let colors: [NSColor] = [.systemTeal, .systemPink, .systemYellow, .systemPurple]
+        let band = bounds.width / 8
+        for index in 0..<8 {
+            colors[index % colors.count].setFill()
+            NSRect(x: CGFloat(index) * band, y: 0, width: band, height: bounds.height).fill()
+        }
     }
 }
 #endif
