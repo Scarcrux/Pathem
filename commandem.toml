@@ -2452,6 +2452,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-12-03 53.1 done. Red first: with flat blank PNGs on both sides, visual-baselines.sh check printed 'RESULT: PASS 8 surfaces match' and the tier-2 site-shots compare passed. Fix: every render and recorded baseline passes the capture-quality checker before comparison, in both paths; the same inputs now print 'RESULT: FAIL the rendered captures are not usable images (pixel sanity)'. Controls: the eight approved baselines still pass, one flat or corrupt render among good ones fails and is named, a flat baseline fails, and a host launch without a VM or render hook is refused. Remaining by design: masked-button variation cause unproven, browser-flow pixel skip kept, and gallery, popover and vibrancy surfaces excluded because the in-process render does not draw them. Process slip: producing the red evidence, the unfixed script launched the dev app on the host once for a few seconds; the lane rules now forbid running pre-fix code that can launch on the host."
     at = "2026-12-03T21:30:21Z"
 
+  [[mission.comment]]
+    text = "2026-12-03 status of 53.3 for the Admiral's Lookout: the ghost-band half is already done and gated. The fix (e1784e85) stops stripes below the last row in list, tree and column views; the offscreen pixel test (9cde2b61) shows KeyTableView clean and fails with the fix bypassed; a plain inset NSTableView renders clean offscreen, so the six plain tables were not convicted and are unchanged. Remaining in 53.3: refresh the README and site screenshots from the current build. The site images were refreshed 2026-11-15 to 17; docs/screenshots/dual-pane.png and views.png are the candidates. That refresh needs screencapture from Terminal or in-process renders in a VM window."
+    at = "2026-12-03T22:32:48Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
