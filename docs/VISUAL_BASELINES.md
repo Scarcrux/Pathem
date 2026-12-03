@@ -224,7 +224,7 @@ detail); it is explicitly not visual approval.
 | `run.sh` conflict popover matrix (8 cells) | usability per appearance, language and label length | kept as usability: popovers are outside the baseline set, with the standing reason that cached pixels cannot show native materials |
 | `test/layout_matrix_isolation.py` terminal capture | `st_size > 1000` | WEAK: a flat 1100 x 700 PNG is over 4 KB and passes. Replaced by the decode-and-discriminate check in `test/capture_usable.py`; `test/capture_usable_test.py` shows the blank image red (reason `flat-capture`), a real render green and a corrupt file red. The replacement is verified offscreen; the native launch that feeds it was not re-run |
 | `test/constraint_conflicts_sample.py` | constraint-conflict log lines; the image is not read | not a capture check; unchanged |
-| `scripts/site-shots.sh` | non-empty PNG plus an active-window (red close button) test, with retries | kept as the capture-validity test; the new `--compare` adds the tier 2 comparison against approved references |
+| `scripts/site-shots.sh` | non-empty PNG plus an active-window (red close button) test, with retries; a flat image has no red close button, so it fails that test | kept as the capture-validity test; `--compare` adds the tier 2 comparison against approved references, now with the pixel-sanity check on both the capture and the reference (a blank capture against a blank reference fails) |
 | `scripts/capture-gate-a.sh` | `test -s` on the encoded video and GIF, after a frame count check | kept: release asset encoding, not a visual gate |
 | `test/transient_*` PNG fixtures and renders | synthetic bytes testing receipt plumbing; failure renders are evidence only | kept; not visual gates |
 | layout matrix and Transient surfaces renders | written beside failures as evidence | kept; geometry checks, not pixel gates |
@@ -277,6 +277,55 @@ Unit 1 images, which are unchanged, and `manifest.json` now lists all eight surf
 masks and the `tree-dark` threshold. The re-recorded copies of the Unit 1 images that came with the
 candidates were not taken: they differ from the approved ones only inside the masked buttons, and
 the approved files stay as they are.
+
+## Pixel sanity on the baseline path: criteria (written before the fix, 2026-12-03)
+
+Trigger: the Codex lane reproduced with the real script that `scripts/visual-baselines.sh check`,
+given a matching environment key and flat blank PNGs on both sides, reports
+`RESULT: PASS 8 surfaces match`. The comparator only fails a blank actual image against a
+non-blank baseline, so identical blank images agree. There was no pixel-sanity stage between a
+render and its comparison.
+
+| Criterion | Pass | Design is broken if |
+|---|---|---|
+| S1 red first | the blank-vs-blank case passes `check` before the fix (shown, quoted) and fails after it, with the reason named | it fails before the fix (the test cannot see the defect) or passes after it |
+| S2 real baselines | the approved committed images, fed through the same path, still pass the sanity stage and `check` reports all eight match | an approved image is rejected as unusable |
+| S3 one bad surface | a flat render, and a corrupt PNG, of a single surface among otherwise good renders each fail `check` and name that surface | the other seven surfaces' good renders mask it |
+| S4 baselines too | a flat or corrupt baseline file fails `check` even when the render is good | a bad baseline is accepted because the comparison disagrees |
+| S5 no other path | every other path that reads a capture and compares or accepts it runs the same sanity check: the tier 2 comparison in `site-shots.sh` included, with blank references and blank captures failing | any path still accepts a flat or non-empty-only PNG |
+| S6 no host windows | `check`, `record` and the other subcommands refuse to launch the app on a host (no VM, no render hook) | a windowed launch can start on the host |
+
+The sanity stage is `test/e2e/capture_quality.swift`: decode, complete PNG, opaque, enough range,
+colors and detail. It states "usable pixels, not visual approval"; approval stays with the
+baselines. The comparator is unchanged.
+
+### Closing task 53.1: the render-to-baseline path (2026-12-03)
+
+The sanity stage did not exist on the path from a render to its baseline: `check` compared two
+images and two flat images agree. It does now, in `scripts/visual-baselines.sh` (renders, and the
+recorded baselines before a comparison) and in the tier 2 comparison. Evidence, in order:
+
+- Red first, before the fix, both quoted from the test run: the blank render against a blank
+  baseline printed `RESULT: PASS 8 surfaces match` (exit 0), and the tier 2 blank capture against a
+  blank reference printed `RESULT: PASS tier 2`.
+- After the fix the same inputs fail: `RESULT: FAIL the rendered captures are not usable images
+  (pixel sanity)` with `CAPTURE: REJECT list-dark.0.png [flat-capture] ...` for each surface.
+- Controls, all in `test/capture_usable_test.py` and wired into `make ci`: the eight approved
+  images, fed through the same path, still pass (`RESULT: PASS 8 surfaces match`); one flat render
+  and one corrupt render among good ones each fail and name their surface; a flat baseline fails
+  even with a good render; a real capture against itself passes tier 2.
+- No windowed run on a host: `check`, `record` and the rest refuse without a VM or a render hook
+  (exit 2), before anything launches.
+
+Every other path that reads a capture, re-audited: `run.sh` (quality checker), the replaced
+`layout_matrix_isolation.py` check, and the two above are covered. Left as they are, with the
+reason: `test/transient_render_evidence.py` validates PNG structure of failure renders it retains
+as evidence (a flat evidence image cannot make a check pass; the geometry checks decide);
+`test/theme_admin_e2e.py` checks an uploaded file's type in an admin flow, not a capture;
+`capture-gate-a.sh` tests an encoded video. Excluded surfaces, never given a baseline that happens
+to match: the gallery's large preview, popovers and anything relying on vibrancy or window
+materials, because in-process renders do not draw them (see the opening sections); the checks that
+touch those surfaces stay usability checks that SKIP when the renderer cannot composite them.
 
 ## Out of scope
 

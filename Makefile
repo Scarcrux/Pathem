@@ -145,6 +145,7 @@ ci: preflight
 	scripts/check_bundle.sh self-test
 	test/release/publish_gate_test.sh
 	python3 -m unittest discover -s test -p themes_shipped_test.py
+	python3 -m unittest discover -s test -p capture_usable_test.py
 	mkdir -p .build
 	# An unused, unique condition forces owned-source diagnostics even on a warm cache.
 	"$(XCODE_SWIFT)" build $(SWIFTPM_FLAGS) -Xswiftc -D -Xswiftc PATHEM_CI_WARNING_INVENTORY_$$(uuidgen | tr -d '-') > .build/ci-debug-build.log 2>&1 || { tail -80 .build/ci-debug-build.log; exit 1; }

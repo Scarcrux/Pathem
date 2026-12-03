@@ -30,11 +30,34 @@ SURFACES=(list-dark icon-dark rename-sheet terminal-list-dark tree-dark list-lig
 WORK="$(mktemp -d "${TMPDIR:-/tmp}/pathem-visual.XXXXXX")"
 trap 'rm -rf "$WORK"' EXIT
 
+# Windowed renders never run on a host: without a render hook the script must itself be inside a VM.
+# (Refused before anything else, so even a mistaken call cannot open a window on a shared desktop.)
+if [[ -z "${VISUAL_BASELINE_RENDER_HOOK:-}" && "$(/usr/sbin/sysctl -n kern.hv_vmm_present 2>/dev/null)" != 1 ]]; then
+  echo "RESULT: FAIL visual baselines require a VM or VISUAL_BASELINE_RENDER_HOOK (no windowed run on a host)"
+  exit 2
+fi
+
 [[ -x "$BIN" || -n "${VISUAL_BASELINE_RENDER_HOOK:-}" ]] || { echo "RESULT: FAIL no debug binary at $BIN (swift build first)"; exit 2; }
 
 COMPARE="$WORK/visual_compare"
 xcrun --toolchain XcodeDefault swiftc -swift-version 6 test/e2e/visual_compare.swift -o "$COMPARE" \
   >"$WORK/compare-build.log" 2>&1 || { tail -20 "$WORK/compare-build.log"; exit 1; }
+
+# Pixel sanity before any comparison: decode, complete PNG, opaque, range, colors and detail
+# (test/e2e/capture_quality.swift). Two flat images agree with each other, so a comparison alone
+# cannot tell "matches" from "both blank". "Usable pixels", not visual approval.
+QUALITY="$WORK/capture_quality"
+xcrun --toolchain XcodeDefault swiftc -swift-version 6 test/e2e/capture_quality.swift -o "$QUALITY" \
+  >"$WORK/quality-build.log" 2>&1 || { tail -20 "$WORK/quality-build.log"; exit 1; }
+
+# sanity <what> <file>...: 0 if every image is usable, else prints each rejection and returns 1.
+sanity() {
+  local what="$1"; shift
+  if ! "$QUALITY" "$@" >"$WORK/sanity.out" 2>&1; then
+    echo "RESULT: FAIL $what are not usable images (pixel sanity)"; grep -E "REJECT|ERROR" "$WORK/sanity.out" || cat "$WORK/sanity.out"
+    return 1
+  fi
+}
 
 # render <outdir> <repeat> [inject]: one app launch. Sets KEY and leaves <outdir>.log.
 render() {
@@ -67,6 +90,12 @@ render() {
   if [[ $rc -ne 0 || -z "$KEY" ]]; then
     echo "RESULT: FAIL render exit $rc"; tail -15 "$out.log"; return 1
   fi
+  local -a produced=()
+  local surface frame
+  for surface in "${SURFACES[@]}"; do
+    for ((frame = 0; frame < repeat; frame++)); do produced+=("$out/$surface.$frame.png"); done
+  done
+  sanity "the rendered captures" "${produced[@]}" || return 1
 }
 
 # masks_for <log> <surface>: "--mask x,y,w,h" arguments recorded by that render.
@@ -141,6 +170,8 @@ check)
   render "$WORK/chk" 1 || exit 1
   find_set || { skip; exit 0; }
   echo "environment key $KEY"
+  baseline_files=(); for s in "${SURFACES[@]}"; do baseline_files+=("$SET/$s.png"); done
+  sanity "the recorded baselines" "${baseline_files[@]}" || exit 1
   compare_set "$WORK/chk" "$WORK/chk.log" "$SET" "${VISUAL_BASELINE_REPORT:-$WORK/report}"; n=$?
   if [[ $n -eq 0 ]]; then echo "RESULT: PASS ${#SURFACES[@]} surfaces match"; else
     echo "RESULT: FAIL $n surface(s) differ"; exit 1; fi
