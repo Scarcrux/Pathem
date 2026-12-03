@@ -216,7 +216,10 @@ extension BrowserViewController {
             cursorConfirm.debugPopover?.contentViewController.map {
                 buttons($0.view).first { $0.tag == (confirm ? 0 : 1) }?.performClick(nil)
             }
-            return transitioned && settle { cursorConfirm.debugPopover == nil }
+            let closed = settle { cursorConfirm.debugPopover == nil }
+            // Let the resumed confirmation task run before the next case changes the session.
+            RunLoop.main.run(until: Date().addingTimeInterval(0.25))
+            return transitioned && closed
         }
         func respondNewFolder(accept: Bool, change: () -> Bool) -> Bool {
             guard openOrigin() else { return false }
@@ -229,7 +232,9 @@ extension BrowserViewController {
             let transitioned = change()
             window.endSheet(
                 sheet, returnCode: accept ? .alertFirstButtonReturn : .alertSecondButtonReturn)
-            return transitioned && settle { window.attachedSheet == nil }
+            let closed = settle { window.attachedSheet == nil }
+            RunLoop.main.run(until: Date().addingTimeInterval(0.25))
+            return transitioned && closed
         }
 
         let changes: [(String, () -> Bool)] = [
@@ -264,14 +269,23 @@ extension BrowserViewController {
                 }
             ),
         ]
+        func report(_ name: String) {
+            print(
+                "MUTATION CASE \(name): removes=\(provider.removes.map { "\($0.connection.host)\($0.path)" }) makes=\(provider.makes.map { "\($0.connection.host)\($0.path)" })"
+            )
+        }
         for (name, change) in changes {
             check("delete-\(name)-delivered", respondDelete(confirm: true, change: change))
+            report("delete-\(name)")
         }
         check("delete-cancel-delivered", respondDelete(confirm: false) { true })
+        report("delete-cancel")
         for (name, change) in changes {
             check("newfolder-\(name)-delivered", respondNewFolder(accept: true, change: change))
+            report("newfolder-\(name)")
         }
         check("newfolder-cancel-delivered", respondNewFolder(accept: false) { true })
+        report("newfolder-cancel")
         // Let any wrongly dispatched operation land before judging.
         RunLoop.main.run(until: Date().addingTimeInterval(0.5))
         print(
