@@ -2443,6 +2443,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-12-01: GitHub listed codex and claude as Pathem contributors. Cause: three commits authored as codex@users.noreply.github.com and one Claude co-author trailer (nine more carried the name Codex with the owner's noreply address). Owner-approved public history rewrite: all authors and committers now Scarcrux noreply and the trailer removed, on main and on the v0.9.x release tags; trees and commit count unchanged, release downloads still served. Guard: a commit-msg hook (scripts/check_commit_identity.py) refuses any other author or committer and any Co-Authored-By trailer, and make ci checks the whole history; shown red on the pre-rewrite history and green after."
     at = "2026-12-01T22:15:31Z"
 
+  [[mission.comment]]
+    text = "2026-12-03 Admiral assignment: the Pathem Claude lane takes 53.1 (replace non-empty PNG checks with representative visual assertions). Remaining gap: visual-baselines.sh check passes when both the render and the baseline are flat blank PNGs, because nothing checks pixel sanity before comparing (found by the Codex lane). Plan: red-first pixel-sanity stage before comparison, with blank, corrupt and real-baseline controls."
+    at = "2026-12-03T20:53:11Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
