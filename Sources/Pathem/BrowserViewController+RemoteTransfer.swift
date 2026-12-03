@@ -37,12 +37,16 @@ extension BrowserViewController {
                 guard let local = destinations.reserve(for: entry.name) else { return nil }
                 let (provider, progress) = Self.transferProvider(
                     ctx.connection.proto, size: entry.size)
+                let publication = RemoteDownloadPublication(destination: local)
                 return TransferQueueController.Item(
-                    name: local.lastPathComponent, totalBytes: entry.size, progressFile: local,
-                    progress: progress
+                    name: local.lastPathComponent, totalBytes: entry.size,
+                    progressFile: publication.progressFile, progress: progress
                 ) {
-                    try await provider.download(
-                        ctx.connection, remotePath: remotePath, to: local, password: ctx.password)
+                    try await publication.receive { staging in
+                        try await provider.download(
+                            ctx.connection, remotePath: remotePath, to: staging,
+                            password: ctx.password)
+                    }
                 }
             }
             guard !self.fileOperationBusy else {
@@ -218,9 +222,12 @@ extension BrowserViewController {
         }
         let local = uniqueLocalURL(dir.appendingPathComponent(safeName))
         let provider = RemoteProviders.make(for: connection.proto)
+        let publication = RemoteDownloadPublication(destination: local)
         let item = TransferQueueController.Item(name: name) {
-            try await provider.download(
-                connection, remotePath: remotePath, to: local, password: password)
+            try await publication.receive { staging in
+                try await provider.download(
+                    connection, remotePath: remotePath, to: staging, password: password)
+            }
         }
         guard !fileOperationBusy else {
             activePane?.flashStatus(
