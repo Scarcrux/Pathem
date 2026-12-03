@@ -1115,6 +1115,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-a9b2d5dc"
     title = "Replace non-empty PNG checks with representative visual assertions: pixel sanity plus approved baselines for stable custom surfaces, and reject capture modes that render AppKit materials incorrectly"
+    done = true
 
   [[mission.task]]
     id = "t-ff130a84"
@@ -2446,6 +2447,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "2026-12-03 Admiral assignment: the Pathem Claude lane takes 53.1 (replace non-empty PNG checks with representative visual assertions). Remaining gap: visual-baselines.sh check passes when both the render and the baseline are flat blank PNGs, because nothing checks pixel sanity before comparing (found by the Codex lane). Plan: red-first pixel-sanity stage before comparison, with blank, corrupt and real-baseline controls."
     at = "2026-12-03T20:53:11Z"
+
+  [[mission.comment]]
+    text = "2026-12-03 53.1 done. Red first: with flat blank PNGs on both sides, visual-baselines.sh check printed 'RESULT: PASS 8 surfaces match' and the tier-2 site-shots compare passed. Fix: every render and recorded baseline passes the capture-quality checker before comparison, in both paths; the same inputs now print 'RESULT: FAIL the rendered captures are not usable images (pixel sanity)'. Controls: the eight approved baselines still pass, one flat or corrupt render among good ones fails and is named, a flat baseline fails, and a host launch without a VM or render hook is refused. Remaining by design: masked-button variation cause unproven, browser-flow pixel skip kept, and gallery, popover and vibrancy surfaces excluded because the in-process render does not draw them. Process slip: producing the red evidence, the unfixed script launched the dev app on the host once for a few seconds; the lane rules now forbid running pre-fix code that can launch on the host."
+    at = "2026-12-03T21:30:21Z"
 
 [[mission]]
   id = "m-e1443252"
