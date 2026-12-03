@@ -13,6 +13,20 @@ final class KeyTableView: NSTableView {
     var onMouseGesture: ((String) -> Bool)?
     var onBecomeActive: (() -> Void)?
 
+    /// The column pinned at the left edge while scrolling sideways (nil = none). The pinned
+    /// cells sit over other columns' natural positions, so a point inside the pinned area
+    /// belongs to the pinned column, not to the one underneath it.
+    var frozenColumnID: NSUserInterfaceItemIdentifier?
+    override func column(at point: NSPoint) -> Int {
+        let shift = FrozenColumn.shift(in: self, columnID: frozenColumnID)
+        if shift > 0, let frozenColumnID {
+            let index = column(withIdentifier: frozenColumnID)
+            let rect = rect(ofColumn: index).offsetBy(dx: shift, dy: 0)
+            if point.x >= rect.minX, point.x < rect.maxX { return index }
+        }
+        return super.column(at: point)
+    }
+
     /// The selected files for a Service (set by the owning controller; location-aware).
     var servicesURLs: (() -> [URL])?
     /// Whether the selection is local files at all. False on a remote pane, whose rows have no
@@ -226,17 +240,32 @@ extension NSTableView {
 /// background, so under a tinted theme it showed as a wallpaper-tinted gray strip; with a tint
 /// this draws the header itself (background, titles, sort arrow, separators). Without one it is
 /// the stock header.
-final class ThemedHeaderView: NSTableHeaderView {
+final class ThemedHeaderView: FrozenHeaderView {
     override func draw(_ dirtyRect: NSRect) {
-        guard let fill = ThemeManager.shared.headerBackground, let table = tableView else {
+        // While the pinned column is displaced the stock header cannot paint it over the others,
+        // so draw the header ourselves (with the window color when there is no tint).
+        let pinned = frozenShift > 0
+        let tint = ThemeManager.shared.headerBackground
+        guard let fill = tint ?? (pinned ? NSColor.windowBackgroundColor : nil),
+            let table = tableView
+        else {
             super.draw(dirtyRect)
             return
         }
         fill.setFill()
         dirtyRect.fill()
-        for (index, column) in table.tableColumns.enumerated() where !column.isHidden {
+        // The pinned column is drawn last so it covers the columns scrolling under it.
+        let order = Array(table.tableColumns.indices).sorted {
+            ($0 == frozenIndex ? 1 : 0) < ($1 == frozenIndex ? 1 : 0)
+        }
+        for index in order where !table.tableColumns[index].isHidden {
+            let column = table.tableColumns[index]
             let rect = headerRect(ofColumn: index)
             guard rect.intersects(dirtyRect) else { continue }
+            if pinned, index == frozenIndex {
+                fill.setFill()
+                rect.fill()
+            }
             var title = rect.insetBy(dx: 4, dy: 0)
             if let arrow = table.indicatorImage(in: column) {
                 let size = arrow.size

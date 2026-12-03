@@ -76,6 +76,11 @@ extension BrowserViewController {
             checkSidebarWidthKept(check: check, settle: settle)
             finish()
         }
+        if ProcessInfo.processInfo.environment["PATHEM_FROZEN_NAME_SAMPLE"] == "1" {
+            checkFrozenNameColumn(
+                root: root.appendingPathComponent("frozen-name"), check: check, settle: settle)
+            finish()
+        }
         if ProcessInfo.processInfo.environment["PATHEM_TERMINAL_DRAWER_SAMPLE"] == "1" {
             checkTerminalDrawer(check: check, settle: settle)
             finish()
@@ -349,6 +354,8 @@ extension BrowserViewController {
             root: root.appendingPathComponent("semantic-panel"), check: check, settle: settle)
         checkTerminalDrawer(check: check, settle: settle)
         checkSidebarWidthKept(check: check, settle: settle)
+        checkFrozenNameColumn(
+            root: root.appendingPathComponent("frozen-name"), check: check, settle: settle)
         checkSortGroupDelivery(
             root: root.appendingPathComponent("sort-group"), check: check, settle: settle)
         checkDelayedRemoteRename(check: check, settle: settle)

@@ -43,6 +43,7 @@
     "Sources/Pathem/BrowserViewController+AdminMode.swift": 1,
     "Sources/Pathem/BrowserViewController+CursorConfirmLoop.swift": 1,
     "Sources/Pathem/BrowserViewController+DialogLayoutUITests.swift": 5,
+    "Sources/Pathem/BrowserViewController+FrozenNameUITests.swift": 1,
     "Sources/Pathem/BrowserViewController+LayoutMatrixTests.swift": 2,
     "Sources/Pathem/BrowserViewController+OpenerUITests.swift": 2,
     "Sources/Pathem/BrowserViewController+OperationStabilityUITests.swift": 1,
@@ -1754,7 +1755,7 @@
       "attachment_locations": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 673,
+          "line": 681,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -1774,7 +1775,7 @@
         },
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 674,
+          "line": 682,
           "expression": "tableView.onBackgroundMenu = { [weak self] in self?.makeBackgroundMenu() }"
         }
       ]
@@ -1801,7 +1802,7 @@
       "attachment_locations": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 673,
+          "line": 681,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -1821,7 +1822,7 @@
         },
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 674,
+          "line": 682,
           "expression": "tableView.onBackgroundMenu = { [weak self] in self?.makeBackgroundMenu() }"
         }
       ]
@@ -1880,7 +1881,7 @@
         "runtime_fixture": "Runtime error.localizedDescription fixture: permission error with a 255-character filename. Declared stress fixture, not a universal maximum error length. No file metadata change."
       }
     },
-    "Sources/Pathem/KeyTableView.swift:118:17:popUpContextMenu": {
+    "Sources/Pathem/KeyTableView.swift:132:17:popUpContextMenu": {
       "class": "C",
       "kind": "menu",
       "custom_content": false,
@@ -1902,7 +1903,7 @@
       "attachment_locations": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 673,
+          "line": 681,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -1922,12 +1923,12 @@
         },
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 674,
+          "line": 682,
           "expression": "tableView.onBackgroundMenu = { [weak self] in self?.makeBackgroundMenu() }"
         }
       ]
     },
-    "Sources/Pathem/KeyTableView.swift:125:42:popUpContextMenu": {
+    "Sources/Pathem/KeyTableView.swift:139:42:popUpContextMenu": {
       "class": "C",
       "kind": "menu",
       "custom_content": false,
@@ -1949,7 +1950,7 @@
       "attachment_locations": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 673,
+          "line": 681,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -1969,7 +1970,7 @@
         },
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 674,
+          "line": 682,
           "expression": "tableView.onBackgroundMenu = { [weak self] in self?.makeBackgroundMenu() }"
         }
       ]
@@ -3032,7 +3033,7 @@
       "attachments": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 673,
+          "line": 681,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -3064,12 +3065,12 @@
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/FileListController.swift:1895:20:NSMenu": {
+    "Sources/Pathem/FileListController.swift:1937:20:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 629,
+          "line": 632,
           "expression": "tableView.headerView?.menu = makeHeaderMenu()"
         }
       ],
