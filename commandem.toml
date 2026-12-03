@@ -3263,6 +3263,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-d1f0aa76"
     title = "Frozen Name column: keep the Name column pinned during horizontal scroll in List view. Earlier attempt failed because overriding frameOfCell alone does not move the AppKit cell on relayout; find a mechanism that does, red-first with a planted-unpin control, verified in the VM"
+    done = true
 
   [[mission.comment]]
     text = "Offscreen AppKit control: at horizontal offset 110, overriding the table cell rectangle returned x=126 while the actual Name view remained at x=16. Moving the actual cell shifted its frame at offset 240, with selection, editing and header behavior still unqualified. Keep this separate from the metadata column work."
@@ -3271,6 +3272,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Nine media columns landed as 631b9ff. Focused Swift checks passed 48/48, native list/sort delivery passed 211/211, and normal commit hooks passed after the WAVE header fix. Horizontal Name pinning remains open because relayout does not move the actual AppKit cell when frameOfCell alone is overridden."
     at = "2026-11-25T21:16:25Z"
+
+  [[mission.comment]]
+    text = "2026-12-03 frozen Name column done: row views re-pin the Name cell after AppKit layout and on scroll, with an opaque backing; a custom header pins the title and handles sort and edge resize. Offscreen 13 checks pass and both planted controls (unpin, missing backing) go red; in the macOS 27 VM the native suite passed 16 of 16, the planted unpin went red, the sidebar-transfer suite passed 798 of 798, and the app was never frontmost. Owner reviewed the renders and accepted the look (opaque strip over translucent folder backgrounds, window-colored header while scrolled). Not verified: click-to-select on a pinned cell (needs a key window the headless VM never gives) and the header following a real trackpad scroll."
+    at = "2026-12-03T21:08:45Z"
 
 [[mission]]
   id = "m-9d3501f4"
