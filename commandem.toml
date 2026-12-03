@@ -2665,6 +2665,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-3a79139e"
     title = "Download to a temporary file and move into place without following symlinks; no partial file under the final name on cancel (finding 4)"
+    done = true
 
   [[mission.task]]
     id = "t-97571d88"
@@ -2745,6 +2746,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "2026-12-03 58.10 fixed and proven in the macOS 27 VM: a fixture extending the delayed Rename test drove the real Delete popover and New Folder sheet through path, server, reopened-session, local and cancel cases. Unfixed code went red (12 of 16; stale Delete and New Folder dispatched to the wrong folder, the wrong server and a reopened session); with the fix (origin and session revision captured before the prompt, refused with a visible message on change) it passed 16 of 16, and the sidebar-transfer suite 782 of 782. 58.17 partly done: the archive extraction guard now has a fixture that goes red with the guard removed (7 of 9), and the Tree mtime probe runs in the e2e gate and goes red with planted staleness; the download reservation test still passes if the reserve call is removed."
     at = "2026-12-03T04:13:43Z"
+
+  [[mission.comment]]
+    text = "Direct-write control exposed partial bytes after cancellation. Remote download and open now receive into a job-owned adjacent staging directory and publish with an exclusive rename after cancellation and regular-file checks. Two focused Swift tests passed for cancellation/retry and a late symlink. Planting direct-to-final receiver routing failed the partial-file assertion. Browser presentation inventory and alert provenance passed."
+    at = "2026-12-03T13:51:20Z"
 
 [[mission]]
   id = "m-768176ca"
