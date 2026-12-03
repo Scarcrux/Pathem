@@ -76,7 +76,18 @@ compare_captures() {
 	build_log="${comparator}.log"
 	xcrun --toolchain XcodeDefault swiftc -swift-version 6 "$ROOT/test/e2e/visual_compare.swift" -o "$comparator" >"$build_log" 2>&1 \
 		|| { tail -20 "$build_log"; return 1; }
+	# Pixel sanity first: two flat images agree with each other (test/e2e/capture_quality.swift).
+	local quality="$(getconf DARWIN_USER_TEMP_DIR)pathem-capture-quality"
+	xcrun --toolchain XcodeDefault swiftc -swift-version 6 "$ROOT/test/e2e/capture_quality.swift" -o "$quality" >"${quality}.log" 2>&1 \
+		|| { tail -20 "${quality}.log"; return 1; }
 	for name in "${NAMES[@]}"; do
+		for image in "$OUT/$name.png" "$refdir/$name.png"; do
+			[[ -f "$image" ]] || continue
+			if ! "$quality" "$image" >"${quality}.out" 2>&1; then
+				echo "FAIL  $name: not a usable image (pixel sanity): $(grep -E 'REJECT|ERROR' "${quality}.out" | head -1)"
+				failures=$((failures + 1)); continue 2
+			fi
+		done
 		if [[ ! -f "$refdir/$name.png" ]]; then echo "SKIP  $name: no approved reference in $key"; continue; fi
 		if [[ ! -f "$OUT/$name.png" ]]; then echo "FAIL  $name: no capture to compare"; failures=$((failures + 1)); continue; fi
 		compared=$((compared + 1))
