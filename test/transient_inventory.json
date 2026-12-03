@@ -1637,14 +1637,14 @@
       ],
       "reason": "External command definitions table and editor controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
-    "Sources/Pathem/FileContextMenu.swift:580:15:runModal": {
+    "Sources/Pathem/FileContextMenu.swift:581:15:runModal": {
       "class": "C",
       "kind": "system open panel",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/FileContextMenu.swift:576:21:NSOpenPanel"
+        "Sources/Pathem/FileContextMenu.swift:577:21:NSOpenPanel"
       ],
       "reason": "Native system UI; reviewed constructor/configuration and presentation receiver. Class C presentation/dismissal only. Cancel without selecting anything outside the owned fixture. No handler, provider, torrent-client or owner-file side effects authorized by this row."
     },
@@ -1754,7 +1754,7 @@
       "attachment_locations": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 664,
+          "line": 673,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -1774,7 +1774,7 @@
         },
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 665,
+          "line": 674,
           "expression": "tableView.onBackgroundMenu = { [weak self] in self?.makeBackgroundMenu() }"
         }
       ]
@@ -1801,7 +1801,7 @@
       "attachment_locations": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 664,
+          "line": 673,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -1821,7 +1821,7 @@
         },
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 665,
+          "line": 674,
           "expression": "tableView.onBackgroundMenu = { [weak self] in self?.makeBackgroundMenu() }"
         }
       ]
@@ -1902,7 +1902,7 @@
       "attachment_locations": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 664,
+          "line": 673,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -1922,7 +1922,7 @@
         },
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 665,
+          "line": 674,
           "expression": "tableView.onBackgroundMenu = { [weak self] in self?.makeBackgroundMenu() }"
         }
       ]
@@ -1949,7 +1949,7 @@
       "attachment_locations": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 664,
+          "line": 673,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -1969,7 +1969,7 @@
         },
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 665,
+          "line": 674,
           "expression": "tableView.onBackgroundMenu = { [weak self] in self?.makeBackgroundMenu() }"
         }
       ]
@@ -3032,7 +3032,7 @@
       "attachments": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 664,
+          "line": 673,
           "expression": "tableView.menu = contextMenu.menu"
         },
         {
@@ -3064,12 +3064,12 @@
       ],
       "reason": "Native menu attached to a view, menu item, application menu or delegate/provider return path. Attachment expressions are source-pinned; no explicit popUp at this builder. Outside structural sample checks, not unused or claimed covered."
     },
-    "Sources/Pathem/FileListController.swift:1881:20:NSMenu": {
+    "Sources/Pathem/FileListController.swift:1895:20:NSMenu": {
       "status": "implicit presentation",
       "attachments": [
         {
           "file": "Sources/Pathem/FileListController.swift",
-          "line": 620,
+          "line": 629,
           "expression": "tableView.headerView?.menu = makeHeaderMenu()"
         }
       ],

@@ -3162,6 +3162,18 @@ missions = ["m-1331afb7", "m-b2532fac"]
     step_kind = "decision"
     chat_session_id = "3931932a-9862-479f-8343-cee4be8d62e1"
 
+  [[mission.task]]
+    id = "t-d4657986"
+    title = "Owner: enable Pathem File Tools for the Extras acceptance run in the test VM"
+    state = "ask"
+    note = "After the coordinator provides a VM window and the signed companion is staged, enable Pathem File Tools in the disposable Pathem VM through Pathem Settings > Extensions > Manage System Extensions. Approving lets the test run its column, context-menu and command-palette checks. Deferring leaves the signed packages ready for a later window.\n\n```options\nEnable File Tools in the scheduled VM\nDefer Extras approval\n```"
+    asked = "2026-12-03T01:56:44Z"
+    chat_session = "codex@44d50236-7ffb-445f-9ee6-cda3e1a8340d"
+    anchor = "latest"
+    anchor_note = "unsupported_agent"
+    step_kind = "decision"
+    chat_session_id = "01a0db56-78d4-7b91-aa10-51de8c919fe1"
+
   [[mission.comment]]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
@@ -3205,6 +3217,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "The prior signed host contained pathem-ext-launch. The rebuilt signed host omits it and passed all local distribution-shape and CLI checks. ExtensionKit is the only active extension path. Existing extension files on disk are untouched. The macOS 15 VM row stays open."
     at = "2026-12-02T17:20:32Z"
+
+  [[mission.comment]]
+    text = "List consumes the signed File Tools columns in folder batches of up to 128; values stay aligned around unavailable inputs and the columns leave listing sort unchanged. File placements and palette use the same command dispatcher. A planted index remap failed and the restored host suite passed 4/4; a Developer ID fixture satisfied the signing requirement and an ad hoc fixture with the same ID was refused. Native VM controls and approval still pending."
+    at = "2026-12-03T01:58:32Z"
 
 [[mission]]
   id = "m-ca4b53bc"

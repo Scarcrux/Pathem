@@ -18,15 +18,64 @@ public enum ExtensionKitHost {
 
     public static func invoke(
         _ request: ExtensionKitProtocol.Request, on identity: AppExtensionIdentity,
-        selectedFiles: [URL] = []
+        selectedFiles: [URL] = [], requireFileTools: Bool = false
     ) async throws -> ExtensionKitProtocol.Reply {
         try Task.checkCancellation()
-        let bytes = try JSONEncoder().encode(request)
-        _ = try ExtensionKitProtocol.decodeRequest(bytes)
         guard identity.extensionPointIdentifier == ExtensionKitProtocol.pointIdentifier else {
             throw HostError.unexpectedExtensionPoint
         }
         let files = try openSelection(selectedFiles, for: request.operation)
+        return try await exchange(
+            request, on: identity, files: files, requireFileTools: requireFileTools)
+    }
+
+    public static let fileToolsID = "com.scarcrux.pathem.extras.file-tools"
+    private static let fileToolsRequirement =
+        "anchor apple generic and identifier \"com.scarcrux.pathem.extras.file-tools\" "
+        + "and certificate leaf[subject.OU] = \"K466Z7J2AS\""
+
+    /// Open candidates independently so an unreadable row does not poison a whole batch.
+    public static func fileToolsColumn(
+        _ handler: String, on identity: AppExtensionIdentity, urls: [URL]
+    ) async throws -> [JSONValue] {
+        guard identity.bundleIdentifier == fileToolsID,
+            identity.extensionPointIdentifier == ExtensionKitProtocol.pointIdentifier,
+            urls.count <= ExtensionKitProtocol.maximumColumnBatch
+        else { throw HostError.invalidFileSelection }
+        return try await columnBatch(urls, handler: handler) { request, files in
+            try await exchange(request, on: identity, files: files, requireFileTools: true).result
+        }
+    }
+
+    static func columnBatch(
+        _ urls: [URL], handler: String,
+        send: (ExtensionKitProtocol.Request, [FileHandle]) async throws ->
+            ExtensionKitProtocol.Result
+    ) async throws -> [JSONValue] {
+        try Task.checkCancellation()
+        let available = urls.enumerated().compactMap { index, url -> (Int, FileHandle)? in
+            guard
+                let handle = try? openSelection([url], for: .column(handler: handler, fileCount: 1))
+                    .first
+            else { return nil }
+            return (index, handle)
+        }
+        var values = [JSONValue](repeating: .null, count: urls.count)
+        guard !available.isEmpty else { return values }
+        let reply = try await send(
+            .init(.column(handler: handler, fileCount: available.count)), available.map { $0.1 })
+        if case .column(let computed) = reply {
+            for (entry, value) in zip(available, computed) { values[entry.0] = value }
+        }
+        return values
+    }
+
+    private static func exchange(
+        _ request: ExtensionKitProtocol.Request, on identity: AppExtensionIdentity,
+        files: [FileHandle], requireFileTools: Bool
+    ) async throws -> ExtensionKitProtocol.Reply {
+        let bytes = try JSONEncoder().encode(request)
+        _ = try ExtensionKitProtocol.decodeRequest(bytes)
 
         // LaunchServices owns approval and process creation. A timeout also covers a
         // launch that never returns, so the caller can abandon the request.
@@ -40,6 +89,9 @@ public enum ExtensionKitHost {
                     let connection = try process.makeXPCConnection()
                     defer { connection.invalidate() }
                     connection.remoteObjectInterface = makeInterface()
+                    if requireFileTools {
+                        connection.setCodeSigningRequirement(fileToolsRequirement)
+                    }
                     connection.resume()
                     try Task.checkCancellation()
                     let data = try await boundedReply { finish in

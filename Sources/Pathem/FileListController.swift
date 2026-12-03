@@ -301,6 +301,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             .textField?.stringValue
     }
     #endif
+    private let extrasColumns = ExtrasColumns()
     private var extendedGeneration = 0
     private let localMetadataGen = GenerationBox()
     private var localMetadataGeneration = 0
@@ -319,6 +320,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             _ = sizeGen.bump()
             folderSizeCache.removeAll(keepingCapacity: true)
             forcedSizePaths.removeAll()
+            refreshExtrasColumns()
         }
     }
     /// Git state per absolute path (set by the pane after an off-main `git status`).
@@ -334,7 +336,10 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     /// The folder these rows live in, so a dragged row maps to a file URL. nil
     /// while showing search results, which disables drag.
     var directoryURL: URL? {
-        didSet { directoryPath = directoryURL?.path }  // cached so cell keys avoid URL building
+        didSet {
+            directoryPath = directoryURL?.path  // cached so cell keys avoid URL building
+            if oldValue != directoryURL { extrasColumns.clear() }
+        }
     }
     /// `directoryURL.path`, cached so per-cell cache lookups don't rebuild it.
     private var directoryPath: String?
@@ -572,6 +577,10 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     override init() {
         super.init()
         configure()
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(syncExtrasColumns), name: ExtrasContributions.changed,
+            object: nil)
+        syncExtrasColumns()
         ThemeManager.shared.onChange(owner: self) { [weak self] in self?.refreshIcons() }
     }
 
@@ -1800,7 +1809,12 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
                 "columns.metadataHint",
                 "Blank when the file or its provider does not supply this metadata.")
         case .none:
-            break
+            if id.rawValue.hasPrefix("extras.") {
+                let handler = String(id.rawValue.dropFirst("extras.".count))
+                cell.textField?.stringValue = extrasColumns.value(
+                    handler: handler, name: entry.name)
+                cell.toolTip = cell.textField?.stringValue
+            }
         }
         return cell
     }
@@ -1886,6 +1900,13 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
             item.representedObject = column.rawValue
             menu.addItem(item)
         }
+        for column in tableView.tableColumns where column.identifier.rawValue.hasPrefix("extras.") {
+            let item = NSMenuItem(
+                title: column.title, action: #selector(toggleColumn(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = column.identifier.rawValue
+            menu.addItem(item)
+        }
         return menu
     }
 
@@ -1895,7 +1916,9 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         else { return }
         column.isHidden.toggle()
         // Showing a metadata column needs its values computed; hiding one lets the pass stop.
-        if Column(rawValue: id)?.isExtended == true { refreshExtendedColumnsAsync() }
+        if Column(rawValue: id)?.isExtended == true || id.hasPrefix("extras.") {
+            refreshExtendedColumnsAsync()
+        }
         rememberColumns()
     }
 
@@ -2407,6 +2430,7 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
     /// Compute the visible metadata columns off-main, then cache and redraw. Skips entirely
     /// when none are shown (the common case), so it costs nothing by default.
     func refreshExtendedColumnsAsync() {
+        refreshExtrasColumns()
         extendedGeneration += 1
         extendedInfo.removeAll(keepingCapacity: true)
         pendingExtendedReads.removeAll(keepingCapacity: true)
@@ -2415,6 +2439,52 @@ final class FileListController: NSObject, NSTableViewDataSource, NSTableViewDele
         DispatchQueue.main.async { [weak self] in
             guard let self, self.extendedGeneration == generation else { return }
             self.reloadExtendedAppearance()
+        }
+    }
+
+    @objc private func syncExtrasColumns() {
+        let available = ExtrasContributions.columns
+        let ids = Set(available.map { ExtrasContributions.identifier($0.handler) })
+        for column in tableView.tableColumns
+        where column.identifier.rawValue.hasPrefix("extras.")
+            && !ids.contains(column.identifier.rawValue)
+        {
+            tableView.removeTableColumn(column)
+        }
+        if !ids.isEmpty {
+            for contribution in available {
+                let id = NSUserInterfaceItemIdentifier(
+                    ExtrasContributions.identifier(contribution.handler))
+                guard tableView.tableColumn(withIdentifier: id) == nil else { continue }
+                let column = NSTableColumn(identifier: id)
+                column.title = contribution.title
+                column.width = 150
+                column.isHidden = !(deliveredViewOptions?.columns?.contains(id.rawValue) ?? false)
+                tableView.addTableColumn(column)
+            }
+        }
+        tableView.headerView?.menu = makeHeaderMenu()
+        refreshExtrasColumns()
+    }
+
+    private func refreshExtrasColumns() {
+        let handlers = ExtrasContributions.columns.map(\.handler).filter {
+            tableView.tableColumn(withIdentifier: .init(ExtrasContributions.identifier($0)))?
+                .isHidden == false
+        }
+        extrasColumns.refresh(
+            folder: allowsLocalMetadata ? directoryURL : nil, entries: entries, handlers: handlers
+        ) { [weak self] in
+            guard let self, !handlers.isEmpty else { return }
+            let visible = tableView.rows(in: tableView.visibleRect)
+            guard visible.location != NSNotFound, visible.length > 0 else { return }
+            let columns = IndexSet(
+                tableView.tableColumns.indices.filter {
+                    tableView.tableColumns[$0].identifier.rawValue.hasPrefix("extras.")
+                })
+            tableView.reloadData(
+                forRowIndexes: IndexSet(integersIn: visible.location..<NSMaxRange(visible)),
+                columnIndexes: columns)
         }
     }
 
