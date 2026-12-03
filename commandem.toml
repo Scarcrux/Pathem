@@ -2868,7 +2868,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
 [[mission]]
   id = "m-69a3fc7c"
   title = "Reclaim Space: make Cleanup better than macOS Storage for power users"
-  status = "now"
+  status = "done"
   note = "Owner-approved design 2026-11-12 after asking whether Cleanup beats the built-in Storage screen (it did not: no breakdown, 9.5 min scan, flat list). Evidence on the owner's disk: reclaimable space sits in a few dozen known places (Rust cargo-targets 162 GB, Hugging Face models 70 GB, go-build 47 GB, DerivedData 24 GB, npm 20 GB, simulators 19 GB) that macOS files under Documents/System Data. Design: (1) curated catalog of known places sized directly, each with a plain consequence (rebuilds automatically / re-downloads / review); (2) project build folders with staleness; (3) deep scan (large/old/duplicates) only on request; (4) a real window with a summary bar; (5) hand Photos/iCloud/apps to System Storage and 'where did my space go' to Size Browser. Owner chose: Trash by default plus 'Delete now' for the rebuilds tier only."
   issue = 0
 
@@ -2925,10 +2925,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Focused Reclaim Space m72: original 190/238 showed geometry and ambiguous stacks. Anchor detail content to the real box container, hide idle empty labels and set fill distribution. The next run cleared ambiguity and exposed an unlabeled checkbox. Give each checkbox its row title for hover and accessibility. Final native 238/238, zero failed pairs, with owned files and scratch configuration preserved. The focused run mounts the unselected detail pane."
     at = "2026-11-24T04:56:06Z"
 
+  [[mission.comment]]
+    text = "Closed 2026-12-03: all five tasks were already done; the Mission was still marked now."
+    at = "2026-12-03T16:11:15Z"
+
 [[mission]]
   id = "m-b4ebb9d9"
   title = "Folder sizes: cancellable walk, bounded threads, exclude list"
-  status = "now"
+  status = "done"
   note = "Trigger: 2026-11-13, Finder sat at about 119% CPU because \"Calculate all sizes\" was on by default and it kept walking ~/Library (Go build cache, simulator devices); owner asked whether Pathem has the same problem. Evidence (code read, not run): FileListController.refreshFolderSizesAsync checks its generation only between folders, so DirectorySize.total cannot be cancelled mid-walk; each walk uses concurrentPerform over every core and up to 6 folders are walked at once; there is no exclude list. What already holds: the option is off by default and sizes are cached on disk by folder mtime. Change: (1) a cancel flag checked per directory inside ParallelWalk, honoured on navigate-away and on switching the option off; (2) one shared cap on total walker threads across folders, at utility QoS; (3) an exclude list in Settings (paths and name patterns such as ~/Library/Caches and node_modules) whose folders show a dash with a tooltip saying why. Tests seen red first for each; measure CPU and time on a large tree before and after. Confidence: mechanisms read from source, effect unmeasured."
   issue = 0
   estimate = "M"
@@ -2953,6 +2957,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Folder size UI verified: the scratch smoke shows a dash and reason with the skip enabled, Calculate Size appears for that folder and disappears after it shows 4 KB, and the skip-off control calculates automatically. The 463 × 584 offscreen General Settings render shows the checkbox, Also skip field and help text without clipping. This closes the queued visual check; the roadmap performance measurement remains separate."
     at = "2026-11-24T01:20:39Z"
+
+  [[mission.comment]]
+    text = "Closed 2026-12-03: its task was done and the folder-size UI verified; the Mission was still marked now."
+    at = "2026-12-03T16:11:16Z"
 
 [[mission]]
   id = "m-d5f4b409"
@@ -3242,6 +3250,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   status = "now"
   note = "Continue the nine-column handoff with isolated metadata reads, bounded AVFoundation fallbacks, and sort progress. Qualify the frozen Name column separately."
   issue = 0
+
+  [[mission.task]]
+    id = "t-d1f0aa76"
+    title = "Frozen Name column: keep the Name column pinned during horizontal scroll in List view. Earlier attempt failed because overriding frameOfCell alone does not move the AppKit cell on relayout; find a mechanism that does, red-first with a planted-unpin control, verified in the VM"
 
   [[mission.comment]]
     text = "Offscreen AppKit control: at horizontal offset 110, overriding the table cell rectangle returned x=126 while the actual Name view remained at x=16. Moving the actual cell shifted its frame at offset 240, with selection, editing and header behavior still unqualified. Keep this separate from the metadata column work."
