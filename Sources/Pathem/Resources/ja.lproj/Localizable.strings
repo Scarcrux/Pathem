@@ -2202,3 +2202,10 @@
 "ext.manageSystem" = "システム拡張機能を管理…";
 "ext.checking" = "接続を確認中…";
 "ext.connected" = "接続済み";
+
+"ext.approve" = "サードパーティの機能拡張を承認";
+"ext.disabled" = "無効";
+"ext.master" = "機能拡張を使用";
+"ext.needsApproval" = "未接続：このサードパーティの機能拡張を使用するには承認してください";
+"ext.reenable" = "再度有効にする";
+"ext.revoke" = "承認を取り消す";

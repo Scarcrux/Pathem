@@ -2202,3 +2202,10 @@
 "ext.manageSystem" = "Gestisci estensioni di sistema…";
 "ext.checking" = "Verifica della connessione…";
 "ext.connected" = "Connessa";
+
+"ext.approve" = "Autorizza estensione di terze parti";
+"ext.disabled" = "Disattivata";
+"ext.master" = "Usa le estensioni";
+"ext.needsApproval" = "Non connessa: autorizza questa estensione di terze parti per usarla";
+"ext.reenable" = "Riattiva";
+"ext.revoke" = "Revoca autorizzazione";

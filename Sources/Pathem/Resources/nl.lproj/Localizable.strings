@@ -2202,3 +2202,10 @@
 "ext.manageSystem" = "Systeemextensies beheren…";
 "ext.checking" = "Verbinding controleren…";
 "ext.connected" = "Verbonden";
+
+"ext.approve" = "Extensie van derden goedkeuren";
+"ext.disabled" = "Uitgeschakeld";
+"ext.master" = "Extensies gebruiken";
+"ext.needsApproval" = "Niet verbonden: keur deze extensie van derden goed om deze te gebruiken";
+"ext.reenable" = "Weer inschakelen";
+"ext.revoke" = "Goedkeuring intrekken";

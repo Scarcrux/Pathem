@@ -5,6 +5,7 @@ import PathemEngine
 @MainActor
 enum ExtensionKitStatus {
     static let changed = Notification.Name("PathemExtensionKitStatusChanged")
+    static let policyChanged = Notification.Name("PathemExtensionPolicyChanged")
     private(set) static var entries: [String: String] = [:]
     private(set) static var discoveryFailure: String?
 
@@ -40,6 +41,11 @@ final class ExtensionKitSettings: NSStackView {
         orientation = .vertical
         alignment = .leading
         spacing = 8
+        let master = NSButton(
+            checkboxWithTitle: L("ext.master", "Use extensions"), target: self,
+            action: #selector(toggleMaster(_:)))
+        master.state = AppExtensions.enabled ? .on : .off
+        addArrangedSubview(master)
         let manage = NSButton(
             title: L("ext.manageSystem", "Manage System Extensions…"), target: self,
             action: #selector(manageExtensions))
@@ -54,6 +60,22 @@ final class ExtensionKitSettings: NSStackView {
     }
 
     required init?(coder: NSCoder) { nil }
+
+    @objc private func toggleMaster(_ sender: NSButton) {
+        AppExtensions.setEnabled(sender.state == .on)
+        NotificationCenter.default.post(name: ExtensionKitStatus.policyChanged, object: nil)
+    }
+
+    @objc private func policyAction(_ sender: NSButton) {
+        guard let id = sender.identifier?.rawValue else { return }
+        switch ExtensionPolicy.shared.decide(id) {
+        case .needsApproval: ExtensionPolicy.shared.approve(id)
+        case .disabled: ExtensionPolicy.shared.reenable(id)
+        case .connect(let requirement):
+            if requirement == nil { ExtensionPolicy.shared.revoke(id) }
+        }
+        NotificationCenter.default.post(name: ExtensionKitStatus.policyChanged, object: nil)
+    }
 
     @objc private func manageExtensions() {
         guard let presenter = window?.contentViewController else { return }
@@ -71,8 +93,24 @@ final class ExtensionKitSettings: NSStackView {
         for id in ExtensionKitStatus.entries.keys.sorted() {
             if let detail = ExtensionKitStatus.entries[id] {
                 addStatus(id + " · " + detail)
+                addPolicyButton(for: id)
             }
         }
+    }
+
+    private func addPolicyButton(for id: String) {
+        let title: String
+        switch ExtensionPolicy.shared.decide(id) {
+        case .needsApproval: title = L("ext.approve", "Approve third-party extension")
+        case .disabled: title = L("ext.reenable", "Turn back on")
+        case .connect(let requirement):
+            guard requirement == nil else { return }
+            title = L("ext.revoke", "Revoke approval")
+        }
+        let button = NSButton(title: title, target: self, action: #selector(policyAction(_:)))
+        button.identifier = NSUserInterfaceItemIdentifier(id)
+        button.bezelStyle = .rounded
+        report.addArrangedSubview(button)
     }
 
     private func addStatus(_ text: String) {

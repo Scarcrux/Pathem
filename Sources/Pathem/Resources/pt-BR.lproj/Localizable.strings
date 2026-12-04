@@ -2202,3 +2202,10 @@
 "ext.manageSystem" = "Gerenciar extensões do sistema…";
 "ext.checking" = "Verificando a conexão…";
 "ext.connected" = "Conectada";
+
+"ext.approve" = "Aprovar extensão de terceiros";
+"ext.disabled" = "Desativada";
+"ext.master" = "Usar extensões";
+"ext.needsApproval" = "Não conectada: aprove esta extensão de terceiros para usá-la";
+"ext.reenable" = "Reativar";
+"ext.revoke" = "Revogar aprovação";

@@ -8,8 +8,19 @@ private let extensionKitLog = Logger(subsystem: "com.scarcrux.pathem", category:
 @MainActor
 extension BrowserViewController {
     func startExtensionKitDiscovery() {
+        if !observesExtensionKitPolicy {
+            observesExtensionKitPolicy = true
+            NotificationCenter.default.addObserver(
+                self, selector: #selector(extensionKitPolicyChanged),
+                name: ExtensionKitStatus.policyChanged, object: nil)
+        }
         extensionKitDiscovery?.cancel()
-        guard AppExtensions.enabled else { return }
+        extensionKitDiscovery = nil
+        removeExtensionKitCommands()
+        guard AppExtensions.enabled else {
+            ExtrasContributions.update(nil)
+            return
+        }
         extensionKitDiscovery = Task { [weak self] in
             do {
                 for await identities in try ExtensionKitHost.enabledExtensions() {
@@ -22,11 +33,28 @@ extension BrowserViewController {
                         ExtrasContributions.update(nil)
                     }
                     for identity in identities {
+                        let policy = ExtensionPolicy.shared
+                        let requirement: String?
+                        switch policy.decide(identity.bundleIdentifier) {
+                        case .connect(let pinned): requirement = pinned
+                        case .needsApproval:
+                            ExtrasContributions.clearIfFileTools(identity)
+                            ExtensionKitStatus.report(
+                                identity.bundleIdentifier,
+                                detail: L(
+                                    "ext.needsApproval",
+                                    "Not connected: approve this third-party extension to use it"))
+                            continue
+                        case .disabled(let reason):
+                            ExtrasContributions.clearIfFileTools(identity)
+                            ExtensionKitStatus.report(
+                                identity.bundleIdentifier,
+                                detail: L("ext.disabled", "Turned off") + ": " + reason)
+                            continue
+                        }
                         do {
                             let reply = try await ExtensionKitHost.invoke(
-                                .init(.hello), on: identity,
-                                requireFileTools: identity.bundleIdentifier
-                                    == ExtensionKitHost.fileToolsID)
+                                .init(.hello), on: identity, requirement: requirement)
                             guard !Task.isCancelled, let self else { return }
                             switch reply.result {
                             case .hello(let contributions):
@@ -74,6 +102,10 @@ extension BrowserViewController {
         }
     }
 
+    @objc private func extensionKitPolicyChanged() {
+        startExtensionKitDiscovery()
+    }
+
     private func removeExtensionKitCommands() {
         for id in commands.all.map(\.id) where id.hasPrefix("ext.kit.") {
             commands.unregister(id)
@@ -103,6 +135,10 @@ extension BrowserViewController {
     ) {
         Task { @MainActor [weak self] in
             do {
+                guard AppExtensions.enabled,
+                    case .connect(let requirement) = ExtensionPolicy.shared.decide(
+                        identity.bundleIdentifier)
+                else { return }
                 let isExtras =
                     identity.bundleIdentifier == ExtensionKitHost.fileToolsID
                 var arguments: [String: JSONValue] = [:]
@@ -111,7 +147,8 @@ extension BrowserViewController {
                 }
                 let reply = try await ExtensionKitHost.invoke(
                     .init(.command(handler: item.handler, arguments: arguments)),
-                    on: identity, selectedFiles: urls, requireFileTools: isExtras)
+                    on: identity, selectedFiles: urls,
+                    requirement: requirement)
                 switch reply.result {
                 case .command(let result):
                     if isExtras && item.handler == "markdown",

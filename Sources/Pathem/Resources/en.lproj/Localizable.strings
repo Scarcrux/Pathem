@@ -2244,3 +2244,10 @@
 "ext.manageSystem" = "Manage System Extensions…";
 "ext.checking" = "Checking connection…";
 "ext.connected" = "Connected";
+
+"ext.approve" = "Approve third-party extension";
+"ext.disabled" = "Turned off";
+"ext.master" = "Use extensions";
+"ext.needsApproval" = "Not connected: approve this third-party extension to use it";
+"ext.reenable" = "Turn back on";
+"ext.revoke" = "Revoke approval";
