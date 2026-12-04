@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 
 /// Compress and extract archives by shelling OUT OF PROCESS to the BSD-licensed
@@ -37,6 +38,68 @@ public enum Archiver {
             return .libarchive
         }
         return nil
+    }
+
+    /// Build privately, then publish under the first free name. The kernel reserves
+    /// the name at publication, so another window or process can race without data loss.
+    public static func compressKeepingBoth(
+        _ urls: [URL], to preferred: URL, sevenZip: Bool = false
+    ) async throws -> URL {
+        let directory = preferred.deletingLastPathComponent()
+        let staging = try makeStaging(in: directory)
+        defer { try? FileManager.default.removeItem(at: staging) }
+        let output = staging.appendingPathComponent("output.\(preferred.pathExtension)")
+        if sevenZip {
+            try await compress7z(urls, to: output)
+        } else {
+            try await compress(urls, to: output)
+        }
+        return try publishKeepingBoth(output, to: preferred)
+    }
+
+    /// Publish extracted top-level entries independently. An existing directory is
+    /// preserved as a whole, with the extracted directory receiving a separate name.
+    public static func extractHere(_ archive: URL, in directory: URL) async throws {
+        let staging = try makeStaging(in: directory)
+        defer { try? FileManager.default.removeItem(at: staging) }
+        try await extract(archive, to: staging)
+        let entries = try FileManager.default.contentsOfDirectory(
+            at: staging, includingPropertiesForKeys: nil)
+        try Task.checkCancellation()
+        for entry in entries {
+            _ = try publishKeepingBoth(
+                entry, to: directory.appendingPathComponent(entry.lastPathComponent))
+        }
+    }
+
+    private static func makeStaging(in directory: URL) throws -> URL {
+        let staging = directory.appendingPathComponent(
+            ".pathem-archive-\(UUID().uuidString)", isDirectory: true)
+        guard mkdir(staging.path, 0o700) == 0 else { throw publicationError(errno) }
+        return staging
+    }
+
+    private static func publishKeepingBoth(_ item: URL, to preferred: URL) throws -> URL {
+        var candidate = preferred
+        var suffix = 2
+        let ext = preferred.pathExtension
+        let stem = preferred.deletingPathExtension().lastPathComponent
+        let parent = preferred.deletingLastPathComponent()
+        while true {
+            try Task.checkCancellation()
+            if renamex_np(item.path, candidate.path, UInt32(RENAME_EXCL)) == 0 {
+                return candidate
+            }
+            let code = errno
+            guard code == EEXIST else { throw publicationError(code) }
+            let name = ext.isEmpty ? "\(stem) \(suffix)" : "\(stem) \(suffix).\(ext)"
+            candidate = parent.appendingPathComponent(name)
+            suffix += 1
+        }
+    }
+
+    private static func publicationError(_ code: Int32) -> POSIXError {
+        POSIXError(POSIXErrorCode(rawValue: code) ?? .EIO)
     }
 
     /// Zip the given items (which must share a parent folder) into `destination`.
