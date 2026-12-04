@@ -289,7 +289,7 @@
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/TransferQueueController.swift:79:18:NSWindow"
+        "Sources/Pathem/TransferQueueController.swift:83:18:NSWindow"
       ],
       "reason": "Registered transfers command invokes TransferQueueController.showWindow; that method has its own physical window row. Both paths retained."
     },
@@ -559,14 +559,14 @@
       "reason": "Plain app-plus-leftovers confirmation; FileOperations.trash and registered undo. Runtime fixture: 255-character app name plus twelve 255-character leftover names/count/size.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+ItemCreation.swift:293:30:presentSheet": {
+    "Sources/Pathem/BrowserViewController+ItemCreation.swift:294:30:presentSheet": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+ItemCreation.swift:436:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+ItemCreation.swift:437:21:NSAlert"
       ],
       "reason": "Shortcut-selection popup accessory. Shortcut actions are external and arbitrary; cancel only, no real shortcut execution.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
@@ -727,14 +727,14 @@
       "reason": "Secure password field and Keychain checkbox accessory. Cancel only; no credentials, Keychain or connection access.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:262:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:281:9:beginSheetModal": {
       "class": "B",
       "kind": "alert",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:256:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:275:21:NSAlert"
       ],
       "reason": "Runtime verb/count and first eight filename/error pairs, plain report. Fixture: eight 255-character names with permission errors. No provider access.",
       "coverage_status": "Source reviewed only; not part of the ten-alert Unit 1 sample. Native structural coverage deferred to Unit 2."
@@ -762,14 +762,14 @@
       "reason": "RenameDialogController factory owns the name field and optional suggestion accessory; presentSheet caller retains provenance. One of the three Unit 1 sample kinds.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+Rename.swift:100:25:presentSheet": {
+    "Sources/Pathem/BrowserViewController+Rename.swift:104:25:presentSheet": {
       "class": "B",
       "kind": "alert",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+Rename.swift:91:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+Rename.swift:95:21:NSAlert"
       ],
       "reason": "Plain NSAlert text with at most two standard buttons. Static localized strings. Cancel the sample; do not rename an owner file.",
       "sample": {
@@ -1068,7 +1068,7 @@
         "scope": "Return confirms the explicit irreversible action; no production change."
       }
     },
-    "Sources/Pathem/BrowserViewController+TrashLedger.swift:257:32:ask": {
+    "Sources/Pathem/BrowserViewController+TrashLedger.swift:264:32:ask": {
       "class": "A",
       "kind": "popover",
       "custom_content": true,
@@ -1146,26 +1146,26 @@
       "reason": "Workspace-selection popup accessory; Open restores tabs. Cancel without changing the browser.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController.swift:1049:28:presentSheet": {
+    "Sources/Pathem/BrowserViewController.swift:1079:28:presentSheet": {
       "class": "B",
       "kind": "alert",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController.swift:1037:24:NSAlert"
+        "Sources/Pathem/BrowserViewController.swift:1067:24:NSAlert"
       ],
       "reason": "Plain reset-result report and Quit. Runtime fixture: both removal summary and Finder-restored suffix. Build text only; never run reset or terminate the owner app.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController.swift:1013:30:presentSheet": {
+    "Sources/Pathem/BrowserViewController.swift:1043:30:presentSheet": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": true,
       "default_destructive_intended": true,
       "builders": [
-        "Sources/Pathem/BrowserViewController.swift:1172:21:NSAlert"
+        "Sources/Pathem/BrowserViewController.swift:1202:21:NSAlert"
       ],
       "reason": "Keep-data checkbox accessory; default Continue and Quit can remove config/Keychain entries and restore folder handler. Permanent destructive class. Cancel only; never invoke reset in this harness. Return confirms: intended under the explicit-action rule, applied 2026-11-16, owner informed.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample.",
@@ -2769,25 +2769,25 @@
       ],
       "reason": "Transfer progress, pause and cancellation controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
-    "Sources/Pathem/TransferQueueController.swift:111:9:makeKeyAndOrderFront": {
+    "Sources/Pathem/TransferQueueController.swift:116:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "custom window",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/TransferQueueController.swift:79:18:NSWindow"
+        "Sources/Pathem/TransferQueueController.swift:83:18:NSWindow"
       ],
       "reason": "Transfer queue and operation controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
-    "Sources/Pathem/TransferQueueController.swift:118:9:makeKeyAndOrderFront": {
+    "Sources/Pathem/TransferQueueController.swift:123:9:makeKeyAndOrderFront": {
       "class": "A",
       "kind": "custom window",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/TransferQueueController.swift:79:18:NSWindow"
+        "Sources/Pathem/TransferQueueController.swift:83:18:NSWindow"
       ],
       "reason": "Transfer queue and operation controls. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
