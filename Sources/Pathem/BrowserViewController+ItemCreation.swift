@@ -162,8 +162,12 @@ extension BrowserViewController {
             footprint: paths, undoFootprint: paths
         ) { [weak self] in
             guard let self else { return }
-            FileOperations.undo(moved)  // items back to their original spot in `directory`
+            let undone = FileOperations.undo(moved)  // items back to their original spot in `directory`
             let trash = FileOperations.trash([folderName], in: directory)  // remove the now-empty folder
+            Self.recordActivity(
+                "undo", sources: moved.map(\.destination), destination: directory,
+                completed: undone.performed.count + trash.trashed.count,
+                failures: undone.failures + trash.failures)
             self.reloadBothSides()
             if !trash.failures.isEmpty {
                 self.presentFailures(trash.failures, title: L("bvc.undoFailed", "Undo failed"))
@@ -383,6 +387,9 @@ extension BrowserViewController {
             [weak self] in
             guard let self else { return }
             let result = FileOperations.trash(names, in: directory)
+            Self.recordActivity(
+                "undo", sources: names.map { directory.appendingPathComponent($0) },
+                completed: result.trashed.count, failures: result.failures)
             self.reloadBothSides()
             if !result.failures.isEmpty {
                 self.presentFailures(result.failures, title: L("bvc.undoFailed", "Undo failed"))
@@ -402,6 +409,9 @@ extension BrowserViewController {
             [weak self] in
             guard let self else { return }
             let result = FileOperations.untrash(trashed)
+            Self.recordActivity(
+                "redo", sources: trashed.map(\.trashed),
+                completed: result.restored.count, failures: result.failures)
             self.reloadBothSides()
             if !result.failures.isEmpty {
                 self.presentFailures(result.failures, title: L("bvc.redoFailed", "Redo failed"))

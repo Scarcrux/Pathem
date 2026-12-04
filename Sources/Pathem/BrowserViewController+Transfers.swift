@@ -180,6 +180,9 @@ extension BrowserViewController {
             [weak self] in
             guard let self else { return }
             let result = FileOperations.undo(performed)
+            Self.recordActivity(
+                "undo", sources: performed.map(\.destination),
+                completed: result.performed.count, failures: result.failures)
             self.reloadBothSides()
             if !result.failures.isEmpty {
                 self.presentFailures(result.failures, title: L("bvc.undoFailed", "Undo failed"))
@@ -198,6 +201,9 @@ extension BrowserViewController {
             [weak self] in
             guard let self else { return }
             let result = FileOperations.redo(performed)
+            Self.recordActivity(
+                "redo", sources: performed.map(\.source),
+                completed: result.performed.count, failures: result.failures)
             self.reloadBothSides()
             if !result.failures.isEmpty {
                 self.presentFailures(result.failures, title: L("bvc.redoFailed", "Redo failed"))
