@@ -3280,6 +3280,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-12-03 owner step 68.9 decided (recommended option, via the Admiral): the macOS 15 ExtensionKit acceptance is booked with the coordinator for Thursday Dec 3 at 20:30 EST, one VM for about 30 minutes (clone commandem-sequoia-qa to pathem-sequoia-dev, about 15 minutes of the owner's clicks in a visible window, then the headless acceptance run). Fallback slot: 21:30."
     at = "2026-12-04T00:48:43Z"
 
+  [[mission.comment]]
+    text = "2026-12-03 19:55: the 20:30 macOS 15 window is postponed by the coordinator because the disk is nearly full (about 14 GiB free); the pathem-sequoia-dev clone would need tens of GB. It will be rebooked once the owner frees space."
+    at = "2026-12-04T01:15:51Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
