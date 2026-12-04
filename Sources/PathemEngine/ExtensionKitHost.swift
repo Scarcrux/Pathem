@@ -9,6 +9,7 @@ public enum ExtensionKitHost {
         case timedOut
         case unexpectedExtensionPoint
         case invalidFileSelection
+        case disabledByContainment(String)
     }
 
     public static func enabledExtensions() throws -> AppExtensionIdentity.Identities {
@@ -18,7 +19,7 @@ public enum ExtensionKitHost {
 
     public static func invoke(
         _ request: ExtensionKitProtocol.Request, on identity: AppExtensionIdentity,
-        selectedFiles: [URL] = [], requireFileTools: Bool = false
+        selectedFiles: [URL] = [], requirement: String? = nil
     ) async throws -> ExtensionKitProtocol.Reply {
         try Task.checkCancellation()
         guard identity.extensionPointIdentifier == ExtensionKitProtocol.pointIdentifier else {
@@ -26,11 +27,11 @@ public enum ExtensionKitHost {
         }
         let files = try openSelection(selectedFiles, for: request.operation)
         return try await exchange(
-            request, on: identity, files: files, requireFileTools: requireFileTools)
+            request, on: identity, files: files, requirement: requirement)
     }
 
     public static let fileToolsID = "com.scarcrux.pathem.extras.file-tools"
-    static let fileToolsRequirement =
+    public static let fileToolsRequirement =
         "anchor apple generic and identifier \"com.scarcrux.pathem.extras.file-tools\" "
         + "and certificate leaf[subject.OU] = \"K466Z7J2AS\""
 
@@ -43,7 +44,9 @@ public enum ExtensionKitHost {
             urls.count <= ExtensionKitProtocol.maximumColumnBatch
         else { throw HostError.invalidFileSelection }
         return try await columnBatch(urls, handler: handler) { request, files in
-            try await exchange(request, on: identity, files: files, requireFileTools: true).result
+            try await exchange(
+                request, on: identity, files: files, requirement: fileToolsRequirement
+            ).result
         }
     }
 
@@ -72,7 +75,17 @@ public enum ExtensionKitHost {
 
     private static func exchange(
         _ request: ExtensionKitProtocol.Request, on identity: AppExtensionIdentity,
-        files: [FileHandle], requireFileTools: Bool
+        files: [FileHandle], requirement: String?
+    ) async throws -> ExtensionKitProtocol.Reply {
+        try await ExtensionPolicy.shared.guarded(identity.bundleIdentifier) {
+            try await exchangeUnguarded(
+                request, on: identity, files: files, requirement: requirement)
+        }
+    }
+
+    private static func exchangeUnguarded(
+        _ request: ExtensionKitProtocol.Request, on identity: AppExtensionIdentity,
+        files: [FileHandle], requirement: String?
     ) async throws -> ExtensionKitProtocol.Reply {
         let bytes = try JSONEncoder().encode(request)
         _ = try ExtensionKitProtocol.decodeRequest(bytes)
@@ -114,7 +127,7 @@ public enum ExtensionKitHost {
                     var isHello = false
                     if case .hello = request.operation { isHello = true }
                     var data: Data
-                    if requireFileTools {
+                    if let requirement {
                         let hello =
                             isHello
                             ? bytes
@@ -122,7 +135,7 @@ public enum ExtensionKitHost {
                                 ExtensionKitProtocol.Request(.hello))
                         let first = try await send(hello, isHello ? files : [])
                         try PeerCodeSigning.verify(
-                            pid: connection.processIdentifier, requirement: fileToolsRequirement)
+                            pid: connection.processIdentifier, requirement: requirement)
                         data = isHello ? first : try await send(bytes, files)
                     } else {
                         data = try await send(bytes, files)

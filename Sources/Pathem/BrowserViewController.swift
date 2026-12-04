@@ -1189,6 +1189,7 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
 
     var terminalFollowsFolder: Bool { terminalFollows }
 
+    var observesExtensionKitPolicy = false
     var extensionKitDiscovery: Task<Void, Never>?
     deinit { extensionKitDiscovery?.cancel() }
 

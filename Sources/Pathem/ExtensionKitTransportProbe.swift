@@ -64,7 +64,8 @@ enum ExtensionKitTransportProbe {
             }) {
                 do {
                     _ = try await ExtensionKitHost.invoke(
-                        .init(.hello), on: other, requireFileTools: true)
+                        .init(.hello), on: other, requirement: ExtensionKitHost.fileToolsRequirement
+                    )
                     throw ProbeError.mismatchedPeerAccepted
                 } catch let failure as PeerCodeSigning.Failure {
                     print("EXTKIT: mismatched peer \(other.bundleIdentifier) refused: \(failure)")
@@ -78,7 +79,7 @@ enum ExtensionKitTransportProbe {
                 })
             else { continue }
             let hello = try await ExtensionKitHost.invoke(
-                .init(.hello), on: identity, requireFileTools: true)
+                .init(.hello), on: identity, requirement: ExtensionKitHost.fileToolsRequirement)
             guard case .hello = hello.result else { throw ProbeError.handshake }
             print("EXTKIT: File Tools handshake accepted")
             let sha = try await ExtensionKitHost.fileToolsColumn(
@@ -99,7 +100,8 @@ enum ExtensionKitTransportProbe {
                     .command(
                         handler: "markdown",
                         arguments: ["urls": .array([.string(text.absoluteString)])])),
-                on: identity, selectedFiles: [text], requireFileTools: true)
+                on: identity, selectedFiles: [text],
+                requirement: ExtensionKitHost.fileToolsRequirement)
             print("EXTKIT: markdown \(md.result)")
             guard case .command(let value) = md.result,
                 value.stringValue == "[sha256.txt](<\(text.absoluteString)>)"
