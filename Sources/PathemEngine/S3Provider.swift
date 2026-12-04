@@ -44,7 +44,11 @@ public struct S3Provider: RemoteProvider {
     ) async throws {
         try require(connection)
         let (_, status, err) = try await run(
-            connection, password, ["-T", localFile.path, Self.objectURL(connection, remotePath)])
+            connection, password,
+            [
+                "-T", localFile.path, "-H", "If-None-Match: *",
+                Self.objectURL(connection, remotePath),
+            ])
         guard status == 0 else { throw RemoteError.curl(code: status, message: err) }
     }
 
@@ -79,13 +83,33 @@ public struct S3Provider: RemoteProvider {
         // S3 has no move: copy then delete the source.
         let (fromBucket, fromKey) = Self.split(from)
         let copySource = "/\(Self.seg(fromBucket))/\(Self.encodeKey(fromKey))"
-        let (_, copyStatus, copyErr) = try await run(
+        let (copyReply, copyStatus, copyErr) = try await run(
             connection, password,
-            ["-X", "PUT", "-H", "x-amz-copy-source: \(copySource)", Self.objectURL(connection, to)])
+            [
+                "-X", "PUT", "-H", "x-amz-copy-source: \(copySource)", "-H", "If-None-Match: *",
+                Self.objectURL(connection, to),
+            ])
         guard copyStatus == 0 else { throw RemoteError.curl(code: copyStatus, message: copyErr) }
+        try Self.requireCompletedCopy(copyReply)
+        try Task.checkCancellation()
         let (_, delStatus, delErr) = try await run(
             connection, password, ["-X", "DELETE", Self.objectURL(connection, from)])
         guard delStatus == 0 else { throw RemoteError.curl(code: delStatus, message: delErr) }
+    }
+
+    static func requireCompletedCopy(_ reply: Data) throws {
+        // CopyObject can return HTTP 200 with an embedded error. Keep the source
+        // unless the response positively identifies a completed copy.
+        guard
+            let root = try? XMLDocument(data: reply, options: [.nodeLoadExternalEntitiesNever])
+                .rootElement(),
+            root.localName == "CopyObjectResult",
+            root.children?.contains(where: {
+                $0.localName == "ETag" && !($0.stringValue ?? "").isEmpty
+            }) == true
+        else {
+            throw RemoteError.unsupported("S3 did not confirm that the destination copy completed.")
+        }
     }
 
     // MARK: Helpers

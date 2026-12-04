@@ -57,8 +57,8 @@
     },
     {
       "id": "b03",
-      "site": "Sources/Pathem/BrowserViewController+Rename.swift:99:25:presentSheet",
-      "builder": "Sources/Pathem/BrowserViewController+Rename.swift:90:21:NSAlert",
+      "site": "Sources/Pathem/BrowserViewController+Rename.swift:100:25:presentSheet",
+      "builder": "Sources/Pathem/BrowserViewController+Rename.swift:91:21:NSAlert",
       "source_sha256": "27df1dca1dac3361d2dcc1e0ad39dbd314189b906afe08b1b4512de51137094f",
       "sheet": true,
       "fixture": "Plain NSAlert text with at most two standard buttons. Static localized strings. Cancel the sample; do not rename an owner file.",
@@ -405,8 +405,8 @@
     },
     {
       "id": "b21",
-      "site": "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:264:9:beginSheetModal",
-      "builder": "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:258:21:NSAlert",
+      "site": "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:270:9:beginSheetModal",
+      "builder": "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:264:21:NSAlert",
       "source_sha256": "2fa2856197e35f74d2410670a11b139a76c2a77980e4636c12f75e9f60cc243f",
       "sheet": true,
       "fixture": "Runtime verb/count and first eight filename/error pairs, plain report. Fixture: eight 255-character names with permission errors. No provider access.",

@@ -591,6 +591,7 @@ enum DeterministicE2E {
         let listOK: Bool
         let downloadOK: Bool
         let renameOK: Bool
+        let conflictPreservedBytes: Bool
         let missingObjectFailed: Bool
         let invalidCredentialsFailed: Bool
         let cleanupOK: Bool
@@ -619,6 +620,7 @@ enum DeterministicE2E {
         report.check("s3-create-upload-list", s3.listOK)
         report.check("s3-download-preserves-bytes", s3.downloadOK)
         report.check("s3-copy-delete-rename", s3.renameOK)
+        report.check("s3-upload-and-rename-conflicts-preserve-bytes", s3.conflictPreservedBytes)
         report.check("s3-missing-object-surfaces-error", s3.missingObjectFailed)
         report.check("s3-invalid-signature-is-rejected", s3.invalidCredentialsFailed)
         report.check("s3-delete-file-and-folder", s3.cleanupOK)
@@ -637,6 +639,8 @@ enum DeterministicE2E {
         report.check("azure-create-upload-list", azure.listOK)
         report.check("azure-download-preserves-bytes", azure.downloadOK)
         report.check("azure-copy-delete-rename", azure.renameOK)
+        report.check(
+            "azure-upload-and-rename-conflicts-preserve-bytes", azure.conflictPreservedBytes)
         report.check("azure-missing-object-surfaces-error", azure.missingObjectFailed)
         report.check("azure-invalid-signature-is-rejected", azure.invalidCredentialsFailed)
         report.check("azure-delete-file-folder-container", azure.cleanupOK)
@@ -670,6 +674,26 @@ enum DeterministicE2E {
             connection, remotePath: "/\(container)/docs/upload.txt", to: download,
             password: password)
         let downloadOK = text(download) == payload
+
+        let occupied = "/\(container)/docs/occupied.txt"
+        let other = localRoot.appendingPathComponent("other.txt")
+        try "original destination".write(to: other, atomically: true, encoding: .utf8)
+        try await provider.upload(other, to: connection, remotePath: occupied, password: password)
+        var uploadRefused = false
+        do {
+            try await provider.upload(
+                upload, to: connection, remotePath: occupied, password: password)
+        } catch { uploadRefused = true }
+        var renameRefused = false
+        do {
+            try await provider.rename(
+                connection, from: "/\(container)/docs/upload.txt", to: occupied, password: password)
+        } catch { renameRefused = true }
+        try await provider.download(connection, remotePath: occupied, to: other, password: password)
+        let conflictPreservedBytes =
+            uploadRefused && renameRefused && text(other) == "original destination"
+        try await provider.remove(
+            connection, path: occupied, isDirectory: false, password: password)
 
         try await provider.rename(
             connection, from: "/\(container)/docs/upload.txt",
@@ -707,6 +731,7 @@ enum DeterministicE2E {
             let rootListing = try await provider.list(connection, path: "/", password: password)
             return ObjectStorageResult(
                 listOK: listOK, downloadOK: downloadOK, renameOK: renameOK,
+                conflictPreservedBytes: conflictPreservedBytes,
                 missingObjectFailed: missingObjectFailed,
                 invalidCredentialsFailed: invalidCredentialsFailed,
                 cleanupOK: !rootListing.contains { $0.name == container })
@@ -715,6 +740,7 @@ enum DeterministicE2E {
             connection, path: "/\(container)", password: password)
         return ObjectStorageResult(
             listOK: listOK, downloadOK: downloadOK, renameOK: renameOK,
+            conflictPreservedBytes: conflictPreservedBytes,
             missingObjectFailed: missingObjectFailed,
             invalidCredentialsFailed: invalidCredentialsFailed,
             cleanupOK: !rootListing.contains { $0.name == "docs" })

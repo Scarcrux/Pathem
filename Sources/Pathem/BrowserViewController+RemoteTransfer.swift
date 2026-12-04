@@ -101,6 +101,12 @@ extension BrowserViewController {
             return TransferQueueController.Item(
                 name: url.lastPathComponent, totalBytes: size, progress: progress
             ) {
+                let name = url.lastPathComponent
+                try RemoteWritePolicy.requireName(name)
+                let entries = try await provider.list(
+                    connection, path: remotePath, password: password)
+                try RemoteWritePolicy.requireVacancy(name, in: entries, protocol: connection.proto)
+                try Task.checkCancellation()
                 try await provider.upload(url, to: connection, remotePath: dest, password: password)
             }
         }

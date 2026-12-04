@@ -18,7 +18,8 @@ public enum AzureSharedKey {
     public static func rfc1123(_ date: Date) -> String {
         var cal = Calendar(identifier: .gregorian)
         cal.timeZone = TimeZone(identifier: "GMT")!
-        let c = cal.dateComponents([.weekday, .day, .month, .year, .hour, .minute, .second], from: date)
+        let c = cal.dateComponents(
+            [.weekday, .day, .month, .year, .hour, .minute, .second], from: date)
         let days = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
         let months = [
             "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
@@ -51,7 +52,7 @@ public enum AzureSharedKey {
     /// `Content-Length: 0`.
     public static func stringToSign(
         verb: String, contentLength: Int, contentType: String, xmsHeaders: [String: String],
-        canonicalizedResource: String
+        canonicalizedResource: String, ifNoneMatch: String = ""
     ) -> String {
         var s = verb + "\n"
         s += "\n"  // Content-Encoding
@@ -62,11 +63,11 @@ public enum AzureSharedKey {
         s += "\n"  // Date (empty: we use x-ms-date)
         s += "\n"  // If-Modified-Since
         s += "\n"  // If-Match
-        s += "\n"  // If-None-Match
+        s += ifNoneMatch + "\n"  // If-None-Match
         s += "\n"  // If-Unmodified-Since
         s += "\n"  // Range
-        for (name, value) in
-            xmsHeaders
+        for (name, value)
+            in xmsHeaders
             .map({ ($0.key.lowercased(), $0.value.trimmingCharacters(in: .whitespaces)) })
             .sorted(by: { $0.0 < $1.0 })
         {
@@ -87,7 +88,8 @@ public enum AzureSharedKey {
 
     /// The full `Authorization` header value: "SharedKey account:signature", or nil if
     /// the key isn't valid base64.
-    public static func authorization(account: String, key: String, stringToSign: String) -> String? {
+    public static func authorization(account: String, key: String, stringToSign: String) -> String?
+    {
         guard let sig = signature(key: key, stringToSign: stringToSign) else { return nil }
         return "SharedKey \(account):\(sig)"
     }

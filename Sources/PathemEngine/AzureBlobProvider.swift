@@ -72,7 +72,7 @@ public struct AzureBlobProvider: RemoteProvider {
             .intValue ?? 0
         let req = Request(
             method: "PUT", encodedPath: Self.encodePath(container: container, key: key),
-            xms: ["x-ms-blob-type": "BlockBlob"], contentLength: size)
+            xms: ["x-ms-blob-type": "BlockBlob"], contentLength: size, ifNoneMatch: "*")
         let (_, status, err) = try await run(
             connection, password, req, extra: ["-T", localFile.path])
         guard status == 0 else { throw RemoteError.curl(code: status, message: err) }
@@ -133,9 +133,11 @@ public struct AzureBlobProvider: RemoteProvider {
             "\(Self.base(connection))\(Self.encodePath(container: fromContainer, key: fromKey))"
         let copy = Request(
             method: "PUT", encodedPath: Self.encodePath(container: toContainer, key: toKey),
-            xms: ["x-ms-blob-type": "BlockBlob", "x-ms-copy-source": sourceURL], contentLength: 0)
+            xms: ["x-ms-blob-type": "BlockBlob", "x-ms-copy-source": sourceURL], contentLength: 0,
+            ifNoneMatch: "*")
         let (_, copyStatus, copyErr) = try await run(connection, password, copy)
         guard copyStatus == 0 else { throw RemoteError.curl(code: copyStatus, message: copyErr) }
+        try Task.checkCancellation()
         let del = Request(
             method: "DELETE", encodedPath: Self.encodePath(container: fromContainer, key: fromKey))
         let (_, delStatus, delErr) = try await run(connection, password, del)
@@ -152,6 +154,7 @@ public struct AzureBlobProvider: RemoteProvider {
         var xms: [String: String] = [:]  // extra x-ms-* headers beyond date/version
         var contentLength: Int = 0
         var contentType: String = ""
+        var ifNoneMatch: String = ""
     }
 
     /// The storage account name (the connection user).
@@ -180,7 +183,7 @@ public struct AzureBlobProvider: RemoteProvider {
             account: account(c), path: req.encodedPath, query: req.query)
         let stringToSign = AzureSharedKey.stringToSign(
             verb: req.method, contentLength: req.contentLength, contentType: req.contentType,
-            xmsHeaders: headers, canonicalizedResource: resource)
+            xmsHeaders: headers, canonicalizedResource: resource, ifNoneMatch: req.ifNoneMatch)
         guard
             let auth = AzureSharedKey.authorization(
                 account: account(c), key: key, stringToSign: stringToSign)
@@ -188,6 +191,7 @@ public struct AzureBlobProvider: RemoteProvider {
             throw RemoteError.unsupported("Azure account key must be base64")
         }
         var headerArgs = ["-H", "Authorization: \(auth)"]
+        if !req.ifNoneMatch.isEmpty { headerArgs += ["-H", "If-None-Match: \(req.ifNoneMatch)"] }
         for name in headers.keys.sorted() { headerArgs += ["-H", "\(name): \(headers[name]!)"] }
         let queryString = req.query
             .map { "\(pctQuery($0.name))=\(pctQuery($0.value))" }

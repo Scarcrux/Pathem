@@ -43,6 +43,7 @@ extension BrowserViewController {
                 }
                 self.performRemoteOp(pane, verb: L("bvc.renameVerb", "Rename")) {
                     provider, connection, path, password in
+                    try RemoteWritePolicy.requireName(newName)
                     try await provider.rename(
                         connection, from: PaneController.joinRemote(path, entry.name),
                         to: PaneController.joinRemote(path, newName), password: password)
