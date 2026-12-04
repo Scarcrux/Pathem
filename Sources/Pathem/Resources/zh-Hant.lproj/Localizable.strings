@@ -2202,3 +2202,10 @@
 "ext.manageSystem" = "管理系統擴充功能…";
 "ext.checking" = "正在檢查連線…";
 "ext.connected" = "已連線";
+
+"ext.approve" = "核准第三方延伸功能";
+"ext.disabled" = "已關閉";
+"ext.master" = "使用延伸功能";
+"ext.needsApproval" = "未連線：核准此第三方延伸功能後即可使用";
+"ext.reenable" = "重新開啟";
+"ext.revoke" = "撤銷核准";

@@ -3385,6 +3385,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "A literal version-1 command request and reply now pin the SDK wire shape independently of JSONEncoder. The same literal request with version 2 is rejected. All three focused ExtensionKitProtocol tests passed."
     at = "2026-12-05T16:49:49Z"
 
+  [[mission.comment]]
+    text = "First-party Extensions workbench: existing policy baseline passed 7 tests. Three source controls failed on the WIP, then passed after synchronous contribution cleanup, approval recheck at invocation, and one-time live-safe recovery. Swift recovery regression queued as 19a2ac24e1bb6620. Native Settings and signed peer acceptance remain open."
+    at = "2026-12-04T18:36:28Z"
+
+  [[mission.comment]]
+    text = "Focused Swift verification confirmed live recovery went red before the fix and all eight ExtensionPolicyTests passed afterward. Source controls for switch-off and revocation passed. Native Settings and signed peer checks remain pending."
+    at = "2026-12-04T19:12:48Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"

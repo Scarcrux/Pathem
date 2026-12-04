@@ -2202,3 +2202,10 @@
 "ext.manageSystem" = "시스템 확장 기능 관리…";
 "ext.checking" = "연결 확인 중…";
 "ext.connected" = "연결됨";
+
+"ext.approve" = "타사 확장 프로그램 승인";
+"ext.disabled" = "꺼짐";
+"ext.master" = "확장 프로그램 사용";
+"ext.needsApproval" = "연결되지 않음: 이 타사 확장 프로그램을 사용하려면 승인하세요";
+"ext.reenable" = "다시 켜기";
+"ext.revoke" = "승인 취소";

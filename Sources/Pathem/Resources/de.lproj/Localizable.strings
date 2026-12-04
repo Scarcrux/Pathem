@@ -2202,3 +2202,10 @@
 "ext.manageSystem" = "Systemerweiterungen verwalten …";
 "ext.checking" = "Verbindung wird geprüft …";
 "ext.connected" = "Verbunden";
+
+"ext.approve" = "Drittanbieter-Erweiterung genehmigen";
+"ext.disabled" = "Deaktiviert";
+"ext.master" = "Erweiterungen verwenden";
+"ext.needsApproval" = "Nicht verbunden: Genehmige diese Drittanbieter-Erweiterung, um sie zu verwenden";
+"ext.reenable" = "Wieder aktivieren";
+"ext.revoke" = "Genehmigung widerrufen";
