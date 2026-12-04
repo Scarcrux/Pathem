@@ -1,0 +1,51 @@
+import subprocess
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+
+ROOT = Path(__file__).resolve().parents[1]
+CHECKER = ROOT / "scripts/check_activity_calls.py"
+
+
+class ActivityInventoryTests(unittest.TestCase):
+    def test_new_unlogged_mutation_fails_and_logging_clears_it(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "Sources/Pathem"
+            source.mkdir(parents=True)
+            (source / "BrowserViewController+SelectionTransforms.swift").touch()
+            (source / "BrowserViewController+ItemCreation.swift").touch()
+            drop_menu = source / "BrowserViewController+DropMenu.swift"
+            drop_menu.write_text("""extension BrowserViewController {
+    func delegated() {
+        dropFiles(items, move: true, into: folder)
+    }
+
+    @objc private func addedCommand() {
+        try FileOperations.makeFolder(in: folder)
+    }
+}
+""")
+
+            def check():
+                return subprocess.run(
+                    [sys.executable, str(CHECKER), "--root", str(root)],
+                    capture_output=True, text=True, check=False,
+                )
+
+            red = check()
+            self.assertEqual(red.returncode, 1)
+            self.assertIn("addedCommand mutates files without recording activity", red.stdout)
+            self.assertNotIn("delegated", red.stdout)
+            drop_menu.write_text(drop_menu.read_text().replace(
+                "        try FileOperations.makeFolder(in: folder)",
+                '        try FileOperations.makeFolder(in: folder)\n'
+                '        Self.recordActivity("create", sources: [], completed: 1)',
+            ))
+            green = check()
+            self.assertEqual(green.returncode, 0, green.stdout + green.stderr)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -559,14 +559,14 @@
       "reason": "Plain app-plus-leftovers confirmation; FileOperations.trash and registered undo. Runtime fixture: 255-character app name plus twelve 255-character leftover names/count/size.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+ItemCreation.swift:274:30:presentSheet": {
+    "Sources/Pathem/BrowserViewController+ItemCreation.swift:289:30:presentSheet": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+ItemCreation.swift:405:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+ItemCreation.swift:426:21:NSAlert"
       ],
       "reason": "Shortcut-selection popup accessory. Shortcut actions are external and arbitrary; cancel only, no real shortcut execution.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
