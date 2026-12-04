@@ -2711,6 +2711,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-d33fff5b"
     title = "Reserve scratch names across windows for opened remote files; first route openRemoteFile, downloads and uploads through the injectable provider factory so a fixture can reproduce it (finding 6)"
+    done = true
 
   [[mission.task]]
     id = "t-6cf339bc"
