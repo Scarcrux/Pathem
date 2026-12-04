@@ -16,6 +16,8 @@ class ActivityInventoryTests(unittest.TestCase):
             source.mkdir(parents=True)
             (source / "BrowserViewController+SelectionTransforms.swift").touch()
             (source / "BrowserViewController+ItemCreation.swift").touch()
+            (source / "BrowserViewController+Transfers.swift").touch()
+            (source / "BrowserViewController+TrashLedger.swift").touch()
             drop_menu = source / "BrowserViewController+DropMenu.swift"
             drop_menu.write_text("""extension BrowserViewController {
     func delegated() {

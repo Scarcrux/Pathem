@@ -5,9 +5,9 @@ import argparse
 from pathlib import Path
 import re
 
-SOURCES = ("DropMenu", "SelectionTransforms", "ItemCreation")
+SOURCES = ("DropMenu", "SelectionTransforms", "ItemCreation", "Transfers", "TrashLedger")
 MUTATION = re.compile(
-    r"\b(?:FileOperations\.(?:makeFolder|makeFile|move|makeLinks)"
+    r"\b(?:FileOperations\.(?:makeFolder|makeFile|move|makeLinks|undo|redo|trash|untrash)"
     r"|BatchCreate\.create|template\.instantiate|Archiver\.compressItems|fm\.(?:trashItem|moveItem))\("
 )
 DECLARATION = re.compile(r"^    (?:@objc )?(?:private )?func (\w+)\(", re.MULTILINE)
@@ -21,6 +21,10 @@ def findings(root):
         for index, declaration in enumerate(declarations):
             end = declarations[index + 1].start() if index + 1 < len(declarations) else len(text)
             body = text[declaration.end():end]
+            # Local trash combines ordinary and elevated results before recording once.
+            if surface == "TrashLedger" and declaration[1] == "performLocalTrash":
+                if "finishLocalTrash(urls, result:" in body:
+                    continue
             if MUTATION.search(body) and not re.search(r"\bSelf\.recordActivity\(", body):
                 yield f"{source.name}: {declaration[1]} mutates files without recording activity"
 
@@ -32,7 +36,7 @@ def main():
     for problem in problems:
         print(problem)
     if not problems:
-        print("Activity inventory PASS (drag menu, selection transforms, and item creation)")
+        print("Activity inventory PASS (drag menu, selection transforms, item creation, transfers, and Trash)")
     return bool(problems)
 
 
