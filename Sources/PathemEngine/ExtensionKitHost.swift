@@ -30,7 +30,7 @@ public enum ExtensionKitHost {
     }
 
     public static let fileToolsID = "com.scarcrux.pathem.extras.file-tools"
-    private static let fileToolsRequirement =
+    static let fileToolsRequirement =
         "anchor apple generic and identifier \"com.scarcrux.pathem.extras.file-tools\" "
         + "and certificate leaf[subject.OU] = \"K466Z7J2AS\""
 
@@ -89,24 +89,43 @@ public enum ExtensionKitHost {
                     let connection = try process.makeXPCConnection()
                     defer { connection.invalidate() }
                     connection.remoteObjectInterface = makeInterface()
-                    if requireFileTools {
-                        connection.setCodeSigningRequirement(fileToolsRequirement)
-                    }
                     connection.resume()
                     try Task.checkCancellation()
-                    let data = try await boundedReply { finish in
-                        let proxy =
-                            connection.remoteObjectProxyWithErrorHandler { @Sendable error in
-                                finish(.failure(error))
-                            } as? ExtensionKitService
-                        guard let proxy else {
-                            finish(.failure(HostError.noProxy))
+                    func send(_ payload: Data, _ handles: [FileHandle]) async throws -> Data {
+                        try await boundedReply { finish in
+                            let proxy =
+                                connection.remoteObjectProxyWithErrorHandler { @Sendable error in
+                                    finish(.failure(error))
+                                } as? ExtensionKitService
+                            guard let proxy else {
+                                finish(.failure(HostError.noProxy))
+                                return {}
+                            }
+                            proxy.exchange(payload, files: handles) { @Sendable data in
+                                finish(.success(data))
+                            }
                             return {}
                         }
-                        proxy.exchange(bytes, files: files) { @Sendable data in
-                            finish(.success(data))
-                        }
-                        return {}
+                    }
+                    // setCodeSigningRequirement crashes on ExtensionKit connections, and
+                    // processIdentifier is -1 until the first reply arrives. So a pinned
+                    // extension first answers a file-less hello, the peer's signature is
+                    // checked, and only then does the real request (and any file) go out.
+                    var isHello = false
+                    if case .hello = request.operation { isHello = true }
+                    var data: Data
+                    if requireFileTools {
+                        let hello =
+                            isHello
+                            ? bytes
+                            : try JSONEncoder().encode(
+                                ExtensionKitProtocol.Request(.hello))
+                        let first = try await send(hello, isHello ? files : [])
+                        try PeerCodeSigning.verify(
+                            pid: connection.processIdentifier, requirement: fileToolsRequirement)
+                        data = isHello ? first : try await send(bytes, files)
+                    } else {
+                        data = try await send(bytes, files)
                     }
                     complete(.success(data))
                 } catch {
