@@ -1130,6 +1130,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-f26342e6"
     title = "Exercise the actual distribution shape: universal arm64+x86_64 app and helpers, Hardened Runtime configuration, bundle/signature architecture checks, launch, CLI/open/reveal, and update metadata"
+    done = true
 
   [[mission.task]]
     id = "t-195800cd"
@@ -2478,6 +2479,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "2026-12-03 53.4 distribution shape, held by the Pathem Claude lane: Codex's universal qualification driver ran through the shared heavy lock against main 67a30bf1 in a clean clone (publish, install and signing variables unset, ad hoc Hardened Runtime): every executable carries arm64 and x86_64; all 11 Mach-O files pass codesign --strict with Hardened Runtime and one identity; the admin helper identifier and the https appcast with a 32-byte EdDSA key check out; dry CLI routing 6 of 6. RESULT: PASS. Whether universal becomes the default build remains the owner's decision. VM launch and real Launch Services delivery are split into their own task."
     at = "2026-12-04T04:28:06Z"
+
+  [[mission.comment]]
+    text = "Task 4 (distribution shape, t-f26342e6) done on the 53.4 receipt d6de1e7b: at 67a30bf1 all 11 Mach-O files passed universal Hardened Runtime codesign checks, update metadata passed, dry CLI routing 6/6. Real launch, open and reveal stay under task 75 (t-509840ed), blocked on a VM window. Universal-by-default remains the owner's decision."
+    at = "2026-12-04T07:50:10Z"
 
 [[mission]]
   id = "m-e1443252"
