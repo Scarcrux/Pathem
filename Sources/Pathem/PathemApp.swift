@@ -113,6 +113,11 @@ enum PathemApp {
         if launchEnvironment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "1" {
             ExtensionKitTransportProbe.run()
         }
+        if launchEnvironment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "filetools",
+            let fixtures = launchEnvironment["PATHEM_FILETOOLS_FIXTURES"]
+        {
+            ExtensionKitTransportProbe.runFileTools(fixtures: URL(fileURLWithPath: fixtures))
+        }
         if launchEnvironment["PATHEM_ADMIN_MODE_TEST"] != nil {
             _ = NSApplication.shared
             exit(AdminBadge.runFixture() ? 0 : 1)
