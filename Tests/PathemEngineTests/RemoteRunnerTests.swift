@@ -29,11 +29,15 @@ import Testing
         // grandchild to close the pipe (the sleep's full duration); we must instead
         // finish on the direct child's exit. This is the deadlock the audit flagged
         // (the real-world trigger is the persistent `adb` daemon).
+        // The grandchild lives 60 s and the bound is 30 s: a correct runner returns in well
+        // under a second when idle, and the wide gap keeps the check meaningful on a heavily
+        // loaded host, where a 5 s grandchild against a 3 s bound once failed at about 6 s.
         let started = Date()
-        let (out, code, _) = try await RemoteRunner.run("/bin/sh", ["-c", "echo hello; sleep 5 &"])
+        let (out, code, _) = try await RemoteRunner.run(
+            "/bin/sh", ["-c", "echo hello; sleep 60 &"])
         #expect(String(decoding: out, as: UTF8.self).contains("hello"))
         #expect(code == 0)
-        #expect(Date().timeIntervalSince(started) < 3)  // not the 5s the grandchild lives
+        #expect(Date().timeIntervalSince(started) < 30)  // not the 60 s the grandchild lives
     }
 
     @Test func cancellationTerminatesPromptly() async throws {

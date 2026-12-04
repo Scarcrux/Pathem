@@ -1485,6 +1485,11 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-509840ed"
     title = "Universal build in a VM: launch the universal package (both slices, including Rosetta for x86_64) and verify real Launch Services delivery of pathem:// open and reveal from the CLI, under a coordinator VM window (split from 53.4)"
 
+  [[mission.task]]
+    id = "t-6c1317e0"
+    title = "Flaky under host load: RemoteRunnerTests.finishesOnChildExitEvenWhenGrandchildHoldsStdout (3 s bound) took about 6 s at load 40 to 60 during commit hooks; widen the gap so it tolerates load and still catches a runner that waits for the grandchild"
+    done = true
+
   [[mission.comment]]
     text = "Finder parity audit 2026-10-03: files.compress and files.compress7z are implemented, tested, and available in File > Transform/toolbar, but absent from FileContextMenuController.defaultEntries and hideableCommands, so neither right-click nor Settings can expose them. PaneController treats packages as launchable and explicitly says entry is via Show Package Contents, but no command/handler exists. Other surface gaps include Finder Quick Actions/Services, context Quick Look/Make Alias/Show Original, complete iCloud Keep Downloaded/Remove Download semantics, volume Eject, named tag management, and background View/Sort/Group controls. Cause is independent hand-authored surface allowlists rather than a capability-driven menu model."
     at = "2026-10-03T06:41:14Z"
