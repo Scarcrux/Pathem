@@ -67,6 +67,8 @@ public enum DirectorySize {
         }
         /// The most places ever held at once since `resetPeak`, for the cap's test.
         var peak: Int { condition.withLock { highest } }
+        /// Places held right now, so a test can wait for helpers from an earlier phase to leave.
+        var held: Int { condition.withLock { inUse } }
         func resetPeak() { condition.withLock { highest = inUse } }
         var hasWaiters: Bool { condition.withLock { waiting > 0 } }
 
