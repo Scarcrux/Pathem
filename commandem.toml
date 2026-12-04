@@ -3247,6 +3247,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     step_kind = "decision"
     chat_session_id = "01a0db56-78d4-7b91-aa10-51de8c919fe1"
 
+  [[mission.task]]
+    id = "t-88f73194"
+    title = "Persistent extensions opt-in: the opt-in is only the PATHEM_ENABLE_EXTENSIONS=1 environment variable, so any macOS relaunch (state restoration after a crash, Dock, Finder) starts Pathem with extensions off; seen in the macOS 27 VM on 2026-12-04. Add an in-app 'Enable extensions (beta)' setting that persists, with the env var kept for tests"
+
   [[mission.comment]]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
