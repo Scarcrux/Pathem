@@ -38,6 +38,7 @@ extension BrowserViewController {
                     pane, verb: L("bvc.newFolderVerb", "New Folder"), origin: origin
                 ) {
                     provider, connection, path, password in
+                    try RemoteWritePolicy.requireName(name)
                     try await provider.makeDirectory(
                         connection, path: PaneController.joinRemote(path, name), password: password)
                 }
