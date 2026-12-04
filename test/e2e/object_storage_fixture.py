@@ -228,6 +228,10 @@ class ObjectStorageHandler(BaseHTTPRequestHandler):
             return
         bucket, *key_parts = parts
         target = safe_path(self.fixture_root / "s3", bucket, *key_parts)
+        if self.headers.get("If-None-Match") == "*" and target.exists():
+            self.read_body()
+            self.send_bytes(412, b"PreconditionFailed")
+            return
         copy_source = self.headers.get("x-amz-copy-source")
         if copy_source:
             source_parts = [unquote(part) for part in urlsplit(copy_source).path.split("/") if part]
@@ -237,6 +241,9 @@ class ObjectStorageHandler(BaseHTTPRequestHandler):
                 return
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copyfile(source, target)
+            self.send_bytes(200, b"<CopyObjectResult><ETag>fixture</ETag></CopyObjectResult>",
+                            "application/xml")
+            return
         elif urlsplit(self.path).path.endswith("/"):
             target.mkdir(parents=True, exist_ok=True)
             self.read_body()
@@ -320,6 +327,10 @@ class ObjectStorageHandler(BaseHTTPRequestHandler):
             target.mkdir(parents=True, exist_ok=True)
             self.read_body()
         else:
+            if self.headers.get("If-None-Match") == "*" and target.exists():
+                self.read_body()
+                self.send_bytes(412, b"PreconditionFailed")
+                return
             copy_source = self.headers.get("x-ms-copy-source")
             if copy_source:
                 source_parts = [
