@@ -28,6 +28,10 @@ enum ExtrasContributions {
         NotificationCenter.default.post(name: changed, object: nil)
     }
 
+    static func clearIfFileTools(_ identity: AppExtensionIdentity) {
+        if identity.bundleIdentifier == ExtensionKitHost.fileToolsID { update(nil) }
+    }
+
     static func identifier(_ handler: String) -> String { "extras." + handler }
 }
 

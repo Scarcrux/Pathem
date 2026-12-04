@@ -2202,3 +2202,10 @@
 "ext.manageSystem" = "管理系统扩展…";
 "ext.checking" = "正在检查连接…";
 "ext.connected" = "已连接";
+
+"ext.approve" = "批准第三方扩展";
+"ext.disabled" = "已关闭";
+"ext.master" = "使用扩展";
+"ext.needsApproval" = "未连接：批准此第三方扩展后即可使用";
+"ext.reenable" = "重新开启";
+"ext.revoke" = "撤销批准";
