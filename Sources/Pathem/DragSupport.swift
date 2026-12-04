@@ -1,4 +1,5 @@
 import AppKit
+import PathemEngine
 import UniformTypeIdentifiers
 
 /// A dragged file that advertises BOTH a plain file URL and a file promise. The file URL
@@ -70,12 +71,7 @@ final class FilePromiseFulfiller: NSObject, NSFilePromiseProviderDelegate, @unch
             return
         }
         do {
-            // A receiver may pre-create an empty placeholder at the destination; replacing it
-            // (rather than letting copyItem throw "file exists") is what makes the drop land.
-            if FileManager.default.fileExists(atPath: destination.path) {
-                try FileManager.default.removeItem(at: destination)
-            }
-            try FileManager.default.copyItem(at: source, to: destination)
+            try FilePromiseCopy.fulfill(from: source, to: destination)
             completionHandler(nil)
         } catch {
             completionHandler(error)
