@@ -3,7 +3,9 @@ import Testing
 
 @testable import PathemEngine
 
-@Suite struct DirectorySizeTests {
+// Serialized: concurrentWalksShareOneThreadCap measures the process-wide walker pool, so
+// sibling tests walking at the same time would add their threads to its peak.
+@Suite(.serialized) struct DirectorySizeTests {
     private func tempDir() throws -> URL {
         let url = FileManager.default.temporaryDirectory
             .appendingPathComponent("pathem-dirsize-\(UUID().uuidString)", isDirectory: true)
@@ -174,6 +176,11 @@ import Testing
         #expect(uncapped > cap, "control: uncapped peak \(uncapped)")
 
         pool.limit = cap
+        // Helper threads from the uncapped phase may still be leaving; resetPeak starts from
+        // the places held now, so wait (bounded) until the pool is idle before measuring.
+        let drainBy = Date().addingTimeInterval(10)
+        while pool.held > 0, Date() < drainBy { try await Task.sleep(nanoseconds: 20_000_000) }
+        #expect(pool.held == 0, "pool still held \(pool.held) places after the uncapped phase")
         pool.resetPeak()
         #expect(await runAll() == Array(repeating: expected, count: 6))
         #expect(pool.peak <= cap, "capped peak \(pool.peak)")
