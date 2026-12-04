@@ -35,7 +35,8 @@ extension BrowserViewController {
                         default: self.prefs.effectiveNewFolderName)
                 else { return }
                 self.performRemoteOp(
-                    pane, verb: L("bvc.newFolderVerb", "New Folder"), origin: origin
+                    pane, verb: L("bvc.newFolderVerb", "New Folder"), origin: origin,
+                    activity: .init(operation: "create", destination: name)
                 ) {
                     provider, connection, path, password in
                     try RemoteWritePolicy.requireName(name)
