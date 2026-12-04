@@ -48,6 +48,9 @@ extension BrowserViewController {
         do {
             let name = try FileOperations.makeFolder(
                 in: pane.currentURL, baseName: prefs.effectiveNewFolderName)
+            Self.recordActivity(
+                "create", sources: [], destination: pane.currentURL.appendingPathComponent(name),
+                completed: 1)
             pane.reloadIfShowingListing()
             // Select it once the (off-main) listing lands, then offer to name it right away, the way
             // Finder drops you straight into renaming a new folder.
@@ -122,6 +125,11 @@ extension BrowserViewController {
             let outcome = FileOperations.move(
                 names, from: directory, to: directory.appendingPathComponent(folderName),
                 onConflict: .keepBoth)
+            Self.recordActivity(
+                "move", sources: names.map { directory.appendingPathComponent($0) },
+                destination: directory.appendingPathComponent(folderName),
+                completed: outcome.performed.count + 1, failures: outcome.failures,
+                skipped: outcome.skipped.count)
             pane.reloadIfShowingListing()
             // Same as New Folder: select it once the async listing lands, then offer to name it.
             pane.selectWhenListed(folderName) { [weak self] in self?.renameSelection() }
@@ -180,6 +188,10 @@ extension BrowserViewController {
             let names = moved.map { $0.source.lastPathComponent }
             let outcome = FileOperations.move(
                 names, from: directory, to: folderURL, onConflict: .keepBoth)
+            Self.recordActivity(
+                "move", sources: names.map { directory.appendingPathComponent($0) },
+                destination: folderURL, completed: outcome.performed.count,
+                failures: outcome.failures, skipped: outcome.skipped.count)
             self.reloadBothSides()
             self.registerFolderWithSelectionUndo(
                 folderName: folderName, in: directory, moved: outcome.performed)
@@ -196,6 +208,9 @@ extension BrowserViewController {
         do {
             let name = try FileOperations.makeFile(
                 in: pane.currentURL, baseName: prefs.effectiveNewFileName)
+            Self.recordActivity(
+                "create", sources: [], destination: pane.currentURL.appendingPathComponent(name),
+                completed: 1)
             pane.reloadIfShowingListing()
             // Select it once the (off-main) listing lands, then offer to name it right away, like
             // New Folder does -- a plain select(name:) here is a no-op, since the row doesn't exist
@@ -301,6 +316,9 @@ extension BrowserViewController {
 
     private func runBatchCreate(_ names: [String], kind: BatchCreate.Kind, in folder: URL) {
         let result = BatchCreate.create(names, kind: kind, in: folder)
+        Self.recordActivity(
+            "create", sources: [], destination: folder, completed: result.created.count,
+            failures: result.failures)
         reloadBothSides()
         if let first = result.created.first { paneShowing(folder)?.select(name: first) }
         registerCreatedUndo(
@@ -343,6 +361,9 @@ extension BrowserViewController {
         }
         let folder = pane.currentURL
         let result = template.instantiate(in: folder)
+        Self.recordActivity(
+            "create", sources: [], destination: folder, completed: result.created.count,
+            failures: result.failures)
         reloadBothSides()
         if let first = result.created.first { paneShowing(folder)?.select(name: first) }
         registerCreatedUndo(

@@ -69,6 +69,10 @@ extension BrowserViewController {
             let outcome = FileOperations.move(
                 urls: dragged + [target], into: newFolder, onConflict: .keepBoth,
                 shouldCancel: { false }, report: { _ in })
+            Self.recordActivity(
+                "move", sources: dragged + [target], destination: newFolder,
+                completed: outcome.performed.count + 1, failures: outcome.failures,
+                skipped: outcome.skipped.count)
             reloadBothSides()
             activePane?.select(name: name)
             if !outcome.performed.isEmpty {
@@ -83,6 +87,9 @@ extension BrowserViewController {
                 )
             }
         } catch {
+            Self.recordActivity(
+                "move", sources: dragged + [target], destination: folder, completed: 0,
+                failures: [.init(name: "", reason: error.localizedDescription)])
             presentFailures(
                 [
                     FileOperations.Failure(
@@ -102,9 +109,14 @@ extension BrowserViewController {
         Task { @MainActor [weak self] in
             do {
                 try await Archiver.compressItems(items, to: dest)  // handles items from different folders
+                Self.recordActivity(
+                    "archive", sources: items, destination: dest, completed: items.count)
                 self?.reloadBothSides()
                 self?.activePane?.select(name: dest.lastPathComponent)
             } catch {
+                Self.recordActivity(
+                    "archive", sources: items, destination: dest, completed: 0,
+                    failures: [.init(name: "", reason: error.localizedDescription)])
                 self?.reportArchiveError(
                     L("bvc.couldntCreateArchive", "Couldn’t create the archive"), error)
             }
@@ -126,6 +138,11 @@ extension BrowserViewController {
         do {
             try fm.trashItem(at: target, resultingItemURL: &landed)
         } catch {
+            Self.recordActivity(
+                "replace", sources: [source], destination: target, completed: 0,
+                failures: [
+                    .init(name: target.lastPathComponent, reason: error.localizedDescription)
+                ])
             presentFailures(
                 [
                     FileOperations.Failure(
@@ -137,7 +154,20 @@ extension BrowserViewController {
         do {
             try fm.moveItem(at: source, to: target)  // dragged takes the target's name/place
         } catch {
-            if let trashed = landed as URL? { try? fm.moveItem(at: trashed, to: target) }  // restore the target
+            var restored = false
+            if let trashed = landed as URL? {
+                do {
+                    try fm.moveItem(at: trashed, to: target)
+                    restored = true
+                } catch {
+                    restored = false
+                }
+            }
+            Self.recordActivity(
+                "replace", sources: [source], destination: target, completed: restored ? 0 : 1,
+                failures: [
+                    .init(name: target.lastPathComponent, reason: error.localizedDescription)
+                ])
             presentFailures(
                 [
                     FileOperations.Failure(
@@ -146,6 +176,7 @@ extension BrowserViewController {
                 title: L("drop.replaceFailed", "Couldn’t replace the file"))
             return
         }
+        Self.recordActivity("replace", sources: [source], destination: target, completed: 1)
         reloadBothSides()
         activePane?.select(name: target.lastPathComponent)
         // Undo: put the dragged item back where it came from, and restore the original target from
