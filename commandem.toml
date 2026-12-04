@@ -3346,6 +3346,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-12-04 owner decision (via the Admiral): after the File Tools crash fix, first-party extensions signed by Scarcrux are ON by default through a saved in-app setting that replaces the env-only opt-in; third-party extensions stay off until explicitly approved; signature verification and sandbox checks stay; repeated extension crashes disable that extension with a visible reason and can never crash or loop-crash the host. Then rerun the Extras acceptance in the VM and report whether the owner's File Tools click is still needed. Open question to settle with evidence: macOS ExtensionKit approval may still require the user's consent in the system extension UI even when Pathem's own setting is on, in which case first-party 'on by default' covers Pathem's side only."
     at = "2026-12-04T05:21:00Z"
 
+  [[mission.comment]]
+    text = "2026-12-04 68.10 crash fixed: reproduced headless in the macOS 27 VM (the unfixed signed host crashed at startup in -[NSXPCConnection setCodeSigningRequirement:] at 0xf0 once File Tools was enabled). Cause: a code-signing requirement set on the connection ExtensionKit returns; also, processIdentifier is -1 until the first reply. Fix: no setCodeSigningRequirement; the host sends a file-free hello, then checks the peer's pid with SecCode against the File Tools requirement before any file handle goes out. Green: the fixed signed host passed the File Tools probe (handshake, SHA-256, image dimensions, Markdown links) and refused the Transport fixture as a mismatched peer (-67050). Known limit: pid-based check (the audit token is private API). Owner's morning click still to be settled against a fresh unapproved state."
+    at = "2026-12-04T07:05:16Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
