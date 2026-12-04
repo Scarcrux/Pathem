@@ -3251,6 +3251,18 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-88f73194"
     title = "Persistent extensions opt-in: the opt-in is only the PATHEM_ENABLE_EXTENSIONS=1 environment variable, so any macOS relaunch (state restoration after a crash, Dock, Finder) starts Pathem with extensions off; seen in the macOS 27 VM on 2026-12-04. Add an in-app 'Enable extensions (beta)' setting that persists, with the env var kept for tests"
 
+  [[mission.task]]
+    id = "t-8de3eec7"
+    title = "First-party extensions on by default: saved in-app setting (default on for extensions signed by the Scarcrux team, off for third-party until explicit approval), replacing the PATHEM_ENABLE_EXTENSIONS env-only opt-in (env kept for tests); keep signature and sandbox checks; red-first tests; establish whether macOS still requires a one-time system approval for first-party extensions"
+
+  [[mission.task]]
+    id = "t-fd692079"
+    title = "Extension crash containment: an extension crash or bad reply can never crash or loop-crash the host; count XPC interruptions and failures per extension, disable an extension after repeated crashes and show why in Settings > Extensions; red-first with a crashing fixture extension"
+
+  [[mission.task]]
+    id = "t-112f696d"
+    title = "Rerun the Extras acceptance in the macOS 27 VM after the crash fix and first-party default; report whether the owner's File Tools click is still needed"
+
   [[mission.comment]]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
@@ -3314,6 +3326,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "2026-12-04 68.10 BLOCKER: Pathem crashed (EXC_BAD_ACCESS, SIGSEGV at 0xf0) the moment the owner enabled Pathem File Tools in the macOS 27 VM. Faulting frames: xpc_connection_set_peer_code_signing_requirement, -[NSXPCConnection setCodeSigningRequirement:], ExtensionKitHost.exchange(_:on:files:requireFileTools:) (Sources/PathemEngine/ExtensionKitHost.swift around line 93). Mechanism (suspected, not yet reproduced on demand): setting a code-signing requirement on the NSXPCConnection returned by AppExtensionProcess.makeXPCConnection() reaches a NULL underlying xpc connection. The transport acceptance runs never took the requireFileTools path, so no earlier test covered it. Crash report kept locally. Next: reproduce headless in the VM, then fix red-first (verify the peer's code signature another way, for example SecCode on the connected process) and retest before asking the owner to click again."
     at = "2026-12-04T05:19:04Z"
+
+  [[mission.comment]]
+    text = "2026-12-04 owner decision (via the Admiral): after the File Tools crash fix, first-party extensions signed by Scarcrux are ON by default through a saved in-app setting that replaces the env-only opt-in; third-party extensions stay off until explicitly approved; signature verification and sandbox checks stay; repeated extension crashes disable that extension with a visible reason and can never crash or loop-crash the host. Then rerun the Extras acceptance in the VM and report whether the owner's File Tools click is still needed. Open question to settle with evidence: macOS ExtensionKit approval may still require the user's consent in the system extension UI even when Pathem's own setting is on, in which case first-party 'on by default' covers Pathem's side only."
+    at = "2026-12-04T05:21:00Z"
 
 [[mission]]
   id = "m-ca4b53bc"
