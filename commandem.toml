@@ -3206,7 +3206,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-140d826b"
     title = "Owner: pick a time for the macOS 15 ExtensionKit acceptance clicks in a visible VM (about 15 minutes)"
-    state = "ask"
+    done = true
     note = "The signed ExtensionKit transport passed on macOS 27; task 68.5 also asks for macOS 15, Pathem's oldest supported release. It needs about 15 minutes of the owner's time at a visible macOS 15 VM window (sequoia-qa): turn on the Pathem Transport Fixture extension in Pathem's Settings > Extensions, then give the host Pathem.app Full Disk Access. The Codex lane stages the builds first; the Claude lane opens the window and puts the password and app path on the VM clipboard. The VM queue is shared, so the coordinator schedules the window.\n\n```options\nSchedule it for the next free VM window\nSchedule it for a specific time I name\nAccept macOS 27 only and close the macOS 15 requirement\n```"
     asked = "2026-12-02T13:45:57Z"
     chat_session = "claude@5479a70b-74d1-43c1-b5ea-c2ca88420467"
@@ -3275,6 +3275,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "List consumes the signed File Tools columns in folder batches of up to 128; values stay aligned around unavailable inputs and the columns leave listing sort unchanged. File placements and palette use the same command dispatcher. A planted index remap failed and the restored host suite passed 4/4; a Developer ID fixture satisfied the signing requirement and an ad hoc fixture with the same ID was refused. Native VM controls and approval still pending."
     at = "2026-12-03T01:58:32Z"
+
+  [[mission.comment]]
+    text = "2026-12-03 owner step 68.9 decided (recommended option, via the Admiral): the macOS 15 ExtensionKit acceptance is booked with the coordinator for Thursday Dec 3 at 20:30 EST, one VM for about 30 minutes (clone commandem-sequoia-qa to pathem-sequoia-dev, about 15 minutes of the owner's clicks in a visible window, then the headless acceptance run). Fallback slot: 21:30."
+    at = "2026-12-04T00:48:43Z"
 
 [[mission]]
   id = "m-ca4b53bc"
