@@ -2688,6 +2688,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-97571d88"
     title = "Conflict-check uploads and S3/Azure renames, and refuse typed remote names containing / or .. (finding 5)"
+    done = true
 
   [[mission.task]]
     id = "t-d33fff5b"
@@ -2768,6 +2769,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Direct-write control exposed partial bytes after cancellation. Remote download and open now receive into a job-owned adjacent staging directory and publish with an exclusive rename after cancellation and regular-file checks. Two focused Swift tests passed for cancellation/retry and a late symlink. Planting direct-to-final receiver routing failed the partial-file assertion. Browser presentation inventory and alert provenance passed."
     at = "2026-12-03T13:51:20Z"
+
+  [[mission.comment]]
+    text = "Remote write conflict checks are in progress. Source inspection showed typed rename names reaching joinRemote and both cloud copy-before-delete paths lacking a destination condition. The workbench adds single-component validation, upload preflight, signed cloud create-only conditions and an S3 completed-copy check. Inventory and alert provenance passed. Focused Swift qualification is queued, and no live cloud requests ran."
+    at = "2026-12-03T17:26:45Z"
+
+  [[mission.comment]]
+    text = "Remote conflict checks passed 21 focused Swift tests. Planted slash acceptance, S3 error acceptance and an unsigned Azure destination condition each turned its regression red. Uploads check the current remote directory. S3 and Azure additionally send create-only conditions; S3 requires a completed copy before deleting its source. The TLS fixture now enforces the conditions and supplies an S3 copy receipt; its Pathem scenario and live providers were not run. Preflight-only protocols retain the race after listing."
+    at = "2026-12-03T22:29:24Z"
 
 [[mission]]
   id = "m-768176ca"

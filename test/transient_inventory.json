@@ -559,14 +559,14 @@
       "reason": "Plain app-plus-leftovers confirmation; FileOperations.trash and registered undo. Runtime fixture: 255-character app name plus twelve 255-character leftover names/count/size.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+ItemCreation.swift:273:30:presentSheet": {
+    "Sources/Pathem/BrowserViewController+ItemCreation.swift:274:30:presentSheet": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+ItemCreation.swift:404:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+ItemCreation.swift:405:21:NSAlert"
       ],
       "reason": "Shortcut-selection popup accessory. Shortcut actions are external and arbitrary; cancel only, no real shortcut execution.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
@@ -727,14 +727,14 @@
       "reason": "Secure password field and Keychain checkbox accessory. Cancel only; no credentials, Keychain or connection access.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:264:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:270:9:beginSheetModal": {
       "class": "B",
       "kind": "alert",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:258:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+RemoteTransfer.swift:264:21:NSAlert"
       ],
       "reason": "Runtime verb/count and first eight filename/error pairs, plain report. Fixture: eight 255-character names with permission errors. No provider access.",
       "coverage_status": "Source reviewed only; not part of the ten-alert Unit 1 sample. Native structural coverage deferred to Unit 2."
@@ -762,14 +762,14 @@
       "reason": "RenameDialogController factory owns the name field and optional suggestion accessory; presentSheet caller retains provenance. One of the three Unit 1 sample kinds.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+Rename.swift:99:25:presentSheet": {
+    "Sources/Pathem/BrowserViewController+Rename.swift:100:25:presentSheet": {
       "class": "B",
       "kind": "alert",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+Rename.swift:90:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+Rename.swift:91:21:NSAlert"
       ],
       "reason": "Plain NSAlert text with at most two standard buttons. Static localized strings. Cancel the sample; do not rename an owner file.",
       "sample": {
