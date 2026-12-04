@@ -12,6 +12,21 @@ public struct SessionScratch: Sendable {
             .appendingPathComponent(session.uuidString, isDirectory: true)
     }
 
+    /// Reserve an owned directory before a window dispatches the download. Keep
+    /// the original display name and retain completed working copies for editors.
+    public func reserveRemoteOpen(named name: String) throws -> URL {
+        guard let leaf = RemoteDownloadDestination.safeLocalName(name) else {
+            throw RemoteError.unsupported("The remote file has no usable local name.")
+        }
+        let manager = FileManager.default
+        try manager.createDirectory(at: remote, withIntermediateDirectories: true)
+        let reservation = remote.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try manager.createDirectory(
+            at: reservation, withIntermediateDirectories: false,
+            attributes: [.posixPermissions: 0o700])
+        return reservation.appendingPathComponent(leaf)
+    }
+
     public func prepare() throws {
         for directory in [remote, archives] {
             try FileManager.default.createDirectory(

@@ -2796,6 +2796,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Remote conflict checks passed 21 focused Swift tests. Planted slash acceptance, S3 error acceptance and an unsigned Azure destination condition each turned its regression red. Uploads check the current remote directory. S3 and Azure additionally send create-only conditions; S3 requires a completed copy before deleting its source. The TLS fixture now enforces the conditions and supplies an S3 copy receipt; its Pathem scenario and live providers were not run. Preflight-only protocols retain the race after listing."
     at = "2026-12-03T22:29:24Z"
 
+  [[mission.comment]]
+    text = "Same-name remote Open requests previously used the process-wide directory and checked only files already on disk, so two queued opens could choose the same path. The workbench routes Open, download and upload through the owning pane provider factory and reserves an owned subdirectory per Open, preserving the original display name. Inventory and alert provenance passed. The Swift collision control and normal gates are pending a shared slot; browser delivery has not run in a VM."
+    at = "2026-12-04T00:37:27Z"
+
+  [[mission.comment]]
+    text = "The same-name Open control failed with the former shared-path lookup. Restoring per-request reservation let both concurrent jobs publish independent bytes under the same original display name. Session scratch, staged downloads and ADB provider focused tests passed. The owning pane factory now receives Open, bulk download and upload. Native browser delivery remains pending a VM window."
+    at = "2026-12-04T04:19:47Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
