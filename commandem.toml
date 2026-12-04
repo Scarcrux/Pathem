@@ -3180,6 +3180,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-478bc181"
     title = "Signed macOS 15 VM acceptance: an extension is refused a protected file yet reads the user-selected file passed in by the host, with a must-fail control"
+    done = true
 
   [[mission.task]]
     id = "t-1c9d789c"
@@ -3283,6 +3284,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "2026-12-03 19:55: the 20:30 macOS 15 window is postponed by the coordinator because the disk is nearly full (about 14 GiB free); the pathem-sequoia-dev clone would need tens of GB. It will be rebooked once the owner frees space."
     at = "2026-12-04T01:15:51Z"
+
+  [[mission.comment]]
+    text = "2026-12-03 68.5 macOS 15 acceptance PASS on pathem-sequoia-dev (macOS 15.7.7): strict signatures verified; the host opened the protected fixture; the exact companion was enabled and accepted hello; an empty selection was refused with missing_input; the extension (a distinct PID from the host) read the selected fixture; a direct protected open from the extension returned EPERM. The owner enabled the extension and granted host-only Full Disk Access in a visible window. Finding for the developer guide: on macOS 15 the extension was not offered while the apps lived in ~/Applications; it appeared only after both moved to /Applications and were re-registered. With the earlier macOS 27 pass, 68.5 is done on both releases. Receipts kept locally."
+    at = "2026-12-04T04:00:52Z"
 
 [[mission]]
   id = "m-ca4b53bc"
