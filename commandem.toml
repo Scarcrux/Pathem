@@ -2716,6 +2716,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-6cf339bc"
     title = "Extract Here and Compress: conflict handling and name reservation; add a ../ traversal control (findings 7 and 8)"
+    done = true
 
   [[mission.task]]
     id = "t-67706b31"
