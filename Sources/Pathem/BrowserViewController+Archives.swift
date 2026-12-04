@@ -22,10 +22,10 @@ extension BrowserViewController {
         }
         let folder = pane.currentURL
         let base = urls.count == 1 ? urls[0].deletingPathExtension().lastPathComponent : "Archive"
-        let dest = uniqueLocalURL(folder.appendingPathComponent("\(base).zip"))
+        let preferred = folder.appendingPathComponent("\(base).zip")
         Task { @MainActor [weak self, weak pane] in
             do {
-                try await Archiver.compress(urls, to: dest)
+                let dest = try await Archiver.compressKeepingBoth(urls, to: preferred)
                 Self.recordActivity(
                     "archive", sources: urls, destination: dest, completed: urls.count)
                 if let pane, !pane.isRemote, !pane.isShowingSmartResults,
@@ -37,7 +37,7 @@ extension BrowserViewController {
                 }
                 self?.reloadBothSides()
             } catch {
-                Self.recordArchiveFailure(sources: urls, destination: dest, error: error)
+                Self.recordArchiveFailure(sources: urls, destination: preferred, error: error)
                 self?.reportArchiveError(
                     L("bvc.couldntCreateArchive", "Couldn’t create the archive"), error)
             }
@@ -56,10 +56,11 @@ extension BrowserViewController {
         }
         let folder = pane.currentURL
         let base = urls.count == 1 ? urls[0].deletingPathExtension().lastPathComponent : "Archive"
-        let dest = uniqueLocalURL(folder.appendingPathComponent("\(base).7z"))
+        let preferred = folder.appendingPathComponent("\(base).7z")
         Task { @MainActor [weak self, weak pane] in
             do {
-                try await Archiver.compress7z(urls, to: dest)
+                let dest = try await Archiver.compressKeepingBoth(
+                    urls, to: preferred, sevenZip: true)
                 Self.recordActivity(
                     "archive", sources: urls, destination: dest, completed: urls.count)
                 if let pane, !pane.isRemote, !pane.isShowingSmartResults,
@@ -71,7 +72,7 @@ extension BrowserViewController {
                 }
                 self?.reloadBothSides()
             } catch {
-                Self.recordArchiveFailure(sources: urls, destination: dest, error: error)
+                Self.recordArchiveFailure(sources: urls, destination: preferred, error: error)
                 self?.reportArchiveError(
                     L("bvc.couldntCreateArchive", "Couldn’t create the archive"), error)
             }
@@ -131,7 +132,7 @@ extension BrowserViewController {
             var failed = false
             for archive in archives {
                 do {
-                    try await Archiver.extract(archive, to: folder)
+                    try await Archiver.extractHere(archive, in: folder)
                     Self.recordActivity(
                         "archive", sources: [archive], destination: folder, completed: 1)
                 } catch {
