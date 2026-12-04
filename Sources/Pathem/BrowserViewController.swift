@@ -574,9 +574,12 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
                         urls, to: connection, remotePath: remotePath, password: password, pane: pane
                     )
                 }
-                pane.onOpenRemoteFile = { [weak self] connection, remotePath, password, name in
-                    self?.openRemoteFile(
-                        connection, remotePath: remotePath, password: password, name: name)
+                pane.onOpenRemoteFile = {
+                    [weak self, weak pane] connection, remotePath, password, name in
+                    guard let self, let pane else { return }
+                    self.openRemoteFile(
+                        connection, remotePath: remotePath, password: password, name: name,
+                        pane: pane)
                 }
                 pane.onSelectionChanged = { [weak self] in
                     self?.updatePreview()
