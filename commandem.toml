@@ -2824,6 +2824,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "58.18 second slice landed (Codex-developed, Claude-gated): the expanded checker flagged seven undo/redo handlers in ItemCreation, Transfers and TrashLedger that changed files without recording activity; each now records undo or redo with real counts and failures, and a planted unlogged handler still fails the check. Commit gate green; transient inventory PASS after rebase. Still open: native runtime activity receipts."
     at = "2026-12-04T08:27:34Z"
 
+  [[mission.comment]]
+    text = "58.18 third and fourth slices landed together (Codex-developed, Claude-gated): remote upload and bulk-download attempts record per-attempt receipts (Retry copies the callback); remote Rename, New Folder and Delete record ok, failed, canceled (stale session) or partial, with Delete keeping abort-on-first-error. Only error domain and code are logged. Commit gate green; inventory and activity checks PASS after rebase. Still open: native stale, success and partial receipts and the VM-only Retry smoke."
+    at = "2026-12-04T13:52:04Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
