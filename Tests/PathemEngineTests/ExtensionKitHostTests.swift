@@ -70,3 +70,40 @@ struct ExtensionKitHostTests {
     }
 
 }
+
+@Suite struct PeerCodeSigningTests {
+    @Test func fileToolsRequirementCompiles() {
+        #expect(PeerCodeSigning.isValid(requirement: ExtensionKitHost.fileToolsRequirement))
+        #expect(!PeerCodeSigning.isValid(requirement: "not a requirement ((("))
+    }
+
+    @Test func thisTestProcessIsRefused() {
+        let pid = getpid()
+        #expect(throws: PeerCodeSigning.Failure.self) {
+            try PeerCodeSigning.verify(pid: pid, requirement: ExtensionKitHost.fileToolsRequirement)
+        }
+        do {
+            try PeerCodeSigning.verify(pid: pid, requirement: ExtensionKitHost.fileToolsRequirement)
+            Issue.record("test process satisfied the File Tools requirement")
+        } catch let failure as PeerCodeSigning.Failure {
+            guard case .requirementNotMet = failure else {
+                Issue.record("expected requirementNotMet, got \(failure)")
+                return
+            }
+        } catch { Issue.record("\(error)") }
+    }
+
+    @Test func missingPeerAndBadRequirementAreRefused() {
+        #expect(throws: PeerCodeSigning.Failure.noPeer) {
+            try PeerCodeSigning.verify(pid: 0, requirement: "anchor apple")
+        }
+        #expect(throws: PeerCodeSigning.Failure.self) {
+            try PeerCodeSigning.verify(pid: getpid(), requirement: "(((")
+        }
+    }
+
+    @Test func positiveControlAcceptsAppleSignedPeer() throws {
+        // launchd (pid 1) is Apple-signed, so the check can say yes as well as no.
+        try PeerCodeSigning.verify(pid: 1, requirement: "anchor apple")
+    }
+}

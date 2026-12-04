@@ -29,6 +29,86 @@ enum ExtensionKitTransportProbe {
         exit(1)
     }
 
+    /// Signed File Tools check: handshake, markdown, dimensions and SHA-256 through the
+    /// requireFileTools path, plus a control that a mismatched peer is refused.
+    static func runFileTools(fixtures: URL) -> Never {
+        let app = NSApplication.shared
+        app.setActivationPolicy(.accessory)
+        DispatchQueue.global().asyncAfter(deadline: .now() + 35) {
+            print("RESULT: FAIL discovery or transport deadline")
+            exit(124)
+        }
+        Task {
+            do {
+                try await fileTools(fixtures: fixtures)
+                print("RESULT: PASS signed File Tools transport")
+                exit(0)
+            } catch {
+                print("RESULT: FAIL \(error)")
+                exit(1)
+            }
+        }
+        app.run()
+        exit(1)
+    }
+
+    private static func fileTools(fixtures: URL) async throws {
+        let text = fixtures.appendingPathComponent("sha256.txt")
+        let png = fixtures.appendingPathComponent("dimensions-3x2.png")
+        let link = fixtures.appendingPathComponent("unavailable-link")
+        for await identities in try ExtensionKitHost.enabledExtensions() {
+            print("EXTKIT: enabled \(identities.map(\.bundleIdentifier))")
+            // Negative control: a real peer that does not satisfy the File Tools requirement.
+            if let other = identities.first(where: {
+                $0.bundleIdentifier != ExtensionKitHost.fileToolsID
+            }) {
+                do {
+                    _ = try await ExtensionKitHost.invoke(
+                        .init(.hello), on: other, requireFileTools: true)
+                    throw ProbeError.mismatchedPeerAccepted
+                } catch let failure as PeerCodeSigning.Failure {
+                    print("EXTKIT: mismatched peer \(other.bundleIdentifier) refused: \(failure)")
+                }
+            } else {
+                print("EXTKIT: SKIP negative control, no second enabled extension")
+            }
+            guard
+                let identity = identities.first(where: {
+                    $0.bundleIdentifier == ExtensionKitHost.fileToolsID
+                })
+            else { continue }
+            let hello = try await ExtensionKitHost.invoke(
+                .init(.hello), on: identity, requireFileTools: true)
+            guard case .hello = hello.result else { throw ProbeError.handshake }
+            print("EXTKIT: File Tools handshake accepted")
+            let sha = try await ExtensionKitHost.fileToolsColumn(
+                "sha256", on: identity, urls: [text, link])
+            print("EXTKIT: sha256 \(sha)")
+            guard
+                sha.first?.stringValue
+                    == "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+            else { throw ProbeError.invalidTransportReply(.column(sha)) }
+            let dims = try await ExtensionKitHost.fileToolsColumn(
+                "dimensions", on: identity, urls: [png])
+            print("EXTKIT: dimensions \(dims)")
+            guard dims.first?.stringValue == "3 × 2" else {
+                throw ProbeError.invalidTransportReply(.column(dims))
+            }
+            let md = try await ExtensionKitHost.invoke(
+                .init(
+                    .command(
+                        handler: "markdown",
+                        arguments: ["urls": .array([.string(text.absoluteString)])])),
+                on: identity, selectedFiles: [text], requireFileTools: true)
+            print("EXTKIT: markdown \(md.result)")
+            guard case .command(let value) = md.result,
+                value.stringValue == "[sha256.txt](<\(text.absoluteString)>)"
+            else { throw ProbeError.invalidTransportReply(md.result) }
+            return
+        }
+        throw ProbeError.missingIdentity
+    }
+
     private static func probe() async throws {
         let protectedDirectory = NSHomeDirectory() + "/Library/Mail"
         let protected = protectedDirectory + "/PathemExtensionSpike.fixture"
@@ -95,6 +175,7 @@ enum ExtensionKitTransportProbe {
         case missingInputControl
         case invalidTransportReply(ExtensionKitProtocol.Result)
         case missingIdentity
+        case mismatchedPeerAccepted
     }
 }
 #endif
