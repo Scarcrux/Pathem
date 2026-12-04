@@ -2816,6 +2816,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-12-04 58.16 done (9336fac7): file-promise drags never delete an existing destination; new files publish exclusively, only an empty single-link placeholder is filled by appending, and directories, non-empty files and symlinks are preserved. Red first in the Codex lane (the old delete-then-copy removed a fixture directory and its child); FilePromiseCopyTests and the full commit gate passed."
     at = "2026-12-04T06:56:51Z"
 
+  [[mission.comment]]
+    text = "58.18 first slice landed (eac565cb, Codex-developed, Claude-gated): scripts/check_activity_calls.py inventories file mutations that bypass recordActivity, with an allow-list, wired into make ci. Evidence: it found 10 real unlogged sites before the fixes; planted controls (a new unlogged mutation, a removed Make Link logger) both fail it. Drag, Make Link and item creation now record outcomes. Commit gate green; transient inventory PASS after rebase. Still open: broader mutation coverage and runtime receipts, so 58.18 stays pending."
+    at = "2026-12-04T07:57:46Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
