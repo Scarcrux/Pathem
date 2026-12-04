@@ -2720,6 +2720,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-67706b31"
     title = "File-promise drags must not delete an existing non-empty destination (finding 9)"
+    done = true
 
   [[mission.task]]
     id = "t-8901c0d9"
@@ -2804,6 +2805,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "The same-name Open control failed with the former shared-path lookup. Restoring per-request reservation let both concurrent jobs publish independent bytes under the same original display name. Session scratch, staged downloads and ADB provider focused tests passed. The owning pane factory now receives Open, bulk download and upload. Native browser delivery remains pending a VM window."
     at = "2026-12-04T04:19:47Z"
+
+  [[mission.comment]]
+    text = "2026-12-04 58.16 done (9336fac7): file-promise drags never delete an existing destination; new files publish exclusively, only an empty single-link placeholder is filled by appending, and directories, non-empty files and symlinks are preserved. Red first in the Codex lane (the old delete-then-copy removed a fixture directory and its child); FilePromiseCopyTests and the full commit gate passed."
+    at = "2026-12-04T06:56:51Z"
 
 [[mission]]
   id = "m-768176ca"
