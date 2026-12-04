@@ -3307,6 +3307,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-12-03 68.5 macOS 15 acceptance PASS on pathem-sequoia-dev (macOS 15.7.7): strict signatures verified; the host opened the protected fixture; the exact companion was enabled and accepted hello; an empty selection was refused with missing_input; the extension (a distinct PID from the host) read the selected fixture; a direct protected open from the extension returned EPERM. The owner enabled the extension and granted host-only Full Disk Access in a visible window. Finding for the developer guide: on macOS 15 the extension was not offered while the apps lived in ~/Applications; it appeared only after both moved to /Applications and were re-registered. With the earlier macOS 27 pass, 68.5 is done on both releases. Receipts kept locally."
     at = "2026-12-04T04:00:52Z"
 
+  [[mission.comment]]
+    text = "2026-12-04 68.10 BLOCKER: Pathem crashed (EXC_BAD_ACCESS, SIGSEGV at 0xf0) the moment the owner enabled Pathem File Tools in the macOS 27 VM. Faulting frames: xpc_connection_set_peer_code_signing_requirement, -[NSXPCConnection setCodeSigningRequirement:], ExtensionKitHost.exchange(_:on:files:requireFileTools:) (Sources/PathemEngine/ExtensionKitHost.swift around line 93). Mechanism (suspected, not yet reproduced on demand): setting a code-signing requirement on the NSXPCConnection returned by AppExtensionProcess.makeXPCConnection() reaches a NULL underlying xpc connection. The transport acceptance runs never took the requireFileTools path, so no earlier test covered it. Crash report kept locally. Next: reproduce headless in the VM, then fix red-first (verify the peer's code signature another way, for example SecCode on the connected process) and retest before asking the owner to click again."
+    at = "2026-12-04T05:19:04Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
