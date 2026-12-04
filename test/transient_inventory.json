@@ -247,37 +247,37 @@
       "reason": "Plain failure sheet identifying why explicit Admin Mode unlock failed. OK only.",
       "coverage_status": "Source review only. Signed VM authorization and failure presentation require a native retest."
     },
-    "Sources/Pathem/BrowserViewController+Archives.swift:169:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+Archives.swift:170:9:beginSheetModal": {
       "class": "C",
       "kind": "system open panel",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+Archives.swift:162:22:NSOpenPanel"
+        "Sources/Pathem/BrowserViewController+Archives.swift:163:22:NSOpenPanel"
       ],
       "reason": "Native system UI; reviewed constructor/configuration and presentation receiver. Class C presentation/dismissal only. Cancel without selecting anything outside the owned fixture. No handler, provider, torrent-client or owner-file side effects authorized by this row."
     },
-    "Sources/Pathem/BrowserViewController+Archives.swift:229:13:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+Archives.swift:230:13:beginSheetModal": {
       "class": "A",
       "kind": "alert",
       "custom_content": false,
       "destructive": true,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+Archives.swift:285:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+Archives.swift:286:21:NSAlert"
       ],
       "reason": "Conservative destructive class: Save repacks the original archive; no Trash recovery established here. Filename fixture 255 characters. Do not discard or repack owner data; default intent not ruled.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+Archives.swift:274:13:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+Archives.swift:275:13:beginSheetModal": {
       "class": "B",
       "kind": "alert",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+Archives.swift:269:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+Archives.swift:270:21:NSAlert"
       ],
       "reason": "Caller title and optional error description, standard OK only. Fixture: archive path with 255-character filename and permission error. No archive operation.",
       "coverage_status": "Source reviewed only; not part of the ten-alert Unit 1 sample. Native structural coverage deferred to Unit 2."
