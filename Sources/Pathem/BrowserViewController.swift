@@ -814,11 +814,34 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
             revision: pane.remoteSessionRevision)
     }
 
+    struct RemoteMutationActivity {
+        let operation: String
+        var sources: [String] = []
+        var destination: String? = nil
+
+        @MainActor
+        func record(in folder: String, outcome: OperationRecord.Outcome, error: Error? = nil) {
+            let failure = error.map { $0 as NSError }
+            OperationLogger.shared.record(
+                OperationRecord(
+                    operation: operation,
+                    sources: sources.map { "remote:\(PaneController.joinRemote(folder, $0))" },
+                    destination: destination.map {
+                        "remote:\(PaneController.joinRemote(folder, $0))"
+                    },
+                    outcome: outcome,
+                    error: failure.map { "\($0.domain) (\($0.code))" }))
+        }
+    }
+
+    struct PartialRemoteMutation: Error { let cause: Error }
+
     /// Run a remote file operation off-main, refreshing the pane and reporting errors. With an
     /// `origin`, the operation runs against that captured target only; if the pane's session has
     /// since changed it is refused with a visible message instead of hitting the new target.
     func performRemoteOp(
         _ pane: PaneController, verb: String, origin: RemoteOrigin? = nil,
+        activity: RemoteMutationActivity? = nil,
         _ op:
             @escaping @Sendable (RemoteProvider, RemoteConnection, String, String) async throws ->
             Void
@@ -837,6 +860,7 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
                             "bvc.remoteSessionChanged",
                             "%@ canceled: the remote folder changed while waiting"), verb),
                     isError: true)
+                activity?.record(in: origin.path, outcome: .canceled)
                 return
             }
             target = origin
@@ -848,10 +872,16 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
         Task { @MainActor [weak self] in
             do {
                 try await op(provider, target.connection, target.path, target.password)
+                activity?.record(in: target.path, outcome: .ok)
                 pane.refreshRemote()
             } catch {
+                let partial = error as? PartialRemoteMutation
+                let cause = partial?.cause ?? error
+                activity?.record(
+                    in: target.path, outcome: partial == nil ? .failed : .partial, error: cause)
+                if partial != nil { pane.refreshRemote() }
                 self?.presentFailures(
-                    [FileOperations.Failure(name: verb, reason: "\(error)")],
+                    [FileOperations.Failure(name: verb, reason: "\(cause)")],
                     title: String(format: L("bvc.remoteOpFailed", "%@ failed"), verb))
             }
         }

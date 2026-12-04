@@ -40,7 +40,9 @@ extension BrowserViewController {
                 let publication = RemoteDownloadPublication(destination: local)
                 return TransferQueueController.Item(
                     name: local.lastPathComponent, totalBytes: entry.size,
-                    progressFile: publication.progressFile, progress: progress
+                    progressFile: publication.progressFile, progress: progress,
+                    onFinish: Self.remoteActivity(
+                        "download", sources: ["remote:\(remotePath)"], destination: local.path)
                 ) {
                     try await publication.receive { staging in
                         try await provider.download(
@@ -100,7 +102,9 @@ extension BrowserViewController {
             let (provider, progress) = Self.transferProvider(
                 connection.proto, size: size, pane: pane)
             return TransferQueueController.Item(
-                name: url.lastPathComponent, totalBytes: size, progress: progress
+                name: url.lastPathComponent, totalBytes: size, progress: progress,
+                onFinish: Self.remoteActivity(
+                    "upload", sources: [url.path], destination: "remote:\(dest)")
             ) {
                 let name = url.lastPathComponent
                 try RemoteWritePolicy.requireName(name)
@@ -124,6 +128,21 @@ extension BrowserViewController {
             self?.transferInFlight = false
             pane?.refreshRemote()  // show the newly uploaded files
             self?.reportTransfer(failures, cancelled: cancelled, verb: "upload")
+        }
+    }
+
+    /// A queue attempt owns its receipt, including retries. Capture paths only,
+    /// never connection credentials or an error description supplied by a server.
+    private static func remoteActivity(
+        _ operation: String, sources: [String], destination: String
+    ) -> (Error?, Bool) -> Void {
+        { error, canceled in
+            let failure = error.map { $0 as NSError }
+            OperationLogger.shared.record(
+                OperationRecord(
+                    operation: operation, sources: sources, destination: destination,
+                    outcome: canceled ? .canceled : failure == nil ? .ok : .failed,
+                    error: failure.map { "\($0.domain) (\($0.code))" }))
         }
     }
 

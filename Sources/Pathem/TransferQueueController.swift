@@ -18,6 +18,7 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
         /// uploads, where there's no local target to poll, so the bar stays indeterminate.
         var progressFile: URL? = nil
         var progress: Progress? = nil
+        var onFinish: ((Error?, Bool) -> Void)? = nil
         let run: () async throws -> Void
     }
 
@@ -30,18 +31,21 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
         var totalBytes: Int64
         let progressFile: URL?
         let progress: Progress?
+        let onFinish: ((Error?, Bool) -> Void)?
         let run: () async throws -> Void
         var state: State = .queued
         var transferred: Int64 = 0  // updated by the poll timer while running
         init(
             name: String, batch: UUID, totalBytes: Int64, progressFile: URL?,
-            progress: Progress? = nil, run: @escaping () async throws -> Void
+            progress: Progress? = nil, onFinish: ((Error?, Bool) -> Void)? = nil,
+            run: @escaping () async throws -> Void
         ) {
             self.name = name
             self.batch = batch
             self.totalBytes = totalBytes
             self.progressFile = progressFile
             self.progress = progress
+            self.onFinish = onFinish
             self.run = run
         }
     }
@@ -103,7 +107,8 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
             contentsOf: items.map {
                 Job(
                     name: $0.name, batch: batchID, totalBytes: $0.totalBytes,
-                    progressFile: $0.progressFile, progress: $0.progress, run: $0.run)
+                    progressFile: $0.progressFile, progress: $0.progress,
+                    onFinish: $0.onFinish, run: $0.run)
             })
         statusLabel.stringValue = title
         table.reloadData()
@@ -174,6 +179,7 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
         progressTimer?.invalidate()
         progressTimer = nil
         job.state = cancelled ? .cancelled : (failure == nil ? .done : .failed)
+        job.onFinish?(failure, cancelled)
         if var batch = batches[job.batch] {
             batch.remaining -= 1
             if let failure { batch.failures.append((job.name, failure)) }
@@ -248,7 +254,8 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
             })
         let fresh = Job(
             name: job.name, batch: batchID, totalBytes: job.totalBytes,
-            progressFile: job.progressFile, progress: job.progress, run: job.run)
+            progressFile: job.progressFile, progress: job.progress,
+            onFinish: job.onFinish, run: job.run)
         if let index = jobs.firstIndex(where: { $0 === job }) {
             jobs[index] = fresh
         } else {
@@ -315,8 +322,11 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
         isPaused = true  // hold the queue so the retried job stays queued instead of running
         let batchID = UUID()
         batches[batchID] = Batch(remaining: 1, completion: { _, _ in })
+        var attemptReceipts: [Bool] = []
         let job = Job(
-            name: "smoke-retry", batch: batchID, totalBytes: 0, progressFile: destination, run: {})
+            name: "smoke-retry", batch: batchID, totalBytes: 0, progressFile: destination,
+            onFinish: { failure, canceled in attemptReceipts.append(failure == nil && !canceled) },
+            run: {})
         job.state = .failed
         jobs.append(job)
         let failedBefore = jobs.contains { $0.name == "smoke-retry" && $0.state == .failed }
@@ -326,12 +336,16 @@ final class TransferQueueController: NSObject, NSTableViewDataSource, NSTableVie
         // pump() must NOT have started it (pause), so it is queued, not running/done.
         let queuedAfter = jobs.contains { $0.name == "smoke-retry" && $0.state == .queued }
         let didNotRun = !jobs.contains { $0.name == "smoke-retry" && $0.state == .running }
+        if let retried = jobs.first(where: { $0.name == "smoke-retry" && $0.state == .queued }) {
+            finish(retried, failure: nil, cancelled: false)
+        }
         // Clean up the injected + retried jobs and their batches so the smoke run leaves nothing.
         for job in jobs where job.name == "smoke-retry" { batches[job.batch] = nil }
         batches[batchID] = nil
         jobs.removeAll { $0.name == "smoke-retry" }
         isPaused = false
         return failedBefore && populated && keptOtherFile && queuedAfter && didNotRun
+            && attemptReceipts == [true]
     }
 
     // MARK: UI

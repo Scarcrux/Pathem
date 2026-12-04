@@ -230,13 +230,20 @@ extension BrowserViewController {
                     over: self.view)
                 guard choice == 0 else { return }
                 fileConfirmationPending = false
-                self.performRemoteOp(pane, verb: L("bvc.deleteVerb", "Delete"), origin: origin) {
-                    provider, connection, path, password in
-                    for (name, isDir) in names {
-                        try await provider.remove(
-                            connection, path: PaneController.joinRemote(path, name),
-                            isDirectory: isDir,
-                            password: password)
+                self.performRemoteOp(
+                    pane, verb: L("bvc.deleteVerb", "Delete"), origin: origin,
+                    activity: .init(operation: "delete", sources: names.map { $0.0 })
+                ) { provider, connection, path, password in
+                    for (index, item) in names.enumerated() {
+                        let (name, isDirectory) = item
+                        do {
+                            try await provider.remove(
+                                connection, path: PaneController.joinRemote(path, name),
+                                isDirectory: isDirectory, password: password)
+                        } catch {
+                            if index > 0 { throw PartialRemoteMutation(cause: error) }
+                            throw error
+                        }
                     }
                 }
             }
