@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Require an activity entry for direct mutations in audited browser extensions."""
+
+import argparse
+from pathlib import Path
+import re
+
+SOURCES = ("DropMenu", "SelectionTransforms", "ItemCreation")
+MUTATION = re.compile(
+    r"\b(?:FileOperations\.(?:makeFolder|makeFile|move|makeLinks)"
+    r"|BatchCreate\.create|template\.instantiate|Archiver\.compressItems|fm\.(?:trashItem|moveItem))\("
+)
+DECLARATION = re.compile(r"^    (?:@objc )?(?:private )?func (\w+)\(", re.MULTILINE)
+
+
+def findings(root):
+    for surface in SOURCES:
+        source = root / f"Sources/Pathem/BrowserViewController+{surface}.swift"
+        text = source.read_text()
+        declarations = list(DECLARATION.finditer(text))
+        for index, declaration in enumerate(declarations):
+            end = declarations[index + 1].start() if index + 1 < len(declarations) else len(text)
+            body = text[declaration.end():end]
+            if MUTATION.search(body) and not re.search(r"\bSelf\.recordActivity\(", body):
+                yield f"{source.name}: {declaration[1]} mutates files without recording activity"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    problems = list(findings(parser.parse_args().root))
+    for problem in problems:
+        print(problem)
+    if not problems:
+        print("Activity inventory PASS (drag menu, selection transforms, and item creation)")
+    return bool(problems)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -368,6 +368,9 @@ extension BrowserViewController {
             return
         }
         let outcome = FileOperations.makeLinks(urls, kind: kind)
+        Self.recordActivity(
+            "link", sources: urls, destination: pane.currentURL,
+            completed: outcome.performed.count, failures: outcome.failures)
         let createdNames = outcome.performed.map { $0.destination.lastPathComponent }
         if let first = createdNames.first {
             // The created row is not in the off-main listing yet. Select and reveal only
