@@ -36,7 +36,7 @@ extension BrowserViewController {
                 // folder. Skip a name that has no safe last component (e.g. "..").
                 guard let local = destinations.reserve(for: entry.name) else { return nil }
                 let (provider, progress) = Self.transferProvider(
-                    ctx.connection.proto, size: entry.size)
+                    ctx.connection.proto, size: entry.size, pane: pane)
                 let publication = RemoteDownloadPublication(destination: local)
                 return TransferQueueController.Item(
                     name: local.lastPathComponent, totalBytes: entry.size,
@@ -97,7 +97,8 @@ extension BrowserViewController {
         let items = files.map { url -> TransferQueueController.Item in
             let dest = PaneController.joinRemote(remotePath, url.lastPathComponent)
             let size = Int64((try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0)
-            let (provider, progress) = Self.transferProvider(connection.proto, size: size)
+            let (provider, progress) = Self.transferProvider(
+                connection.proto, size: size, pane: pane)
             return TransferQueueController.Item(
                 name: url.lastPathComponent, totalBytes: size, progress: progress
             ) {
@@ -127,15 +128,10 @@ extension BrowserViewController {
     }
 
     private static func transferProvider(
-        _ proto: RemoteConnection.Proto, size: Int64
+        _ proto: RemoteConnection.Proto, size: Int64, pane: PaneController
     ) -> (RemoteProvider, Progress?) {
-        guard proto == .adb else { return (RemoteProviders.make(for: proto), nil) }
-        let progress = Progress(totalUnitCount: size)
-        let provider = ADBProvider { completed, total in
-            if total > 0 { progress.totalUnitCount = total }
-            progress.completedUnitCount = completed
-        }
-        return (provider, progress)
+        let progress = proto == .adb ? Progress(totalUnitCount: size) : nil
+        return (pane.remoteProvider(for: proto, progress: progress), progress)
     }
 
     private static let sessionScratch: SessionScratch = {
@@ -155,9 +151,6 @@ extension BrowserViewController {
     }()
 
     /// Each process owns a namespace. Never clean another process's editable downloads.
-    private static var remoteTempDir: URL {
-        sessionScratch.remote
-    }
     private static var archiveTempDir: URL {
         sessionScratch.archives
     }
@@ -215,30 +208,29 @@ extension BrowserViewController {
 
     /// Double-clicking a remote file: download it to a temp file and open it.
     func openRemoteFile(
-        _ connection: RemoteConnection, remotePath: String, password: String, name: String
+        _ connection: RemoteConnection, remotePath: String, password: String, name: String,
+        pane: PaneController
     ) {
         guard let window = view.window else { return }
-        let dir = Self.remoteTempDir
-        try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
-        // The name comes from a server listing: reduce it to a safe last component so it can't
-        // escape the temp dir (the file is then handed to NSWorkspace.open).
-        guard let safeName = RemoteDownloadDestination.safeLocalName(name) else {
-            NSSound.beep()
+        guard !fileOperationBusy else {
+            pane.flashStatus(
+                L("flash.transferBusy", "A transfer is already running"), isError: true)
             return
         }
-        let local = uniqueLocalURL(dir.appendingPathComponent(safeName))
-        let provider = RemoteProviders.make(for: connection.proto)
+        let local: URL
+        do {
+            local = try Self.sessionScratch.reserveRemoteOpen(named: name)
+        } catch {
+            reportTransfer([(name, error)], cancelled: false, verb: "download")
+            return
+        }
+        let provider = pane.remoteProvider(for: connection.proto)
         let publication = RemoteDownloadPublication(destination: local)
         let item = TransferQueueController.Item(name: name) {
             try await publication.receive { staging in
                 try await provider.download(
                     connection, remotePath: remotePath, to: staging, password: password)
             }
-        }
-        guard !fileOperationBusy else {
-            activePane?.flashStatus(
-                L("flash.transferBusy", "A transfer is already running"), isError: true)
-            return  // one transfer at a time
         }
         transferInFlight = true  // so Quit warns mid-transfer
         transferController.run(

@@ -1443,10 +1443,18 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
         containerView.window?.makeFirstResponder(content.keyView)
     }
 
-    func remoteProvider(for proto: RemoteConnection.Proto) -> RemoteProvider {
+    func remoteProvider(for proto: RemoteConnection.Proto, progress: Progress? = nil)
+        -> RemoteProvider
+    {
         #if DEBUG
         if let factory = debugRemoteProviderFactory { return factory(proto) }
         #endif
+        if proto == .adb, let progress {
+            return ADBProvider { completed, total in
+                if total > 0 { progress.totalUnitCount = total }
+                progress.completedUnitCount = completed
+            }
+        }
         return RemoteProviders.make(for: proto)
     }
 
