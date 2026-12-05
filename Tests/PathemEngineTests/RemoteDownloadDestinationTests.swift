@@ -37,4 +37,31 @@ struct RemoteDownloadDestinationTests {
         for (target, bytes) in jobs { #expect(try Data(contentsOf: target) == bytes) }
         #expect(try Data(contentsOf: existing) == Data("existing".utf8))
     }
+
+    @Test func reservesEquivalentNamesBeforeAnyWrites() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appendingPathComponent("pathem-download-\(UUID())")
+        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: false)
+        defer { try? FileManager.default.removeItem(at: directory) }
+
+        var destinations = RemoteDownloadDestination(in: directory)
+        let firstReservation = destinations.reserve(for: "café.txt")
+        let first = try #require(firstReservation)
+        let equivalentReservation = destinations.reserve(for: "cafe\u{301}.txt")
+        let equivalent = try #require(equivalentReservation)
+        #expect(first.lastPathComponent == "café.txt")
+        #expect(equivalent.lastPathComponent == "café 2.txt")
+
+        let upperReservation = destinations.reserve(for: "REPORT.txt")
+        let upper = try #require(upperReservation)
+        let lowerReservation = destinations.reserve(for: "report.txt")
+        let lower = try #require(lowerReservation)
+        let caseSensitive =
+            try directory.resourceValues(
+                forKeys: [.volumeSupportsCaseSensitiveNamesKey]).volumeSupportsCaseSensitiveNames
+            == true
+        #expect(upper.lastPathComponent == "REPORT.txt")
+        #expect(lower.lastPathComponent == (caseSensitive ? "report.txt" : "report 2.txt"))
+        #expect(try FileManager.default.contentsOfDirectory(atPath: directory.path).isEmpty)
+    }
 }
