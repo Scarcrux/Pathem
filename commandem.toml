@@ -2702,6 +2702,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-c7808d33"
     title = "Transfer Retry must not delete a destination file the job never created; red-first: fail before write, place a file at the path, Retry, assert it survives (finding 3)"
+    done = true
 
   [[mission.task]]
     id = "t-3a79139e"
@@ -2836,6 +2837,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "The follow-up coverage gate now runs the Tree child-only edit probe in debug E2E. Offscreen macOS 27 returned size 13/13, dateMatches=true, state=true. The E2E runner controls pass 17/17. The existing archive traversal guard in ArchiverTests plus the new browser reservation bypass control cover the remaining two legs."
     at = "2026-12-05T09:52:21Z"
+
+  [[mission.comment]]
+    text = "Transfer Retry qualification on macOS 27, both builds pinned to bb66fcb1. Restoring only the old removeItem made transfer-queue-pause-retry fail and exit 1. Main passed that check and the smoke suite with exit 0. The foreign file survived and Retry delivered its activity receipt."
+    at = "2026-12-05T16:48:39Z"
 
 [[mission]]
   id = "m-768176ca"
