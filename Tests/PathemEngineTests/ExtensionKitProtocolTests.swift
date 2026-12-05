@@ -4,6 +4,32 @@ import Testing
 @testable import PathemEngine
 
 struct ExtensionKitProtocolTests {
+    @Test func decodesStableVersionOneCommandEnvelopes() throws {
+        let requestID = try #require(UUID(uuidString: "11111111-2222-3333-4444-555555555555"))
+        let requestBytes = Data(
+            #"{"version":1,"id":"11111111-2222-3333-4444-555555555555","operation":{"command":{"handler":"sample","arguments":{"verbose":true}}}}"#
+                .utf8)
+        let replyBytes = Data(
+            #"{"version":1,"requestID":"11111111-2222-3333-4444-555555555555","result":{"command":{"_0":"sample output"}}}"#
+                .utf8)
+        let request = try ExtensionKitProtocol.decodeRequest(requestBytes)
+        #expect(
+            request
+                == .init(
+                    .command(handler: "sample", arguments: ["verbose": .bool(true)]),
+                    id: requestID))
+        #expect(
+            try ExtensionKitProtocol.decodeReply(replyBytes, for: request)
+                == .init(requestID: requestID, result: .command(.string("sample output"))))
+
+        let futureBytes = Data(
+            #"{"version":2,"id":"11111111-2222-3333-4444-555555555555","operation":{"command":{"handler":"sample","arguments":{"verbose":true}}}}"#
+                .utf8)
+        #expect(throws: ExtensionKitProtocol.ContractError.versionMismatch) {
+            try ExtensionKitProtocol.decodeRequest(futureBytes)
+        }
+    }
+
     @Test func versionAndReplyIdentityAreChecked() throws {
         let request = ExtensionKitProtocol.Request(.hello)
         let old = ExtensionKitProtocol.Request(.hello, version: 0)

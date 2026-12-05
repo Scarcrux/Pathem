@@ -3381,6 +3381,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "2026-12-04 68.10 crash fixed: reproduced headless in the macOS 27 VM (the unfixed signed host crashed at startup in -[NSXPCConnection setCodeSigningRequirement:] at 0xf0 once File Tools was enabled). Cause: a code-signing requirement set on the connection ExtensionKit returns; also, processIdentifier is -1 until the first reply. Fix: no setCodeSigningRequirement; the host sends a file-free hello, then checks the peer's pid with SecCode against the File Tools requirement before any file handle goes out. Green: the fixed signed host passed the File Tools probe (handshake, SHA-256, image dimensions, Markdown links) and refused the Transport fixture as a mismatched peer (-67050). Known limit: pid-based check (the audit token is private API). Owner's morning click still to be settled against a fresh unapproved state."
     at = "2026-12-04T07:05:16Z"
 
+  [[mission.comment]]
+    text = "A literal version-1 command request and reply now pin the SDK wire shape independently of JSONEncoder. The same literal request with version 2 is rejected. All three focused ExtensionKitProtocol tests passed."
+    at = "2026-12-05T16:49:49Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
