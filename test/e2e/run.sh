@@ -291,6 +291,7 @@ xcrun --toolchain XcodeDefault swiftc -swift-version 6 test/e2e/capture_quality.
 python3 scripts/check_warnings.py "$E2E_SCRATCH/capture-build.log" || exit 1
 scenario "capture discrimination controls" 'RESULT: PASS' "$CAPTURE_CHECKER" --self-test
 scenario "E2E completion controls" 'RESULT: PASS' "$ROOT/test/e2e/run.sh" --scenario-self-test
+scenario "Tree refresh after child-only edit" 'RESULT: PASS' env PATHEM_TREE_STAT_TEST=1 "$BIN"
 scenario "launch + UI invariants"      'RESULT: PASS' env PATHEM_SMOKE=1 "$BIN"
 scenario "1M-row virtualization (Gate A)" 'RESULT: PASS' env PATHEM_GATE_A=1 "$BIN"
 scenario "localization bundled + resolves" 'RESULT: PASS' env PATHEM_L10N_SMOKE=1 "$BIN"

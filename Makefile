@@ -136,6 +136,7 @@ ci: preflight
 	python3 test/check_commit_identity_test.py
 	python3 scripts/check_commit_identity.py --range "$$(git rev-list --max-parents=0 HEAD | tail -1)..HEAD"
 	python3 scripts/check_warnings.py --self-test
+	python3 test/remote_download_reservation_wiring_test.py
 	python3 test/check_activity_calls_test.py
 	python3 scripts/check_activity_calls.py
 	test/e2e/run.sh --scenario-self-test
