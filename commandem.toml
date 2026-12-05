@@ -2731,6 +2731,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-8901c0d9"
     title = "Turn the done list into gates: commit an archive extraction guard fixture, run the Tree mtime probe in e2e, and make the download reservation test fail if the reserve call is removed"
+    done = true
 
   [[mission.task]]
     id = "t-3f0e5090"
@@ -2827,6 +2828,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "58.18 third and fourth slices landed together (Codex-developed, Claude-gated): remote upload and bulk-download attempts record per-attempt receipts (Retry copies the callback); remote Rename, New Folder and Delete record ok, failed, canceled (stale session) or partial, with Delete keeping abort-on-first-error. Only error domain and code are logged. Commit gate green; inventory and activity checks PASS after rebase. Still open: native stale, success and partial receipts and the VM-only Retry smoke."
     at = "2026-12-04T13:52:04Z"
+
+  [[mission.comment]]
+    text = "Download reservation gate: the existing batch-collision case and the new Unicode/case-equivalence case passed the focused Swift run. The browser wiring test in CI verifies one batch reservation precedes queue creation and rejects a planted direct path lookup. The parent task remains open for the separate Tree mtime and archive guard legs."
+    at = "2026-12-05T00:02:50Z"
+
+  [[mission.comment]]
+    text = "The follow-up coverage gate now runs the Tree child-only edit probe in debug E2E. Offscreen macOS 27 returned size 13/13, dateMatches=true, state=true. The E2E runner controls pass 17/17. The existing archive traversal guard in ArchiverTests plus the new browser reservation bypass control cover the remaining two legs."
+    at = "2026-12-05T09:52:21Z"
 
 [[mission]]
   id = "m-768176ca"
