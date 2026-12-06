@@ -2488,6 +2488,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "macOS 27.2.1 signed DEBUG VM replay of the archives scenario: the missing-source control failed at encrypted disk-image creation, emitted DMGDIAG and diagnostic-retry=ok, and still checked the damaged archive. The ordinary run passed all 10 checks. Resource busy did not recur and 53.42 stays open."
     at = "2026-12-06T15:36:21Z"
 
+  [[mission.comment]]
+    text = "The old missing-source control failed before hdiutil. Tested a replacement in the signed macOS 27.2.1 guest: valid staged source and nonexistent output parent delivered hdiutil exit 1 and stderr to DMGDIAG; diagnostic retry and the later archive check passed while the scenario stayed red. With the flag unset all ten archive checks passed. Resource busy did not recur; 53.42 remains open."
+    at = "2026-12-06T18:32:01Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
