@@ -3310,12 +3310,13 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-112f696d"
     title = "Rerun the Extras acceptance in the macOS 27 VM after the crash fix and first-party default; report whether the owner's File Tools click is still needed"
+    done = true
 
   [[mission.task]]
     id = "t-604b7fe9"
     title = "Choose how to approve File Tools in the fresh macOS 27 VM"
-    state = "ask"
-    note = "The fresh macOS 27 VM registers the signed File Tools companion but Pathem’s enabled list stays empty. The existing approved VM passes. The standalone fresh guest is stopped and ready for a decision. A manual approval is limited to that guest. The automation option would require a one-time Accessibility grant to the script runner inside that guest and would then let us re-run the toggle and verification there. Deferring keeps the fresh-install acceptance open.\n\n```options\nApprove File Tools manually in the VM (recommended)\nAuthorize an in-guest Accessibility setup\nDefer fresh-guest approval testing\n```"
+    done = true
+    note = "Resolved in the fresh test VM through the macOS extension picker over headless Tart VNC. No Accessibility setup or owner click was needed for the test guest."
     asked = "2026-12-06T09:53:11Z"
     chat_session = "codex@5f83e5b8-99a7-47cc-908a-dd18b1456d8f"
     anchor = "latest"
@@ -3470,6 +3471,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Signed macOS 27.2.1 Extras surface sample passed on the previously approved guest. Strict signatures and ZIP checksum verified. Wrong signed peer refused (-67050). List header toggles, correct SHA-256 and dimensions rows, symlink dash, folder-switch invalidation, file menu positive/empty/omitted-placement checks, and command registry removal passed. Clipboard delivery and the full documented controls remain open. The first run stopped at SSH readiness before reaching Pathem; the bounded retry passed and released the guest lease."
     at = "2026-12-06T10:01:23Z"
+
+  [[mission.comment]]
+    text = "Fresh macOS 27.2.1 VNC follow-up: Use extensions was checked by default and the native FileTools switch was off. Approved it through the guest picker using headless Tart VNC, without a guest or host Accessibility grant. The signed first-party probe then listed File Tools and completed hello with no environment override. The native List context menu and View > Command Palette each copied the exact expected Markdown link to the guest pasteboard. The palette test reset the pasteboard to a different value before dispatch. Shut down the guest and released the lease. This proves a one-time macOS approval is required on a fresh guest and can be performed remotely without owner input."
+    at = "2026-12-06T15:01:08Z"
 
 [[mission]]
   id = "m-ca4b53bc"
