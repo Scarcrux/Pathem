@@ -39,11 +39,24 @@ extension BrowserViewController {
                         case .connect(let pinned): requirement = pinned
                         case .needsApproval:
                             ExtrasContributions.clearIfFileTools(identity)
-                            ExtensionKitStatus.report(
-                                identity.bundleIdentifier,
-                                detail: L(
-                                    "ext.needsApproval",
-                                    "Not connected: approve this third-party extension to use it"))
+                            do {
+                                let team = try await ExtensionKitHost.discoverSigningTeam(
+                                    for: identity)
+                                guard !Task.isCancelled else { return }
+                                ExtensionKitStatus.report(
+                                    identity.bundleIdentifier,
+                                    detail: L(
+                                        "ext.needsApproval",
+                                        "Not connected: approve this third-party extension to use it"
+                                    ),
+                                    candidateTeam: team)
+                            } catch {
+                                guard !Task.isCancelled else { return }
+                                ExtensionKitStatus.report(
+                                    identity.bundleIdentifier,
+                                    detail: L("ext.failed", "Extension error") + ": "
+                                        + String(describing: error))
+                            }
                             continue
                         case .disabled(let reason):
                             ExtrasContributions.clearIfFileTools(identity)
