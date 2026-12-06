@@ -3585,8 +3585,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
 
 [[mission]]
   id = "m-e2c751e2"
-  title = "Prepare the public Pathem Extension SDK"
-  status = "next"
+  title = "Extension SDK phase 2: public SDK"
+  status = "now"
   note = "Start with generic local-file commands and a standalone sandboxed SwiftPM companion template. The signed macOS 15 transport test showed that the host could open the protected fixture, a distinct approved extension could read selected handles, and a direct protected read by that extension returned EPERM. Use that transport and document the v1 handshake and limits. Before release, prove signed identity binding, refusal before approval, revocation at invocation, crash containment, and a fresh third-party install and update on macOS 15 and 27. File Tools-specific menus and columns stay out of the initial compatibility promise. Public publication requires owner approval after a candidate is ready."
   issue = 0
   depends_on = ["Pathem@m-b29889ca"]
@@ -3608,6 +3608,22 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-4510ad89"
     title = "Qualify a clean third-party install, upgrade, and crash containment on macOS 15 and 27 before proposing public publication."
 
+  [[mission.task]]
+    id = "t-2d4be07c"
+    title = "Enforce sandboxed ExtensionKit XPC for every third-party extension, with no plain child-process path and no inherited Full Disk Access. Retain the phase 1 opt-in until verified."
+
+  [[mission.task]]
+    id = "t-cd7b9486"
+    title = "Publish-ready developer documentation for the API, v1 wire contract, signing, approval, and the first-run system approval click."
+
+  [[mission.task]]
+    id = "t-8cf84f69"
+    title = "Support v1 third-party discovery and install through a separately installed companion app and the native extension picker."
+
+  [[mission.task]]
+    id = "t-86d584dd"
+    title = "Verify a fresh VM with a signed third-party sample: discover, approve with the system picker, call over XPC, read a selected handle and prove EPERM on a protected fixture the host can read."
+
   [[mission.comment]]
     text = "Drafted the command-only public v1 compatibility boundary in the extension guide. The integration branch already has literal request/reply fixtures and explicit future-version rejection (ae9241a7). The starter template and third-party native proof remain open."
     at = "2026-12-06T04:26:16Z"
@@ -3615,4 +3631,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "The public command-only compatibility draft and literal v1 request/reply fixtures landed in ae9241a7. The focused ExtensionKitProtocolTests and ExtensionPolicyTests later passed 11/11. The sample companion and third-party acceptance remain open."
     at = "2026-12-06T19:11:42Z"
+
+  [[mission.comment]]
+    text = "Phase 2 is a release prerequisite. Do not tag or release until acceptance and owner approval. Keep changes private until publication is approved; push the existing source trunk normally."
+    at = "2026-12-06T19:13:09Z"
 # <<< commandem roadmap <<<
