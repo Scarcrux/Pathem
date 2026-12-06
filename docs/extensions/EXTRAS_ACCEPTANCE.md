@@ -20,3 +20,20 @@ available yet or the file cannot supply one. File Tools columns inspect regular
 local files in the displayed folder only while a column is enabled. Files over
 16 MiB and dataless placeholders are skipped. The columns are display-only and
 do not sort.
+
+## Scripted surface sample
+
+In the already approved guest, launch the signed DEBUG app with a scratch
+`PATHEM_CONFIG_DIR`, `PATHEM_NO_ACTIVATE=1`,
+`PATHEM_EXTENSIONKIT_TRANSPORT_TEST=filetools`,
+`PATHEM_FILETOOLS_SURFACES=1`, and `PATHEM_FILETOOLS_FIXTURES` pointing to
+an owned directory with `sha256.txt` (exactly `abc`), `dimensions-3x2.png`,
+and `unavailable-link` (a symlink).
+
+The sample exercises List header menu actions and real cell rendering,
+context-menu population and omission, and installation and removal in the
+registry the command palette reads. It calls Markdown through the signed
+transport. Palette selection, clipboard delivery from either surface,
+XPC request counts, and the planted index swap remain separate checks.
+On a fresh guest, registration of the companion alone yielded no enabled
+identity. Approval in System Settings is still required there.

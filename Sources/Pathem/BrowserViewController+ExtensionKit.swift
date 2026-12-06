@@ -129,6 +129,26 @@ extension BrowserViewController {
         }
     }
 
+    #if DEBUG
+    static func checkFileToolsCommandRegistration(
+        _ contributions: [ExtensionManifest.Command], from identity: AppExtensionIdentity,
+        folder: URL
+    ) throws {
+        struct UnexpectedCommands: Error {}
+        let browser = BrowserViewController(start: folder, persistsSession: false)
+        let expectedIDs = Set(contributions.map { "ext.kit.\(identity.bundleIdentifier).\($0.id)" })
+        browser.registerExtensionKitCommands(contributions, from: identity)
+        guard !expectedIDs.isEmpty, expectedIDs.isSubset(of: browser.commands.all.map(\.id)) else {
+            throw UnexpectedCommands()
+        }
+        browser.removeExtensionKitCommands()
+        guard expectedIDs.isDisjoint(with: browser.commands.all.map(\.id)) else {
+            throw UnexpectedCommands()
+        }
+        print("EXTKIT: PASS File Tools command registry install and removal")
+    }
+    #endif
+
     func runExtensionKitCommand(
         _ item: ExtensionManifest.Command, from identity: AppExtensionIdentity, title: String,
         urls: [URL]
