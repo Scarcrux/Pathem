@@ -9,7 +9,7 @@ import PathemEngine
 @MainActor
 enum ExtensionKitTransportProbe {
     static func handles(_ environment: [String: String]) -> Bool {
-        ["1", "settings", "containment"].contains(
+        ["1", "settings", "containment", "first-party"].contains(
             environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] ?? "")
     }
 
@@ -17,6 +17,14 @@ enum ExtensionKitTransportProbe {
         let app = NSApplication.shared
         if ProcessInfo.processInfo.environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "settings" {
             app.setActivationPolicy(.prohibited)
+            let environment = ProcessInfo.processInfo.environment
+            if let phase = environment["PATHEM_EXTENSIONKIT_PERSISTENCE_PHASE"],
+                let suite = environment["PATHEM_EXTENSIONKIT_PERSISTENCE_SUITE"]
+            {
+                let passed = AppExtensions.runPersistenceFixture(phase, suite: suite)
+                print("RESULT: \(passed ? "PASS" : "FAIL") extension Settings persistence \(phase)")
+                exit(passed ? 0 : 1)
+            }
             let visible = SettingsWindowController.runExtensionVisibilityFixture()
             Task {
                 let revocation = await probeCommandRevocation()
@@ -39,6 +47,11 @@ enum ExtensionKitTransportProbe {
                 {
                     try await probeContainment()
                     print("RESULT: PASS signed extension crash containment")
+                } else if ProcessInfo.processInfo.environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"]
+                    == "first-party"
+                {
+                    try await probeFirstPartyDefault()
+                    print("RESULT: PASS first-party default")
                 } else {
                     try await probe()
                     print("RESULT: PASS signed ExtensionKit transport")
@@ -51,6 +64,42 @@ enum ExtensionKitTransportProbe {
         }
         app.run()
         exit(1)
+    }
+
+    private enum FirstPartyProbeError: Error {
+        case settingNotDefaultOn, missingApproval, missingTeamRequirement, invalidHandshake
+    }
+
+    private static func probeFirstPartyDefault() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard environment["PATHEM_ENABLE_EXTENSIONS"] == nil, AppExtensions.enabled,
+            let suite = environment["PATHEM_EXTENSIONKIT_PERSISTENCE_SUITE"],
+            suite.hasPrefix("pathem-settings-persistence-"),
+            let preferences = UserDefaults(suiteName: suite),
+            preferences.object(forKey: AppExtensions.defaultsKey) == nil
+        else { throw FirstPartyProbeError.settingNotDefaultOn }
+        let bundleID = ExtensionKitHost.fileToolsID
+        guard case .connect(let requirement?) = ExtensionPolicy.shared.decide(bundleID)
+        else { throw FirstPartyProbeError.missingTeamRequirement }
+
+        for await identities in try ExtensionKitHost.enabledExtensions() {
+            let ids = Set(identities.map(\.bundleIdentifier)).sorted()
+            print("EXTKIT LIST: \(ids.joined(separator: ", "))")
+            guard let identity = identities.first(where: { $0.bundleIdentifier == bundleID })
+            else { throw FirstPartyProbeError.missingApproval }
+            if CommandLine.arguments.contains("--list") { return }
+            let reply = try await ExtensionKitHost.invoke(
+                .init(.hello), on: identity, requirement: requirement)
+            guard case .hello = reply.result else { throw FirstPartyProbeError.invalidHandshake }
+            ExtensionKitStatus.observe(ids)
+            ExtensionKitStatus.report(bundleID, detail: L("ext.connected", "Connected"))
+            if let output = environment["PATHEM_EXTENSIONKIT_SETTINGS_CAPTURE"] {
+                try SettingsWindowController.captureExtensionsPane(to: URL(fileURLWithPath: output))
+            }
+            print("EXTKIT DEFAULT: on without override; File Tools signed hello accepted")
+            return
+        }
+        throw FirstPartyProbeError.missingApproval
     }
 
     private static func probeCommandRevocation() async -> Bool {
