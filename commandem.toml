@@ -3311,6 +3311,18 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-112f696d"
     title = "Rerun the Extras acceptance in the macOS 27 VM after the crash fix and first-party default; report whether the owner's File Tools click is still needed"
 
+  [[mission.task]]
+    id = "t-604b7fe9"
+    title = "Choose how to approve File Tools in the fresh macOS 27 VM"
+    state = "ask"
+    note = "The fresh macOS 27 VM registers the signed File Tools companion but Pathem’s enabled list stays empty. The existing approved VM passes. The standalone fresh guest is stopped and ready for a decision. A manual approval is limited to that guest. The automation option would require a one-time Accessibility grant to the script runner inside that guest and would then let us re-run the toggle and verification there. Deferring keeps the fresh-install acceptance open.\n\n```options\nApprove File Tools manually in the VM (recommended)\nAuthorize an in-guest Accessibility setup\nDefer fresh-guest approval testing\n```"
+    asked = "2026-12-06T09:53:11Z"
+    chat_session = "codex@5f83e5b8-99a7-47cc-908a-dd18b1456d8f"
+    anchor = "latest"
+    anchor_note = "unsupported_agent"
+    step_kind = "decision"
+    chat_session_id = "01a0db56-78d4-7b91-aa10-51de8c919fe1"
+
   [[mission.comment]]
     text = "Focused verification passed 27 Swift tests. A native post-exec control reported inherited responsibility for the plain child and self responsibility for the disclaimed child. Missing symbols, signed-binary tampering, symlinks, protocol mismatch, output saturation, and grandchild cleanup were covered. An offscreen Settings render showed approval and removal controls for a verified signed fixture. Protected-file behavior of this packaged implementation still needs an independent SIP-enabled VM replay."
     at = "2026-11-25T12:05:33Z"
@@ -3450,6 +3462,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Persistent opt-in verified across three launches of the signed app in macOS 27 with a private preferences suite and no environment opt-in: default ON wrote OFF, relaunch read OFF and wrote ON, final relaunch read ON. The planted setting-ignore control failed at the first write. The first VM attempt had no guest receipt and its dead lease was released before retry."
     at = "2026-12-06T09:48:47Z"
+
+  [[mission.comment]]
+    text = "Fresh macOS 27 control: cloned a base with no registered File Tools, verified the signed bundles, explicitly registered the companion without enabling it, then ran the signed host with no enable override. PlugInKit showed File Tools registered at the staged path. The enabled list was empty and the host returned missingApproval (exit 1). The prior fresh attempt stopped at registration and did not exercise discovery. Stopped the clean guest and released lease and gate. The previous no-click result applies only to the already approved guest."
+    at = "2026-12-06T09:53:10Z"
+
+  [[mission.comment]]
+    text = "Signed macOS 27.2.1 Extras surface sample passed on the previously approved guest. Strict signatures and ZIP checksum verified. Wrong signed peer refused (-67050). List header toggles, correct SHA-256 and dimensions rows, symlink dash, folder-switch invalidation, file menu positive/empty/omitted-placement checks, and command registry removal passed. Clipboard delivery and the full documented controls remain open. The first run stopped at SSH readiness before reaching Pathem; the bounded retry passed and released the guest lease."
+    at = "2026-12-06T10:01:23Z"
 
 [[mission]]
   id = "m-ca4b53bc"
