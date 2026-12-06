@@ -37,3 +37,15 @@ transport. Palette selection, clipboard delivery from either surface,
 XPC request counts, and the planted index swap remain separate checks.
 On a fresh guest, registration of the companion alone yielded no enabled
 identity. Approval in System Settings is still required there.
+
+## Fresh guest approval and clipboard receipt
+
+On macOS 27.2.1, Pathem's Use extensions checkbox started on. The FileTools
+toggle in Manage System Extensions started off. Turning it on through Tart's
+headless VNC session enabled signed discovery and hello without an environment
+override. The approval was done through the system picker without granting
+Accessibility or using the host clipboard.
+
+On that guest, Copy as Markdown Links copied the exact link for the selected
+fixture from the native List context menu. Running the same command in the
+command palette replaced a separate clipboard sentinel with the same link.
