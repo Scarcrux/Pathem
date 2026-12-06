@@ -88,3 +88,14 @@ processes (read only, nothing signaled). A control run with the existing injecte
 printed it, so the instrument fires. The scenario alone, run 60 times in sequence on the
 host with no injection, passed 60 of 60. The busy failure was not reproduced, no owner was
 identified and no retry or waiver ships; the next CI occurrence will carry the `DMGDIAG` line.
+
+## macOS 27.2.1 VM replay (2026-12-06)
+
+The signed DEBUG build ran the injected and ordinary archive cases in the
+headless guest with separate temporary configuration roots. The injected case
+reported Cocoa error 260, emitted `DMGDIAG`, reported one attached image and
+`diagnostic-retry=ok`, and still passed the damaged-archive check. The full
+injected scenario failed as designed. The ordinary case passed all 10 checks,
+including encrypted disk-image creation. Initial SSH readiness and driver
+errors occurred outside Pathem. The original `Resource busy` error did not
+recur, so the instrumentation remains the only change to failure handling.
