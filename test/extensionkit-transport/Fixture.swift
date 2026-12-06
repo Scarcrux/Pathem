@@ -27,6 +27,15 @@ final class FixtureService: NSObject, ExtensionKitService {
             return
         }
 
+        #if DEBUG
+        if case .command(handler: "containment-crash", arguments: let arguments) = request.operation,
+            arguments.isEmpty, files.isEmpty
+        {
+            // Crash only this fixture process, without accepting selected file handles.
+            abort()
+        }
+        #endif
+
         let result: ExtensionKitProtocol.Result
         switch request.operation {
         case .hello where files.isEmpty:
