@@ -21,6 +21,19 @@ public final class ExtensionPolicy: @unchecked Sendable {
     public static let defaultThreshold = 3
 
     public static let shared: ExtensionPolicy = {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "containment",
+            let suite = environment["PATHEM_EXTENSIONKIT_CONTAINMENT_SUITE"],
+            suite.hasPrefix("pathem-containment-"),
+            let defaults = UserDefaults(suiteName: suite)
+        {
+            return ExtensionPolicy(
+                defaults: defaults,
+                threshold: environment["PATHEM_EXTENSIONKIT_CONTAINMENT_INJECT"] == "ignore-limit"
+                    ? Int.max : defaultThreshold)
+        }
+        #endif
         let policy = ExtensionPolicy(defaults: .standard)
         policy.recoverInterruptedAttempts()
         return policy

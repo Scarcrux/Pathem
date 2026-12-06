@@ -9,7 +9,8 @@ import PathemEngine
 @MainActor
 enum ExtensionKitTransportProbe {
     static func handles(_ environment: [String: String]) -> Bool {
-        ["1", "settings"].contains(environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] ?? "")
+        ["1", "settings", "containment"].contains(
+            environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] ?? "")
     }
 
     static func run() -> Never {
@@ -27,8 +28,15 @@ enum ExtensionKitTransportProbe {
         }
         Task {
             do {
-                try await probe()
-                print("RESULT: PASS signed ExtensionKit transport")
+                if ProcessInfo.processInfo.environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"]
+                    == "containment"
+                {
+                    try await probeContainment()
+                    print("RESULT: PASS signed extension crash containment")
+                } else {
+                    try await probe()
+                    print("RESULT: PASS signed ExtensionKit transport")
+                }
                 exit(0)
             } catch {
                 print("RESULT: FAIL \(error)")
@@ -37,6 +45,64 @@ enum ExtensionKitTransportProbe {
         }
         app.run()
         exit(1)
+    }
+
+    private enum ContainmentProbeError: Error {
+        case missingSuite, missingIdentity, wrongFailure, exceededLimit, unhealthyAfterReenable
+    }
+
+    private static func probeContainment() async throws {
+        let environment = ProcessInfo.processInfo.environment
+        guard let suite = environment["PATHEM_EXTENSIONKIT_CONTAINMENT_SUITE"],
+            suite.hasPrefix("pathem-containment-"), let defaults = UserDefaults(suiteName: suite)
+        else { throw ContainmentProbeError.missingSuite }
+        defer { defaults.removePersistentDomain(forName: suite) }
+
+        let bundleID = "com.scarcrux.pathem.transport-test.fixture"
+        let requirement =
+            "anchor apple generic and identifier \"\(bundleID)\" "
+            + "and certificate leaf[subject.OU] = \"\(ExtensionPolicy.teamID)\""
+        for await identities in try ExtensionKitHost.enabledExtensions() {
+            guard let identity = identities.first(where: { $0.bundleIdentifier == bundleID })
+            else { continue }
+            let hello = try await ExtensionKitHost.invoke(
+                .init(.hello), on: identity, requirement: requirement)
+            guard case .hello = hello.result else { throw ContainmentProbeError.wrongFailure }
+
+            let crash = ExtensionKitProtocol.Request(
+                .command(handler: "containment-crash", arguments: [:]))
+            for attempt in 1...ExtensionPolicy.defaultThreshold {
+                do {
+                    _ = try await ExtensionKitHost.invoke(
+                        crash, on: identity, requirement: requirement)
+                    throw ContainmentProbeError.wrongFailure
+                } catch let error as NSError
+                    where error.domain == NSCocoaErrorDomain
+                    && [
+                        CocoaError.Code.xpcConnectionInterrupted.rawValue,
+                        CocoaError.Code.xpcConnectionInvalid.rawValue,
+                    ].contains(error.code)
+                {
+                    print("EXTKIT CONTAINMENT: interruption \(attempt), code=\(error.code)")
+                }
+            }
+            do {
+                _ = try await ExtensionKitHost.invoke(
+                    .init(.hello), on: identity, requirement: requirement)
+                throw ContainmentProbeError.exceededLimit
+            } catch ExtensionKitHost.HostError.disabledByContainment {
+                print("EXTKIT CONTAINMENT: fourth exchange blocked")
+            }
+            ExtensionPolicy.shared.reenable(bundleID)
+            let recovered = try await ExtensionKitHost.invoke(
+                .init(.hello), on: identity, requirement: requirement)
+            guard case .hello = recovered.result else {
+                throw ContainmentProbeError.unhealthyAfterReenable
+            }
+            print("EXTKIT CONTAINMENT: hello after re-enable")
+            return
+        }
+        throw ContainmentProbeError.missingIdentity
     }
 
     /// Signed File Tools check: handshake, markdown, dimensions and SHA-256 through the
