@@ -70,3 +70,16 @@ The narrow embedded Settings pane truncated the approval button title,
 including the team suffix. After moving the team to a separate line, the
 signed build showed the complete verified team ID in the same narrow pane,
 directly above the approval control.
+
+## Same-identifier replacement control
+
+The exact Developer ID requirement accepted the signed standalone template
+and rejected an ad hoc replacement with the same identifier and sandbox
+entitlement. The signed original was then approved in the guest. After
+replacement at the same path, PlugInKit listed the new registration, but
+its system switch started off. Turning the switch on prompted that the
+extension came from an unidentified developer and differed from the
+previously opened version. The prompt was dismissed with Don't Open.
+This proves signature-policy discrimination and the system approval
+boundary. The replacement never reached the host XPC verification check.
+Restored the signed original, stopped the guest, and released its lease.
