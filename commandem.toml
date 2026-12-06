@@ -2484,6 +2484,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Task 4 (distribution shape, t-f26342e6) done on the 53.4 receipt d6de1e7b: at 67a30bf1 all 11 Mach-O files passed universal Hardened Runtime codesign checks, update metadata passed, dry CLI routing 6/6. Real launch, open and reveal stay under task 75 (t-509840ed), blocked on a VM window. Universal-by-default remains the owner's decision."
     at = "2026-12-04T07:50:10Z"
 
+  [[mission.comment]]
+    text = "macOS 27.2.1 signed DEBUG VM replay of the archives scenario: the missing-source control failed at encrypted disk-image creation, emitted DMGDIAG and diagnostic-retry=ok, and still checked the damaged archive. The ordinary run passed all 10 checks. Resource busy did not recur and 53.42 stays open."
+    at = "2026-12-06T15:36:21Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
