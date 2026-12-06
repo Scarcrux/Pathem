@@ -1,17 +1,33 @@
 # Pathem extension developer guide
 
-Pathem's private ExtensionKit integration uses the non-UI extension point
-`com.scarcrux.pathem.extension`. Use a Developer ID-signed Pathem app on
-macOS 15 or later and launch it with the private opt-in:
+The Pathem Extension SDK uses the non-UI ExtensionKit point
+`com.scarcrux.pathem.extension` on macOS 15 or later. The public SDK is a
+release candidate. Use a Developer ID-signed Pathem test build.
+
+## Install and approve a companion
+
+1. Install the signed companion app in Applications and open it once to
+   register its extension.
+2. In Pathem, open **Settings → Extensions** and check **Use extensions**.
+3. Open **Manage System Extensions** and enable the companion's extension
+   in the macOS picker. A new companion starts disabled there.
+4. Back in Pathem's Extensions settings, check the displayed signing team
+   against the developer's published team ID, then choose
+   **Approve third-party extension**. Pathem lists the extension as
+   connected after verifying its signature and handshake.
+
+macOS enablement and Pathem approval serve different purposes. The macOS
+picker permits discovery. Pathem approval pins the signed extension's
+identifier and Developer ID team before Pathem delivers files. Use
+**Revoke approval** to prevent subsequent command invocations, or turn off
+the extension in the system picker. An older approval that stored only the
+bundle identifier needs to be granted again.
+
+For isolated test launches, the environment override remains available:
 
 ```sh
 open -n -a "/Applications/Pathem.app" --env PATHEM_ENABLE_EXTENSIONS=1
 ```
-
-Quit any current Pathem instance first. Open the containing app once to register
-its extension, then choose **Settings → Extensions → Manage System Extensions**
-in Pathem. Enable the extension in the system browser. The Settings section
-shows the registered extension's connection or refusal status.
 
 ## Build a sandboxed app extension
 
@@ -58,16 +74,13 @@ failure result.
   and handler names. Pathem registers commands from this reply.
 - **Command** receives the selected local regular files and the arguments for
   the specific operation. Generic commands display their JSON results.
-- **Column** returns one value per requested file, in request order. Use
-  `null` when a value is unavailable. The protocol also represents menu
-  placements and keybindings. Host registration of these declarations
-  requires a separate consumer.
-
-Each envelope is limited to one MiB and 32 nested containers. Each command or
-column request can carry at most 128 files. The host validates version, reply
-UUID, and operation shape, then closes the connection after the reply or
-deadline. Return promptly and only read the handles the host supplied. Pathem
-rejects symlinks and nonregular files at the handle boundary.
+Each envelope is limited to one MiB and 32 nested containers. Each command
+can carry up to 128 files. The host validates version, reply UUID, and
+operation shape, then closes the connection after the reply or deadline.
+Return promptly and only read the handles the host supplied. Pathem rejects
+symlinks and nonregular files at the handle boundary. Menu placements,
+keybindings, and column responses are internal extensions to the wire format
+and outside the public v1 contract.
 
 The companion has its own process and sandbox. The signed
 [transport probe](EXTENSIONKIT_TRANSPORT_ACCEPTANCE.md) passed on macOS 15.7.7
@@ -81,9 +94,9 @@ fixture with Full Disk Access.
 The proposed public v1 surface is **Hello** and **Command**. Hello returns stable
 command identifiers and the handlers they bind. Command returns a JSON value or
 a typed failure. Use a file handle only for the request that supplied it. The
-public candidate still needs third-party signing, approval, revocation, and
-upgrade verification. Menu placements, keybindings, and columns remain outside
-the proposed public compatibility contract.
+[signed third-party receipt](THIRD_PARTY_ACCEPTANCE.md) records initial
+approval, revocation, and selected-file isolation. Clean guest and
+replacement-signature checks remain open.
 
 The [literal wire fixtures](../../Tests/PathemEngineTests/ExtensionKitProtocolTests.swift)
 pin the v1 request and reply independently of the SDK encoder. A command request
