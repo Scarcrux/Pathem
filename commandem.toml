@@ -3657,4 +3657,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Same-ID replacement control: the exact package signing pin accepted the Developer ID original and rejected its sandboxed ad hoc replacement. In macOS 27, replacement re-registered with matching identifier but reset system enablement and macOS blocked launch behind an unidentified-developer prompt. Dismissed it, restored the signed original and shut down. This is a system-boundary and package-signature result; host-side refusal of a live replacement remains open."
     at = "2026-12-06T20:33:53Z"
+
+  [[mission.comment]]
+    text = "Live XPC control passed in the signed macOS 27.2.1 build: keeping the peer and identifier fixed but replacing the scratch approval team caused signature rejection before the selected-file request. Verified pin delivered the file in a distinct PID, direct protected open was EPERM, and revocation blocked the next invocation. Existing FDA-enabled VM restored and released. Clean OS and genuine alternate-signer upgrade acceptance remain open."
+    at = "2026-12-06T20:37:12Z"
 # <<< commandem roadmap <<<
