@@ -300,6 +300,15 @@ enum ExtensionKitTransportProbe {
                 value.stringValue == "[sha256.txt](<\(text.absoluteString)>)"
             else { throw ProbeError.invalidTransportReply(md.result) }
             if ProcessInfo.processInfo.environment["PATHEM_FILETOOLS_SURFACES"] == "1" {
+                let unavailable = L("info.unavailable", "unavailable")
+                let single = BrowserViewController.describeFileToolsDimensions(
+                    .array(dims), selection: [png])
+                let mixed = BrowserViewController.describeFileToolsDimensions(
+                    .array(dims + [.null]), selection: [png, text])
+                guard single == "3 × 2",
+                    mixed == "dimensions-3x2.png: 3 × 2\nsha256.txt: \(unavailable)"
+                else { throw ProbeError.fileToolsDimensionsDisplay }
+                print("EXTKIT: PASS Image Dimensions display for single and mixed selections")
                 try checkFileToolsMenu(contributions, identity: identity, selected: text)
                 try BrowserViewController.checkFileToolsCommandRegistration(
                     contributions.commands, from: identity, folder: fixtures)
@@ -409,6 +418,7 @@ enum ExtensionKitTransportProbe {
         case missingInputControl
         case invalidTransportReply(ExtensionKitProtocol.Result)
         case missingIdentity
+        case fileToolsDimensionsDisplay
         case fileToolsMenu
         case mismatchedPeerAccepted
     }
