@@ -3653,4 +3653,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "The exact standalone template package ran from the native Command Palette in macOS 27.2.1, returned 7 for a seven-byte fixture and displayed its typed no-selection error. Found the narrow Settings approval button hid the signer. The signed fix showed the full verified team on its own line at the same narrow pane width. The guest was stopped and its lease released."
     at = "2026-12-06T20:03:00Z"
+
+  [[mission.comment]]
+    text = "Same-ID replacement control: the exact package signing pin accepted the Developer ID original and rejected its sandboxed ad hoc replacement. In macOS 27, replacement re-registered with matching identifier but reset system enablement and macOS blocked launch behind an unidentified-developer prompt. Dismissed it, restored the signed original and shut down. This is a system-boundary and package-signature result; host-side refusal of a live replacement remains open."
+    at = "2026-12-06T20:33:53Z"
 # <<< commandem roadmap <<<
