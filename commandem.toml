@@ -3639,4 +3639,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Signed macOS 27.2.1 third-party transport passed on the existing FDA-enabled guest. Native picker began off for the new companion identifier; after system enablement, Pathem displayed the verified team and separately required approval. Isolated probe refused before approval and after revocation, signed hello succeeded, a distinct PID read the selected handle and returned EPERM for the host-readable protected fixture. Clean guest and same-ID signing replacement remain open."
     at = "2026-12-06T19:49:33Z"
+
+  [[mission.comment]]
+    text = "Updated the developer guide to match the native macOS enablement and separate Pathem signer approval proven in the VM. Documented install, revocation, legacy re-approval, and the command-only v1 contract. Relative guide links passed. Standalone template link and its packaged example remain pending."
+    at = "2026-12-06T19:53:06Z"
 # <<< commandem roadmap <<<
