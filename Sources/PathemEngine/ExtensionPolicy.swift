@@ -19,6 +19,7 @@ public final class ExtensionPolicy: @unchecked Sendable {
     static let firstPartyRequirement =
         "anchor apple generic and certificate leaf[subject.OU] = \"\(teamID)\""
     public static let defaultThreshold = 3
+    public static let containmentChanged = Notification.Name("PathemExtensionContainmentChanged")
 
     public static let shared: ExtensionPolicy = {
         #if DEBUG
@@ -88,13 +89,14 @@ public final class ExtensionPolicy: @unchecked Sendable {
     /// Clears containment so the user can try an extension again.
     public func reenable(_ bundleID: String) {
         lock.lock()
-        defer { lock.unlock() }
         var reasons = disabledReasons()
         reasons[bundleID] = nil
         defaults.set(reasons, forKey: Key.disabled)
         var counts = failureCounts()
         counts[bundleID] = nil
         defaults.set(counts, forKey: Key.failures)
+        lock.unlock()
+        NotificationCenter.default.post(name: Self.containmentChanged, object: nil)
     }
 
     // MARK: Containment
@@ -164,17 +166,21 @@ public final class ExtensionPolicy: @unchecked Sendable {
     @discardableResult
     public func recordFailure(_ bundleID: String, because detail: String) -> Bool {
         lock.lock()
-        defer { lock.unlock() }
         var counts = failureCounts()
         let count = (counts[bundleID] ?? 0) + 1
         counts[bundleID] = count
         defaults.set(counts, forKey: Key.failures)
-        guard count >= threshold, disabledReasons()[bundleID] == nil else { return false }
         var reasons = disabledReasons()
+        guard count >= threshold, reasons[bundleID] == nil else {
+            lock.unlock()
+            return false
+        }
         let kind = detail.contains("crashed") ? "crash" : "failure"
         reasons[bundleID] =
             "Turned off after \(count) repeated \(kind)s. Last problem: \(detail)"
         defaults.set(reasons, forKey: Key.disabled)
+        lock.unlock()
+        NotificationCenter.default.post(name: Self.containmentChanged, object: nil)
         return true
     }
 
