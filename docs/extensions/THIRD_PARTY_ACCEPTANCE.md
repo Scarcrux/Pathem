@@ -83,3 +83,15 @@ previously opened version. The prompt was dismissed with Don't Open.
 This proves signature-policy discrimination and the system approval
 boundary. The replacement never reached the host XPC verification check.
 Restored the signed original, stopped the guest, and released its lease.
+
+## Live signing pin control
+
+The same signed companion and bundle identifier delivered the selected
+file through XPC with the verified team in an isolated approval suite. With
+an unrelated team stored in that suite, the same live peer reached Pathem's
+signature check and was rejected before selected-file dispatch. Revoking
+approval then blocked a subsequent invocation. The host protected-file
+read and extension EPERM checks also passed in this run.
+
+This control tests Pathem's live mismatch handling independently of the
+macOS prompt that stopped the ad hoc package.

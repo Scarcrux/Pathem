@@ -429,6 +429,16 @@ enum ExtensionKitTransportProbe {
                 "EXTKIT: selected fixture matched, host PID \(getpid()), extension PID \(pid), protected errno \(denied)"
             )
             if thirdParty {
+                // This suite owns the approval. Keep the live peer and identifier constant
+                // while substituting an unrelated team in the persisted pin.
+                ExtensionPolicy.shared.approve(expectedID, signingTeam: "ZZZZZZZZZZ")
+                do {
+                    _ = try await ExtensionKitHost.invoke(
+                        .init(operation), on: identity, selectedFiles: [local])
+                    throw ProbeError.mismatchedPeerAccepted
+                } catch PeerCodeSigning.Failure.requirementNotMet {
+                    print("EXTKIT: live wrong-team pin refused before selected-file dispatch")
+                }
                 ExtensionPolicy.shared.revoke(expectedID)
                 try await requireUnapprovedRefusal(identity)
                 print("EXTKIT: revoked peer refused")
