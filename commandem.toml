@@ -3599,6 +3599,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-76e2f958"
     title = "Provide a standalone sandboxed SwiftPM companion template with a reproducible local packaging and signature check."
+    done = true
 
   [[mission.task]]
     id = "t-62d56dfd"
@@ -3615,6 +3616,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-cd7b9486"
     title = "Publish-ready developer documentation for the API, v1 wire contract, signing, approval, and the first-run system approval click."
+    done = true
 
   [[mission.task]]
     id = "t-8cf84f69"
@@ -3643,4 +3645,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Updated the developer guide to match the native macOS enablement and separate Pathem signer approval proven in the VM. Documented install, revocation, legacy re-approval, and the command-only v1 contract. Relative guide links passed. Standalone template link and its packaged example remain pending."
     at = "2026-12-06T19:53:06Z"
+
+  [[mission.comment]]
+    text = "Standalone SwiftPM example copied outside the checkout and built both executables. Developer ID strict signature verification, nested App Sandbox entitlement, and ZIP integrity passed. Developer guide links to the template and explains the command-only wire and first-run approval flow. Native execution of this exact template and clean-guest security acceptance remain open."
+    at = "2026-12-06T19:57:13Z"
 # <<< commandem roadmap <<<

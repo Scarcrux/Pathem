@@ -31,10 +31,10 @@ open -n -a "/Applications/Pathem.app" --env PATHEM_ENABLE_EXTENSIONS=1
 
 ## Build a sandboxed app extension
 
-Use [Pathem Extras](../../Sources/pathem-extras-extension/Extras.swift) as
-the Swift reference and [its packaging script](../../extras/package.sh) as
-the bundle template. Give the companion and its extension distinct bundle
-identifiers under a domain you control. Build and package the companion
+Start with the [standalone SwiftPM companion template](companion-template/README.md).
+It provides a command, an XPC listener, and a local signing and packaging
+script. Give the companion and its extension distinct bundle identifiers
+under a domain you control. Build and package the companion
 separately from Pathem. The bundle structure is:
 
 ```text
@@ -59,7 +59,7 @@ Sign the extension first with Hardened Runtime, a secure timestamp, and
 verify it with `codesign --verify --deep --strict`. For an external
 distribution, submit the signed ZIP using `xcrun notarytool submit --wait`,
 staple the ticket to the app, and recreate the ZIP from the stapled bundle.
-The Extras script produces a local signed ZIP for testing.
+The template script produces a local signed ZIP for testing.
 
 ## Protocol v1
 
