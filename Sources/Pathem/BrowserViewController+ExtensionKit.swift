@@ -135,20 +135,20 @@ extension BrowserViewController {
     ) {
         Task { @MainActor [weak self] in
             do {
-                guard AppExtensions.enabled,
-                    case .connect(let requirement) = ExtensionPolicy.shared.decide(
-                        identity.bundleIdentifier)
-                else { return }
                 let isExtras =
                     identity.bundleIdentifier == ExtensionKitHost.fileToolsID
                 var arguments: [String: JSONValue] = [:]
                 if isExtras && item.handler == "markdown" {
                     arguments["urls"] = .array(urls.map { .string($0.absoluteString) })
                 }
-                let reply = try await ExtensionKitHost.invoke(
-                    .init(.command(handler: item.handler, arguments: arguments)),
-                    on: identity, selectedFiles: urls,
-                    requirement: requirement)
+                let reply = try await AppExtensions.dispatchCommand(for: identity.bundleIdentifier)
+                {
+                    requirement in
+                    try await ExtensionKitHost.invoke(
+                        .init(.command(handler: item.handler, arguments: arguments)),
+                        on: identity, selectedFiles: urls, requirement: requirement)
+                }
+                guard let reply else { return }
                 switch reply.result {
                 case .command(let result):
                     if isExtras && item.handler == "markdown",

@@ -17,9 +17,15 @@ enum ExtensionKitTransportProbe {
         let app = NSApplication.shared
         if ProcessInfo.processInfo.environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "settings" {
             app.setActivationPolicy(.prohibited)
-            let passed = SettingsWindowController.runExtensionVisibilityFixture()
-            print("RESULT: \(passed ? "PASS" : "FAIL") extension Settings visibility")
-            exit(passed ? 0 : 1)
+            let visible = SettingsWindowController.runExtensionVisibilityFixture()
+            Task {
+                let revocation = await probeCommandRevocation()
+                let passed = visible && revocation
+                print("RESULT: \(passed ? "PASS" : "FAIL") extension Settings and command approval")
+                exit(passed ? 0 : 1)
+            }
+            app.run()
+            exit(1)
         }
         app.setActivationPolicy(.accessory)
         DispatchQueue.global().asyncAfter(deadline: .now() + 35) {
@@ -45,6 +51,46 @@ enum ExtensionKitTransportProbe {
         }
         app.run()
         exit(1)
+    }
+
+    private static func probeCommandRevocation() async -> Bool {
+        let suite = "pathem-revocation-\(UUID())"
+        guard let defaults = UserDefaults(suiteName: suite) else { return false }
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let policy = ExtensionPolicy(defaults: defaults)
+        let bundleID = "org.example.approval-fixture"
+        let preferences = UserDefaults.standard
+        let domain = UserDefaults.argumentDomain
+        let saved = preferences.volatileDomain(forName: domain)
+        var arguments = saved
+        arguments[AppExtensions.defaultsKey] = true
+        preferences.removeVolatileDomain(forName: domain)
+        preferences.setVolatileDomain(arguments, forName: domain)
+        defer {
+            preferences.removeVolatileDomain(forName: domain)
+            preferences.setVolatileDomain(saved, forName: domain)
+        }
+
+        var sends = 0
+        let invoke = {
+            try await AppExtensions.dispatchCommand(for: bundleID, policy: policy) { _ in
+                sends += 1
+                return .init(requestID: UUID(), result: .command(.null))
+            }
+        }
+        do {
+            let before = try await invoke()
+            policy.approve(bundleID)
+            let approved = try await invoke()
+            policy.revoke(bundleID)
+            let after = try await invoke()
+            let passed = before == nil && approved != nil && after == nil && sends == 1
+            print("EXTKIT REVOCATION: delivered=\(sends) approved-only=\(passed)")
+            return passed
+        } catch {
+            print("EXTKIT REVOCATION: \(error)")
+            return false
+        }
     }
 
     private enum ContainmentProbeError: Error {
