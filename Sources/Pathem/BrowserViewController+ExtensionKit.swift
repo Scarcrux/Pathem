@@ -181,7 +181,11 @@ extension BrowserViewController {
                     {
                         self?.openExtrasSelectionInEditor(urls)
                     } else {
-                        self?.presentInfo(title, Self.describe(result))
+                        let detail =
+                            isExtras && item.handler == "dimensions"
+                            ? Self.describeFileToolsDimensions(result, selection: urls)
+                            : Self.describe(result)
+                        self?.presentInfo(title, detail)
                     }
                 case .failure(let failure):
                     self?.presentInfo(
@@ -210,6 +214,27 @@ extension BrowserViewController {
                     error.localizedDescription)
             }
         }
+    }
+
+    static func describeFileToolsDimensions(_ result: JSONValue, selection: [URL]) -> String {
+        let unavailable = L("info.unavailable", "unavailable")
+        guard case .array(let values) = result, values.count == selection.count,
+            !values.isEmpty
+        else { return unavailable }
+        if values.count == 1 { return values[0].stringValue ?? unavailable }
+
+        let visibleLimit = 8
+        var lines = zip(selection, values).prefix(visibleLimit).map { url, value in
+            let name = url.lastPathComponent.components(separatedBy: .newlines).joined(
+                separator: " ")
+            let shortName = name.count > 64 ? String(name.prefix(63)) + "…" : name
+            return "\(shortName): \(value.stringValue ?? unavailable)"
+        }
+        if values.count > visibleLimit {
+            lines.append(
+                String(format: L("bvc.mirrorMore", "…and %d more."), values.count - visibleLimit))
+        }
+        return lines.joined(separator: "\n")
     }
 
     /// Render an extension result as readable text for the info alert.
