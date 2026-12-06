@@ -63,3 +63,16 @@ Tools commands from the palette and file context menu. Turning it back on
 restored the palette entries without a restart. Open in Editor on an owned
 text file displayed “No editors found” in the guest without an installed
 supported editor. Successful file delivery still needs a receiver check.
+
+## Open in Editor handoff
+
+The signed host and SwiftPM-built, Developer ID-signed companion ran without
+an Xcode project. A guest-only Launch Services receiver registered under a
+supported editor identifier received the exact selected filename and bytes
+from the native Open in Editor menu item. A different selected file produced
+the receiver's negative result through the same path. The receiver was
+unregistered after the run. This verifies macOS document delivery to an
+editor identifier. A branded editor application was outside this check.
+
+The signed wrong-peer control used a different extension identifier. It did
+not exercise a companion with the same identifier and an ad hoc signature.
