@@ -49,10 +49,15 @@ public enum PeerCodeSigning {
         if requiresSandbox {
             let info = try signingInformation(guest)
             let entitlements = info[kSecCodeInfoEntitlementsDict] as? NSDictionary
-            guard let sandbox = entitlements?["com.apple.security.app-sandbox"] as? NSNumber,
-                CFGetTypeID(sandbox) == CFBooleanGetTypeID(), sandbox.boolValue
-            else { throw Failure.sandboxNotEnabled }
+            guard hasEnabledSandbox(entitlements) else { throw Failure.sandboxNotEnabled }
         }
+    }
+
+    static func hasEnabledSandbox(_ entitlements: NSDictionary?) -> Bool {
+        guard let sandbox = entitlements?["com.apple.security.app-sandbox"] as? NSNumber else {
+            return false
+        }
+        return CFGetTypeID(sandbox) == CFBooleanGetTypeID() && sandbox.boolValue
     }
 
     /// Reads a candidate team from the live peer and validates that team's full pin.

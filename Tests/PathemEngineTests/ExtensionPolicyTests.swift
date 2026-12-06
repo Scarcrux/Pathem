@@ -43,6 +43,16 @@ struct ExtensionPolicyTests {
         #expect(policy.decide("com.example.thirdparty") == .needsApproval)
     }
 
+    @Test func sandboxEntitlementMustBeBooleanTrue() {
+        let key = "com.apple.security.app-sandbox"
+        #expect(PeerCodeSigning.hasEnabledSandbox([key: true]))
+        #expect(!PeerCodeSigning.hasEnabledSandbox([key: false]))
+        #expect(!PeerCodeSigning.hasEnabledSandbox([key: 1]))
+        #expect(!PeerCodeSigning.hasEnabledSandbox([key: "true"]))
+        #expect(!PeerCodeSigning.hasEnabledSandbox([:]))
+        #expect(!PeerCodeSigning.hasEnabledSandbox(nil))
+    }
+
     @Test func thirdPartyPinRequiresAnExactTeamAndSandboxedIdentifier() throws {
         let pin = try #require(
             PeerCodeSigning.thirdPartyRequirement(
