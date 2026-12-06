@@ -99,3 +99,23 @@ injected scenario failed as designed. The ordinary case passed all 10 checks,
 including encrypted disk-image creation. Initial SSH readiness and driver
 errors occurred outside Pathem. The original `Resource busy` error did not
 recur, so the instrumentation remains the only change to failure handling.
+
+## Tool-error control
+
+The missing-source control above stopped inside the staging copy. To qualify
+the hdiutil error path, the injected case now keeps the real source file and
+points hdiutil at an output path whose parent does not exist.
+
+- Injected: the scenario must exit 1. The disk-image check must show a tool
+  exit code and stderr, the diagnostic retry must succeed, and the later
+  damaged-archive check must pass.
+- Ordinary: the identical signed build, without the injection flag, must
+  pass all ten checks.
+
+This control exercises tool failure reporting. Reproduction of the original
+intermittent busy error remains a separate condition.
+
+On the signed macOS 27.2.1 guest, the injected case reported hdiutil exit 1
+and stderr in DMGDIAG. The retry succeeded and the later damaged-archive
+check passed. The scenario stayed red. With the flag unset, all ten checks
+passed, including encrypted disk-image creation. No busy error occurred.

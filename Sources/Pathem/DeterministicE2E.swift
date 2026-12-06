@@ -377,16 +377,19 @@ enum DeterministicE2E {
         let injectDiskImageFailure =
             ProcessInfo.processInfo.environment["PATHEM_E2E_INJECT_DMG_FAILURE"] != nil
         do {
-            let firstItems =
+            // Give hdiutil a real staged input and an output parent that does not exist.
+            // A missing source fails during the staging copy and never exercises the tool.
+            let imageDirectory =
                 injectDiskImageFailure
-                ? [root.appendingPathComponent("missing-source.txt")] : [original]
+                ? root.appendingPathComponent("missing-output-directory") : root
             let image = try await DiskImage.createEncrypted(
-                from: firstItems, volumeName: "Pathem-E2E",
-                password: "deterministic-test-password", in: root)
+                from: [original], volumeName: "Pathem-E2E",
+                password: "deterministic-test-password", in: imageDirectory)
             report.check(
                 "encrypted-disk-image-created",
-                DiskImage.isDiskImage(image)
-                    && ((try? image.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0)
+                !injectDiskImageFailure && DiskImage.isDiskImage(image)
+                    && ((try? image.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0,
+                injectDiskImageFailure ? "tool-failure control unexpectedly created an image" : "")
         } catch {
             let info = runProcess("/usr/bin/hdiutil", ["info"])
             let attached = info.output.components(separatedBy: "image-path").count - 1
