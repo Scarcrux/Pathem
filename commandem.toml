@@ -1150,6 +1150,9 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-99c992cc"
     title = "Run and record the remaining environmental sign-off: external AX tree, online-only iCloud, physical removable storage/mobile, Transmission, DHT/router, provider/Spotlight, second machine, and non-English/light-dark/accent/reduced-motion UI"
+    state = "ask"
+    note = "Owner hardware needed; agents cannot run this. Steps: (1) external AX: run an external accessibility inspector against Pathem and confirm the tree; (2) iCloud: open an online-only file and confirm download/keep/remove; (3) plug in a USB drive and a phone, browse, copy, eject; (4) Transmission and DHT/router: run a torrent transfer through your router; (5) Spotlight/provider search on a real index; (6) install on a second Mac and repeat a smoke pass; (7) switch to a non-English locale, light/dark, an accent color and Reduce Motion and look over the main views. Record each result as a comment here."
+    asked = "2026-12-06T23:58:58Z"
 
   [[mission.task]]
     id = "t-6f8b3fa7"
