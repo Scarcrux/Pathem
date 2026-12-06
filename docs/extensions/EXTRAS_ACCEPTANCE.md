@@ -49,3 +49,17 @@ Accessibility or using the host clipboard.
 On that guest, Copy as Markdown Links copied the exact link for the selected
 fixture from the native List context menu. Running the same command in the
 command palette replaced a separate clipboard sentinel with the same link.
+
+## Image Dimensions and extension toggle
+
+The native File Tools menu returned the correct dimension for the 3 × 2 PNG
+but initially displayed the raw JSON array. The host now formats the single
+value directly and pairs names with values for mixed selections. The signed
+DEBUG probe exercised both text forms using the known 3 × 2 companion result
+and an unavailable row.
+
+In the native guest UI, turning off Use extensions removed all three File
+Tools commands from the palette and file context menu. Turning it back on
+restored the palette entries without a restart. Open in Editor on an owned
+text file displayed “No editors found” in the guest without an installed
+supported editor. Successful file delivery still needs a receiver check.

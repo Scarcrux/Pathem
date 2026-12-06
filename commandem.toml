@@ -3485,6 +3485,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Native crash containment Settings regression on signed macOS 27.2.1: both builds delivered three real XPC interruptions (4099) and blocked the fourth exchange. The unchanged Settings pane failed missingSettingsReason. With the policy transition notification and main-actor refresh, that same pane displayed the persisted reason and signed hello passed after re-enable. An initial fixed-build attempt stopped at SSH before Pathem launched. The successful retry shut down the guest and released its lease."
     at = "2026-12-06T15:52:37Z"
 
+  [[mission.comment]]
+    text = "File Tools UI follow-up: native Image Dimensions displayed a raw JSON array for the 3-by-2 fixture. Added host formatting with named rows for mixed selections. The signed macOS 27.2.1 probe passed single and mixed display checks. Native master toggle removed menu and palette entries and re-enabling restored all three palette entries. The no-editor alert passed in the guest; positive editor delivery is still open."
+    at = "2026-12-06T16:30:38Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
