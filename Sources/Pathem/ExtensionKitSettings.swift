@@ -118,7 +118,10 @@ final class ExtensionKitSettings: NSStackView {
         switch ExtensionPolicy.shared.decide(id) {
         case .needsApproval:
             guard let team = ExtensionKitStatus.candidateTeams[id] else { return }
-            title = L("ext.approve", "Approve third-party extension") + " (" + team + ")"
+            // The embedded Settings pane can narrow enough to truncate the button title.
+            // Keep the signer visible on its own line before the approval control.
+            addStatus(team)
+            title = L("ext.approve", "Approve third-party extension")
         case .disabled: title = L("ext.reenable", "Turn back on")
         case .connect:
             guard ExtensionPolicy.requirement(for: id) == nil else { return }
