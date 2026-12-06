@@ -2369,5 +2369,23 @@ extension SettingsWindowController {
         print("EXTKIT SETTINGS: enabled=\(on) disabled=\(off)")
         return on && off
     }
+
+    static func captureExtensionsPane(to destination: URL) throws {
+        let controller = SettingsWindowController()
+        let view = controller.build(.extensions)
+        view.layoutSubtreeIfNeeded()
+        view.frame = NSRect(origin: .zero, size: NSSize(width: 540, height: 300))
+        view.wantsLayer = true
+        view.layer?.backgroundColor = NSColor.windowBackgroundColor.cgColor
+        view.layoutSubtreeIfNeeded()
+        guard let rep = view.bitmapImageRepForCachingDisplay(in: view.bounds) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        view.cacheDisplay(in: view.bounds, to: rep)
+        guard let data = rep.representation(using: .png, properties: [:]) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        try data.write(to: destination)
+    }
 }
 #endif

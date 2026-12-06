@@ -3284,7 +3284,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-d4657986"
     title = "Owner: enable Pathem File Tools for the Extras acceptance run in the test VM"
-    state = "ask"
+    done = true
     note = "After the coordinator provides a VM window and the signed companion is staged, enable Pathem File Tools in the disposable Pathem VM through Pathem Settings > Extensions > Manage System Extensions. Approving lets the test run its column, context-menu and command-palette checks. Deferring leaves the signed packages ready for a later window.\n\n```options\nEnable File Tools in the scheduled VM\nDefer Extras approval\n```"
     asked = "2026-12-03T01:56:44Z"
     chat_session = "codex@44d50236-7ffb-445f-9ee6-cda3e1a8340d"
@@ -3296,10 +3296,12 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-88f73194"
     title = "Persistent extensions opt-in: the opt-in is only the PATHEM_ENABLE_EXTENSIONS=1 environment variable, so any macOS relaunch (state restoration after a crash, Dock, Finder) starts Pathem with extensions off; seen in the macOS 27 VM on 2026-12-04. Add an in-app 'Enable extensions (beta)' setting that persists, with the env var kept for tests"
+    done = true
 
   [[mission.task]]
     id = "t-8de3eec7"
     title = "First-party extensions on by default: saved in-app setting (default on for extensions signed by the Scarcrux team, off for third-party until explicit approval), replacing the PATHEM_ENABLE_EXTENSIONS env-only opt-in (env kept for tests); keep signature and sandbox checks; red-first tests; establish whether macOS still requires a one-time system approval for first-party extensions"
+    done = true
 
   [[mission.task]]
     id = "t-fd692079"
@@ -3393,6 +3395,62 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Focused Swift verification confirmed live recovery went red before the fix and all eight ExtensionPolicyTests passed afterward. Source controls for switch-off and revocation passed. Native Settings and signed peer checks remain pending."
     at = "2026-12-04T19:12:48Z"
 
+  [[mission.comment]]
+    text = "Post-relaunch native acceptance sample: sign the exact first-party policy host and verify the unchanged Extras companion in a leased headless macOS 27 VM. Try existing macOS approval without UI clicks. Require handshake, known SHA-256, 3 × 2 dimensions, Markdown output, and distinct reporting of missing mismatched-peer control or required approval. The transport probe does not verify the Settings toggle or command revocation."
+    at = "2026-12-06T03:42:39Z"
+
+  [[mission.comment]]
+    text = "Signed first-party candidate 6086639a passed File Tools transport on macOS 27.2.1. Host ZIP hash verified and both bundles passed strict signature checks. The existing guest approval sufficed with no owner click. A different enabled peer was refused under the File Tools signature requirement, and File Tools returned the known SHA-256, null for the symlink, 3 × 2 dimensions and expected Markdown. This is a transport receipt. Clean-install system approval, the in-app toggle, revocation and native crash containment remain open. The VM stopped and the lease was released."
+    at = "2026-12-06T03:45:07Z"
+
+  [[mission.comment]]
+    text = "Settings switch follow-up: the pane list was using AppExtensions.enabled, so saving Off hid the pane on rebuild and hid the way to turn it back on. The source control failed before separating availability from the saved setting and passed afterward. Packaged native off/reopen/on verification remains open."
+    at = "2026-12-06T04:34:59Z"
+
+  [[mission.comment]]
+    text = "Added an offscreen, packaged Settings probe using process-only defaults. The planted old visibility rule must show enabled=true disabled=false and exit 1. The candidate must show enabled=true disabled=true and exit 0. Development ID package queued as 2279a930fdc034a6; VM runtime results pending."
+    at = "2026-12-06T04:37:42Z"
+
+  [[mission.comment]]
+    text = "Signed macOS 27 VM Settings probe verified offscreen pane and checkbox behavior with process-only preferences. Planted former rule: enabled=true disabled=false, exit 1. Fixed: enabled=true disabled=true, exit 0. Both runs reported a sandbox-extension warning for the scratch bundle; the probe reached its intended assertions. This verifies presence on rebuild, with native revocation and crashing-extension checks still open."
+    at = "2026-12-06T04:50:14Z"
+
+  [[mission.comment]]
+    text = "Native containment fixture criteria: use a signed test extension that aborts only its own process on an unadvertised empty-input test command. Require three XPC interruptions, fourth exchange blocked by Pathem, and a healthy hello after re-enable. The planted high threshold must allow the fourth exchange and fail the probe. Use disposable defaults and a headless VM. Fixture and host package verification pending."
+    at = "2026-12-06T07:50:47Z"
+
+  [[mission.comment]]
+    text = "Signed native containment passed on macOS 27. Both runs received three XPC invalidations (4099) from fixture aborts. The planted unlimited threshold let the fourth exchange through (exit 1). The real threshold blocked the fourth exchange, kept Pathem alive and accepted hello after re-enable (exit 0). The first run selected the older registered fixture and did not test containment; the next boot needed an SSH readiness wait. The successful run restored the original fixture and released the VM lease. Native Settings reason/revocation delivery remains open."
+    at = "2026-12-06T07:53:22Z"
+
+  [[mission.comment]]
+    text = "Native approval regression candidate exercises the browser command’s actual dispatch gate with an isolated third-party policy and a counting transport substitute. The retained callback must send exactly once across unapproved, approved and revoked states. Planted bypass must send three times and fail. This checks Pathem authorization delivery without claiming live approval from an unrelated Developer ID."
+    at = "2026-12-06T08:14:18Z"
+
+  [[mission.comment]]
+    text = "Signed macOS 27 command approval probe passed. The same retained dispatch callback tested unapproved, approved and revoked states against isolated preferences and a counting transport substitute. Candidate delivered once during approval (exit 0). Planted bypass delivered three times (exit 1). This verifies Pathem dispatch authorization; clean OS-level File Tools approval and the full Extras UI run are separate."
+    at = "2026-12-06T08:16:10Z"
+
+  [[mission.comment]]
+    text = "Persistence probe criteria: on a private preferences suite, default ON must write OFF, the next process must read OFF and write ON, and a third process must read ON. A planted ignored setting must fail while writing OFF. This checks signed packaged relaunch semantics without changing interactive preferences."
+    at = "2026-12-06T08:17:44Z"
+
+  [[mission.comment]]
+    text = "Owner sequencing is first-party default before the rest of phase 1. Signed guest sample requires a fresh unsaved preferences suite, no enable override, before/after --list with File Tools, signed hello, and a captured Extensions Settings pane. If system approval is missing, stop for the owner decision. No release tag or publication."
+    at = "2026-12-06T08:19:11Z"
+
+  [[mission.comment]]
+    text = "First-party default and owner File Tools step: the signed macOS 27 guest listed com.scarcrux.pathem.extras.file-tools both before and after the Settings capture. The host started with a fresh unsaved preference suite and no PATHEM_ENABLE_EXTENSIONS override, negotiated signed hello, and captured the checked Use extensions switch with File Tools Connected. The existing guest approval sufficed and no owner click was needed. Full Extras production-surface checks remain open. The first script attempt stopped on Bash 3 nounset while passing an empty argument array, before capture. Retried all three launches successfully under the VM gate."
+    at = "2026-12-06T09:46:55Z"
+
+  [[mission.comment]]
+    text = "Qualification limit: the macOS 27 guest retained system approval from the earlier owner-assisted File Tools test. This proves Pathem defaults on with empty app preferences and that this VM needs no additional click. It does not establish behavior for a fresh system approval database. Keep the fresh-guest check open under Extras acceptance. The transport fixture entry in the screenshot was initialized to Checking connection because the capture probe connects only File Tools."
+    at = "2026-12-06T09:47:53Z"
+
+  [[mission.comment]]
+    text = "Persistent opt-in verified across three launches of the signed app in macOS 27 with a private preferences suite and no environment opt-in: default ON wrote OFF, relaunch read OFF and wrote ON, final relaunch read ON. The planted setting-ignore control failed at the first write. The first VM attempt had no guest receipt and its dead lease was released before retry."
+    at = "2026-12-06T09:48:47Z"
+
 [[mission]]
   id = "m-ca4b53bc"
   title = "Metadata columns and frozen Name column"
@@ -3477,4 +3535,32 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Closed 2026-11-28: shipped in v0.9.6 (d0a6d33) with loopback fake-device coverage. A real USB Android device and signed-package check remain environmental and are tracked under 53.8."
     at = "2026-11-28T14:05:03Z"
+
+[[mission]]
+  id = "m-e2c751e2"
+  title = "Prepare the public Pathem Extension SDK"
+  status = "next"
+  note = "Start with generic local-file commands and a standalone sandboxed SwiftPM companion template. The signed macOS 15 transport test showed that the host could open the protected fixture, a distinct approved extension could read selected handles, and a direct protected read by that extension returned EPERM. Use that transport and document the v1 handshake and limits. Before release, prove signed identity binding, refusal before approval, revocation at invocation, crash containment, and a fresh third-party install and update on macOS 15 and 27. File Tools-specific menus and columns stay out of the initial compatibility promise. Public publication requires owner approval after a candidate is ready."
+  issue = 0
+  depends_on = ["Pathem@m-b29889ca"]
+
+  [[mission.task]]
+    id = "t-ac2c3096"
+    title = "Define the public v1 command-only contract and add golden request/reply fixtures for supported and rejected envelopes."
+
+  [[mission.task]]
+    id = "t-76e2f958"
+    title = "Provide a standalone sandboxed SwiftPM companion template with a reproducible local packaging and signature check."
+
+  [[mission.task]]
+    id = "t-62d56dfd"
+    title = "Bind third-party approval to verified signing identity and prove refusal before approval, after revocation, and after an untrusted replacement."
+
+  [[mission.task]]
+    id = "t-4510ad89"
+    title = "Qualify a clean third-party install, upgrade, and crash containment on macOS 15 and 27 before proposing public publication."
+
+  [[mission.comment]]
+    text = "Drafted the command-only public v1 compatibility boundary in the extension guide. The integration branch already has literal request/reply fixtures and explicit future-version rejection (ae9241a7). The starter template and third-party native proof remain open."
+    at = "2026-12-06T04:26:16Z"
 # <<< commandem roadmap <<<
