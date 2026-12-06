@@ -69,11 +69,28 @@ UUID, and operation shape, then closes the connection after the reply or
 deadline. Return promptly and only read the handles the host supplied. Pathem
 rejects symlinks and nonregular files at the handle boundary.
 
-The companion has its own process and sandbox. The signed macOS 27.2.1
-[transport probe](EXTENSIONKIT_TRANSPORT_ACCEPTANCE.md) confirmed that the
-extension read its selected file handle and was denied direct access to a
-protected fixture that the host could open. The macOS 15 production acceptance
-run remains open.
+The companion has its own process and sandbox. The signed
+[transport probe](EXTENSIONKIT_TRANSPORT_ACCEPTANCE.md) passed on macOS 15.7.7
+and 27.2.1. On both releases, the extension ran in a separate process,
+read the selected file through the supplied handle, and received `EPERM`
+when it opened the protected fixture directly. The host could open that
+fixture with Full Disk Access.
+
+## Command compatibility draft
+
+The proposed public v1 surface is **Hello** and **Command**. Hello returns stable
+command identifiers and the handlers they bind. Command returns a JSON value or
+a typed failure. Use a file handle only for the request that supplied it. The
+public candidate still needs third-party signing, approval, revocation, and
+upgrade verification. Menu placements, keybindings, and columns remain outside
+the proposed public compatibility contract.
+
+The [literal wire fixtures](../../Tests/PathemEngineTests/ExtensionKitProtocolTests.swift)
+pin the v1 request and reply independently of the SDK encoder. A command request
+contains `version`, `id`, and `operation.command`, whose fields are `handler` and
+`arguments`. Its reply contains `version`, `requestID`, and
+`result.command._0`, the JSON value. The reply ID must equal the request ID.
+An unsupported version or mismatched reply is rejected.
 
 ## Troubleshooting
 
