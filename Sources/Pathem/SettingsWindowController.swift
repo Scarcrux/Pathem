@@ -50,7 +50,7 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
     }
 
     private static var availablePanes: [Pane] {
-        Pane.allCases.filter { $0 != .extensions || AppExtensions.enabled }
+        Pane.allCases.filter { $0 != .extensions || AppExtensions.isAvailableInSettings }
     }
 
     private let window: NSWindow
@@ -2341,3 +2341,33 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
         }
     }
 }
+
+#if DEBUG
+extension SettingsWindowController {
+    /// Test rebuilding the offscreen Preferences pane with a process-only defaults value.
+    static func runExtensionVisibilityFixture() -> Bool {
+        let defaults = UserDefaults.standard
+        let domain = UserDefaults.argumentDomain
+        let saved = defaults.volatileDomain(forName: domain)
+        func setArguments(_ arguments: [String: Any]) {
+            defaults.removeVolatileDomain(forName: domain)
+            defaults.setVolatileDomain(arguments, forName: domain)
+        }
+        defer { setArguments(saved) }
+
+        func check(_ enabled: Bool) -> Bool {
+            var arguments = saved
+            arguments[AppExtensions.defaultsKey] = enabled
+            setArguments(arguments)
+            guard availablePanes.contains(.extensions) else { return false }
+            let view = ExtensionKitSettings(frame: .zero)
+            return (view.arrangedSubviews.first as? NSButton)?.state == (enabled ? .on : .off)
+        }
+
+        let on = check(true)
+        let off = check(false)
+        print("EXTKIT SETTINGS: enabled=\(on) disabled=\(off)")
+        return on && off
+    }
+}
+#endif

@@ -7,9 +7,30 @@ enum AppExtensions {
     /// third-party ones still wait for explicit approval (see `ExtensionPolicy`).
     static let defaultsKey = "pathem.extensionsEnabled"
 
+    static var isAvailable: Bool {
+        guard Bundle.main.bundleIdentifier == "com.scarcrux.pathem" else { return false }
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "settings" {
+            return true  // This isolated probe exits before discovery or browser startup.
+        }
+        #endif
+        return !PathemApp.isAutomationLaunch
+    }
+
+    static var isAvailableInSettings: Bool {
+        #if DEBUG
+        if ProcessInfo.processInfo.environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "settings",
+            ProcessInfo.processInfo.environment["PATHEM_EXTENSIONKIT_SETTINGS_INJECT"]
+                == "hide-when-off"
+        {
+            return enabled
+        }
+        #endif
+        return isAvailable
+    }
+
     static var enabled: Bool {
-        guard Bundle.main.bundleIdentifier == "com.scarcrux.pathem", !PathemApp.isAutomationLaunch
-        else { return false }
+        guard isAvailable else { return false }
         if ProcessInfo.processInfo.environment["PATHEM_ENABLE_EXTENSIONS"] == "1" { return true }
         return UserDefaults.standard.object(forKey: defaultsKey) as? Bool ?? true
     }
