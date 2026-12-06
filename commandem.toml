@@ -3594,6 +3594,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-ac2c3096"
     title = "Define the public v1 command-only contract and add golden request/reply fixtures for supported and rejected envelopes."
+    done = true
 
   [[mission.task]]
     id = "t-76e2f958"
@@ -3610,4 +3611,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Drafted the command-only public v1 compatibility boundary in the extension guide. The integration branch already has literal request/reply fixtures and explicit future-version rejection (ae9241a7). The starter template and third-party native proof remain open."
     at = "2026-12-06T04:26:16Z"
+
+  [[mission.comment]]
+    text = "The public command-only compatibility draft and literal v1 request/reply fixtures landed in ae9241a7. The focused ExtensionKitProtocolTests and ExtensionPolicyTests later passed 11/11. The sample companion and third-party acceptance remain open."
+    at = "2026-12-06T19:11:42Z"
 # <<< commandem roadmap <<<
