@@ -3628,6 +3628,18 @@ missions = ["m-1331afb7", "m-b2532fac"]
     id = "t-86d584dd"
     title = "Verify a fresh VM with a signed third-party sample: discover, approve with the system picker, call over XPC, read a selected handle and prove EPERM on a protected fixture the host can read."
 
+  [[mission.task]]
+    id = "t-f6601ebe"
+    title = "Authorize host-only Full Disk Access in the clean Pathem SDK test VM"
+    state = "ask"
+    note = "The clean macOS 27 VM is staged and stopped. The companion is enabled and approved. Its signed Pathem host was denied creation of the owned protected fixture with EPERM, as expected before Full Disk Access. Approving lets Codex grant Full Disk Access only to the signed Pathem host inside this VM via headless VNC, then rerun the host-read and extension-denial controls. The companion and the physical Mac receive no permission changes.\n\n```options\nAuthorize Codex to grant host-only Full Disk Access in the test VM\nGrant host-only Full Disk Access yourself in the test VM\nDefer clean-VM isolation acceptance\n```"
+    asked = "2026-12-06T20:42:47Z"
+    chat_session = "codex@3d504703-7209-419c-ab2f-41ed3e8eb7b0"
+    anchor = "latest"
+    anchor_note = "unsupported_agent"
+    step_kind = "decision"
+    chat_session_id = "01a0db56-78d4-7b91-aa10-51de8c919fe1"
+
   [[mission.comment]]
     text = "Drafted the command-only public v1 compatibility boundary in the extension guide. The integration branch already has literal request/reply fixtures and explicit future-version rejection (ae9241a7). The starter template and third-party native proof remain open."
     at = "2026-12-06T04:26:16Z"
@@ -3667,4 +3679,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Closed sandbox-only transport and native discovery/install implementation: runtime is ExtensionKit XPC, live signed host checked the sandbox and pin before sending a handle, and the standalone companion was installed independently and discovered via the native picker. Leave the existing extensions setting in place. Clean-guest qualification and alternate-signer upgrade stay open."
     at = "2026-12-06T20:39:05Z"
+
+  [[mission.comment]]
+    text = "Fresh clone of the macOS 27 base verified no prior File Tools test fixture registration. Signed host and companion checksums and strict signatures passed. The host pre-grant control failed fixtureCreation(1). Native picker started off and Pathem required the verified signer approval after system enablement. Both clicks completed in headless VNC. Guest stopped before any Full Disk Access change."
+    at = "2026-12-06T20:42:47Z"
 # <<< commandem roadmap <<<
