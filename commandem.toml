@@ -3683,4 +3683,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Fresh clone of the macOS 27 base verified no prior File Tools test fixture registration. Signed host and companion checksums and strict signatures passed. The host pre-grant control failed fixtureCreation(1). Native picker started off and Pathem required the verified signer approval after system enablement. Both clicks completed in headless VNC. Guest stopped before any Full Disk Access change."
     at = "2026-12-06T20:42:47Z"
+
+  [[mission.comment]]
+    text = "Focused ExtensionPolicyTests passed after adding coverage for the runtime sandbox predicate. Only Boolean true passes. Missing, false, numeric one and string true are refused. The clean-guest host-only permission decision remains pending."
+    at = "2026-12-06T20:45:56Z"
 # <<< commandem roadmap <<<
