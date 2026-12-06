@@ -144,6 +144,7 @@ enum ExtensionKitTransportProbe {
 
     private enum ContainmentProbeError: Error {
         case missingSuite, missingIdentity, wrongFailure, exceededLimit, unhealthyAfterReenable
+        case missingSettingsReason
     }
 
     private static func probeContainment() async throws {
@@ -163,6 +164,10 @@ enum ExtensionKitTransportProbe {
             let hello = try await ExtensionKitHost.invoke(
                 .init(.hello), on: identity, requirement: requirement)
             guard case .hello = hello.result else { throw ContainmentProbeError.wrongFailure }
+
+            ExtensionKitStatus.observe([bundleID])
+            ExtensionKitStatus.report(bundleID, detail: L("ext.connected", "Connected"))
+            let settings = ExtensionKitSettings(frame: .zero)
 
             let crash = ExtensionKitProtocol.Request(
                 .command(handler: "containment-crash", arguments: [:]))
@@ -188,6 +193,18 @@ enum ExtensionKitTransportProbe {
             } catch ExtensionKitHost.HostError.disabledByContainment {
                 print("EXTKIT CONTAINMENT: fourth exchange blocked")
             }
+            guard let reason = ExtensionPolicy.shared.disabledReason(bundleID) else {
+                throw ContainmentProbeError.missingSettingsReason
+            }
+            let clock = ContinuousClock()
+            let deadline = clock.now + .seconds(2)
+            while !containsContainmentReason(in: settings, reason: reason) {
+                guard clock.now < deadline else {
+                    throw ContainmentProbeError.missingSettingsReason
+                }
+                try await clock.sleep(for: .milliseconds(20))
+            }
+            print("EXTKIT CONTAINMENT: mounted Settings shows the recorded reason")
             ExtensionPolicy.shared.reenable(bundleID)
             let recovered = try await ExtensionKitHost.invoke(
                 .init(.hello), on: identity, requirement: requirement)
@@ -198,6 +215,11 @@ enum ExtensionKitTransportProbe {
             return
         }
         throw ContainmentProbeError.missingIdentity
+    }
+
+    private static func containsContainmentReason(in view: NSView, reason: String) -> Bool {
+        if let label = view as? NSTextField, label.stringValue.contains(reason) { return true }
+        return view.subviews.contains { containsContainmentReason(in: $0, reason: reason) }
     }
 
     /// Signed File Tools check: handshake, markdown, dimensions and SHA-256 through the
