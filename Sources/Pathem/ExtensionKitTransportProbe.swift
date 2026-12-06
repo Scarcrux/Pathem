@@ -251,7 +251,7 @@ enum ExtensionKitTransportProbe {
             else { continue }
             let hello = try await ExtensionKitHost.invoke(
                 .init(.hello), on: identity, requirement: ExtensionKitHost.fileToolsRequirement)
-            guard case .hello = hello.result else { throw ProbeError.handshake }
+            guard case .hello(let contributions) = hello.result else { throw ProbeError.handshake }
             print("EXTKIT: File Tools handshake accepted")
             let sha = try await ExtensionKitHost.fileToolsColumn(
                 "sha256", on: identity, urls: [text, link])
@@ -277,9 +277,48 @@ enum ExtensionKitTransportProbe {
             guard case .command(let value) = md.result,
                 value.stringValue == "[sha256.txt](<\(text.absoluteString)>)"
             else { throw ProbeError.invalidTransportReply(md.result) }
+            if ProcessInfo.processInfo.environment["PATHEM_FILETOOLS_SURFACES"] == "1" {
+                try checkFileToolsMenu(contributions, identity: identity, selected: text)
+                try BrowserViewController.checkFileToolsCommandRegistration(
+                    contributions.commands, from: identity, folder: fixtures)
+                defer { ExtrasContributions.update(nil) }
+                ExtrasContributions.update(identity, contributions)
+                try await ExtrasListAcceptanceProbe.run(in: fixtures)
+            }
             return
         }
         throw ProbeError.missingIdentity
+    }
+
+    private static func checkFileToolsMenu(
+        _ contributions: ExtensionKitProtocol.Contributions, identity: AppExtensionIdentity,
+        selected: URL
+    ) throws {
+        let controller = FileContextMenuController()
+        controller.selectedURLs = { [selected] }
+        let handlers: Set<String> = ["markdown", "dimensions", "editor"]
+        let commands = contributions.commands.filter { handlers.contains($0.handler) }
+        guard Set(commands.map(\.handler)) == handlers else { throw ProbeError.handshake }
+        let expectedIDs = Set(commands.map(\.id))
+        func installedIDs() -> Set<String> {
+            controller.menuNeedsUpdate(controller.menu)
+            return Set(controller.menu.items.compactMap { $0.representedObject as? String })
+                .intersection(expectedIDs)
+        }
+
+        defer { ExtrasContributions.update(nil) }
+        ExtrasContributions.update(identity, contributions)
+        guard installedIDs() == expectedIDs else { throw ProbeError.fileToolsMenu }
+        controller.selectedURLs = { [] }
+        guard installedIDs().isEmpty else { throw ProbeError.fileToolsMenu }
+        controller.selectedURLs = { [selected] }
+        var omittedPlacement = contributions
+        omittedPlacement.menuItems = []
+        ExtrasContributions.update(identity, omittedPlacement)
+        guard installedIDs().isEmpty else { throw ProbeError.fileToolsMenu }
+        print(
+            "EXTKIT: PASS File Tools context-menu population, empty selection and placement control"
+        )
     }
 
     private static func probe() async throws {
@@ -348,6 +387,7 @@ enum ExtensionKitTransportProbe {
         case missingInputControl
         case invalidTransportReply(ExtensionKitProtocol.Result)
         case missingIdentity
+        case fileToolsMenu
         case mismatchedPeerAccepted
     }
 }
