@@ -3612,6 +3612,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-2d4be07c"
     title = "Enforce sandboxed ExtensionKit XPC for every third-party extension, with no plain child-process path and no inherited Full Disk Access. Retain the phase 1 opt-in until verified."
+    done = true
 
   [[mission.task]]
     id = "t-cd7b9486"
@@ -3621,6 +3622,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-8cf84f69"
     title = "Support v1 third-party discovery and install through a separately installed companion app and the native extension picker."
+    done = true
 
   [[mission.task]]
     id = "t-86d584dd"
@@ -3661,4 +3663,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Live XPC control passed in the signed macOS 27.2.1 build: keeping the peer and identifier fixed but replacing the scratch approval team caused signature rejection before the selected-file request. Verified pin delivered the file in a distinct PID, direct protected open was EPERM, and revocation blocked the next invocation. Existing FDA-enabled VM restored and released. Clean OS and genuine alternate-signer upgrade acceptance remain open."
     at = "2026-12-06T20:37:12Z"
+
+  [[mission.comment]]
+    text = "Closed sandbox-only transport and native discovery/install implementation: runtime is ExtensionKit XPC, live signed host checked the sandbox and pin before sending a handle, and the standalone companion was installed independently and discovered via the native picker. Leave the existing extensions setting in place. Clean-guest qualification and alternate-signer upgrade stay open."
+    at = "2026-12-06T20:39:05Z"
 # <<< commandem roadmap <<<
