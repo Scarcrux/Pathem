@@ -3649,4 +3649,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Standalone SwiftPM example copied outside the checkout and built both executables. Developer ID strict signature verification, nested App Sandbox entitlement, and ZIP integrity passed. Developer guide links to the template and explains the command-only wire and first-run approval flow. Native execution of this exact template and clean-guest security acceptance remain open."
     at = "2026-12-06T19:57:13Z"
+
+  [[mission.comment]]
+    text = "The exact standalone template package ran from the native Command Palette in macOS 27.2.1, returned 7 for a seven-byte fixture and displayed its typed no-selection error. Found the narrow Settings approval button hid the signer. The signed fix showed the full verified team on its own line at the same narrow pane width. The guest was stopped and its lease released."
+    at = "2026-12-06T20:03:00Z"
 # <<< commandem roadmap <<<

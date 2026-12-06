@@ -57,3 +57,16 @@ no-selection control returned a typed missing-input failure.
 This run used an existing guest with the host Full Disk Access grant and a
 new companion identifier. Clean guest setup, same-ID replacement, and
 upgrade from a different developer's signing team remain open.
+
+## Standalone template receipt
+
+On the macOS 27.2.1 guest, the packaged template was listed disabled for
+its new identifier. Enabled it in the native picker and approved the
+verified team in Pathem. The real Command Palette returned 7 for an owned
+seven-byte file. With no selection, it displayed the sample's typed
+“Select one local file” error. The guest was stopped and its lease released.
+
+The narrow embedded Settings pane truncated the approval button title,
+including the team suffix. After moving the team to a separate line, the
+signed build showed the complete verified team ID in the same narrow pane,
+directly above the approval control.
