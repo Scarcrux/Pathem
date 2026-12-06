@@ -35,6 +35,24 @@ enum AppExtensions {
         return UserDefaults.standard.object(forKey: defaultsKey) as? Bool ?? true
     }
 
+    static func dispatchCommand(
+        for bundleID: String, policy: ExtensionPolicy = .shared,
+        send: (String?) async throws -> ExtensionKitProtocol.Reply
+    ) async throws -> ExtensionKitProtocol.Reply? {
+        #if DEBUG
+        let environment = ProcessInfo.processInfo.environment
+        if environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "settings",
+            environment["PATHEM_EXTENSIONKIT_SETTINGS_INJECT"] == "ignore-approval"
+        {
+            return try await send(nil)
+        }
+        #endif
+        guard enabled, case .connect(let requirement) = policy.decide(bundleID) else {
+            return nil
+        }
+        return try await send(requirement)
+    }
+
     static func setEnabled(_ on: Bool) {
         UserDefaults.standard.set(on, forKey: defaultsKey)
     }
