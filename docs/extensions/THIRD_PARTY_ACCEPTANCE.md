@@ -1,0 +1,59 @@
+# Third-party Extension SDK acceptance
+
+The release candidate keeps the existing extensions opt-in. Native system
+enablement and Pathem approval are separate. The first permits ExtensionKit
+discovery. The second permits the host to send a selected file to a verified
+peer over XPC.
+
+## Controls
+
+- Legacy approval stored only as a bundle identifier must not authorize a
+  third-party connection that can receive files.
+- A signed companion with the approved identity can serve the command. A
+  replacement with the same identifier and an unrelated or ad hoc signature
+  must be refused before it receives a file handle. Revocation must take
+  effect on the next invocation.
+- In a fresh guest, record discovery before and after approval. In the same
+  guest, the Full Disk Access-granted host must read the owned protected
+  fixture, and the extension must receive EPERM for a direct open of it. A
+  selected, unprotected fixture must be readable through the supplied handle
+  in a different process.
+- Packaging must verify the nested extension's sandbox entitlement and the
+  companion and extension signatures. No production third-party path may
+  spawn a child process directly.
+
+The phase 1 transport receipt uses a first-party fixture. It establishes the
+transport baseline, while this acceptance requires a third-party sample.
+
+## Approval design
+
+The baseline regression writes a legacy bundle-ID-only approval and expects
+the policy to require approval again. The current implementation returns
+`connect(requirement: nil)`, so the test fails before any native launch.
+
+The replacement approval must record both the extension's bundle identifier
+and its verified Developer ID signing team. Discovery may use a file-less
+handshake to identify a candidate. Approval UI must show the verified team.
+Every invocation must recheck the peer before any selected file handle is
+sent. Do not promote a legacy bundle-ID-only approval or a team supplied by
+the extension reply. A replacement signed by another team must require
+separate approval. An update signed by the approved team must pass the same
+bundle and signing requirements.
+
+## Signed macOS 27.2.1 receipt
+
+The signed companion used a third-party bundle identifier and the available
+Developer ID team. On the existing test guest, its switch started off in
+the native picker. After enabling it there, Pathem displayed the verified
+team and required separate approval. Clicking that approval connected the
+extension and exposed the revoke control.
+
+In an isolated probe suite with host-only Full Disk Access, the host opened
+the protected fixture. Unapproved and revoked invocation both failed before
+dispatch. The verified sandboxed extension read the selected handle in a
+separate PID and returned EPERM for the direct protected-file open. The
+no-selection control returned a typed missing-input failure.
+
+This run used an existing guest with the host Full Disk Access grant and a
+new companion identifier. Clean guest setup, same-ID replacement, and
+upgrade from a different developer's signing team remain open.

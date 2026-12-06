@@ -33,10 +33,56 @@ struct ExtensionPolicyTests {
             policy.decide(ExtensionKitHost.fileToolsID)
                 == .connect(requirement: ExtensionKitHost.fileToolsRequirement))
         #expect(policy.decide("com.example.thirdparty") == .needsApproval)
-        policy.approve("com.example.thirdparty")
-        #expect(policy.decide("com.example.thirdparty") == .connect(requirement: nil))
+        policy.approve("com.example.thirdparty", signingTeam: "ABCD012345")
+        #expect(
+            policy.decide("com.example.thirdparty")
+                == .connect(
+                    requirement: PeerCodeSigning.thirdPartyRequirement(
+                        bundleID: "com.example.thirdparty", teamID: "ABCD012345")))
         policy.revoke("com.example.thirdparty")
         #expect(policy.decide("com.example.thirdparty") == .needsApproval)
+    }
+
+    @Test func thirdPartyPinRequiresAnExactTeamAndSandboxedIdentifier() throws {
+        let pin = try #require(
+            PeerCodeSigning.thirdPartyRequirement(
+                bundleID: "com.example.thirdparty", teamID: "ABCD012345"))
+        #expect(PeerCodeSigning.isValid(requirement: pin))
+        #expect(pin.contains("com.apple.security.app-sandbox"))
+        #expect(
+            PeerCodeSigning.thirdPartyRequirement(bundleID: "bad id", teamID: "ABCD012345") == nil)
+        #expect(
+            PeerCodeSigning.thirdPartyRequirement(bundleID: "com.example.thirdparty", teamID: "*")
+                == nil)
+    }
+
+    @Test func legacyBundleOnlyApprovalDoesNotAuthorizeAThirdPartyPeer() {
+        let (policy, defaults, cleanup) = makePolicy()
+        defer { cleanup() }
+        let id = "com.example.replacement-fixture"
+        defaults.set([id], forKey: "pathem.extensions.approvedThirdParty")
+        #expect(policy.decide(id) == .needsApproval)
+    }
+
+    @Test func transportRequiresTheApprovedPinEvenWithoutUIApprovalChecks() throws {
+        let (policy, _, cleanup) = makePolicy()
+        defer { cleanup() }
+        let id = "com.example.thirdparty"
+        #expect(throws: ExtensionKitHost.HostError.thirdPartyApprovalRequired) {
+            try ExtensionKitHost.invocationRequirement(for: id, requested: nil, policy: policy)
+        }
+        policy.approve(id, signingTeam: "ABCD012345")
+        let pin = try ExtensionKitHost.invocationRequirement(
+            for: id, requested: nil, policy: policy)
+        #expect(pin == PeerCodeSigning.thirdPartyRequirement(bundleID: id, teamID: "ABCD012345"))
+        #expect(throws: ExtensionKitHost.HostError.thirdPartyApprovalRequired) {
+            try ExtensionKitHost.invocationRequirement(
+                for: id, requested: "anchor apple generic", policy: policy)
+        }
+        policy.revoke(id)
+        #expect(throws: ExtensionKitHost.HostError.thirdPartyApprovalRequired) {
+            try ExtensionKitHost.invocationRequirement(for: id, requested: pin, policy: policy)
+        }
     }
 
     @Test func repeatedFailuresDisableTheExtensionAndStopCallingIt() async {
@@ -70,20 +116,28 @@ struct ExtensionPolicyTests {
         let (policy, _, cleanup) = makePolicy()
         defer { cleanup() }
         let id = "com.example.thirdparty"
-        policy.approve(id)
+        policy.approve(id, signingTeam: "ABCD012345")
         for _ in 0..<2 { _ = try? await policy.guarded(id) { throw Crash() } }
         try await policy.guarded(id) {}
         for _ in 0..<2 { _ = try? await policy.guarded(id) { throw Crash() } }
-        #expect(policy.decide(id) == .connect(requirement: nil))
+        #expect(
+            policy.decide(id)
+                == .connect(
+                    requirement: PeerCodeSigning.thirdPartyRequirement(
+                        bundleID: "com.example.thirdparty", teamID: "ABCD012345")))
     }
 
     @Test func cancellationIsNotAFailure() async {
         let (policy, _, cleanup) = makePolicy(threshold: 1)
         defer { cleanup() }
         let id = "com.example.thirdparty"
-        policy.approve(id)
+        policy.approve(id, signingTeam: "ABCD012345")
         _ = try? await policy.guarded(id) { throw CancellationError() }
-        #expect(policy.decide(id) == .connect(requirement: nil))
+        #expect(
+            policy.decide(id)
+                == .connect(
+                    requirement: PeerCodeSigning.thirdPartyRequirement(
+                        bundleID: "com.example.thirdparty", teamID: "ABCD012345")))
     }
 
     @Test func anAttemptThatNeverFinishedCountsAsAHostCrashOnTheNextLaunch() {
