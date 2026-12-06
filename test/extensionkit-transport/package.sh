@@ -15,13 +15,15 @@ xcrun --toolchain XcodeDefault swiftc -target "$(uname -m)-apple-macos15.0" \
     "$root/test/extensionkit-spike/Sources/SpikeCompanion/main.swift" \
     -o "$companion/Contents/MacOS/Companion"
 cp "$binaries/pathem-extensionkit-fixture" "$extension/Contents/MacOS/Fixture"
-python3 - "$companion" "$extension" "$scratch/sandbox.plist" <<'PY'
+python3 - "$companion" "$extension" "$scratch/sandbox.plist" "${PATHEM_TRANSPORT_FIXTURE_BASE:-com.scarcrux.pathem.transport-test}" <<'PY'
 import pathlib
 import plistlib
 import sys
 
-companion, extension, sandbox = map(pathlib.Path, sys.argv[1:])
-base = "com.scarcrux.pathem.transport-test"
+companion, extension, sandbox = map(pathlib.Path, sys.argv[1:4])
+base = sys.argv[4]
+if base not in {"com.scarcrux.pathem.transport-test", "org.example.pathem-sdk-qa"}:
+    raise SystemExit("unsupported transport fixture identifier")
 for path, identifier, executable, name, kind, extra in (
     (companion, base, "Companion", "Pathem Transport Fixture", "APPL", {}),
     (extension, base + ".fixture", "Fixture", "Pathem Transport Probe", "XPC!", {

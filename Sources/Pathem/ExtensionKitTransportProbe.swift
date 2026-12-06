@@ -9,7 +9,7 @@ import PathemEngine
 @MainActor
 enum ExtensionKitTransportProbe {
     static func handles(_ environment: [String: String]) -> Bool {
-        ["1", "settings", "containment", "first-party"].contains(
+        ["1", "settings", "containment", "first-party", "third-party"].contains(
             environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] ?? "")
     }
 
@@ -129,7 +129,7 @@ enum ExtensionKitTransportProbe {
         }
         do {
             let before = try await invoke()
-            policy.approve(bundleID)
+            policy.approve(bundleID, signingTeam: "ABCD012345")
             let approved = try await invoke()
             policy.revoke(bundleID)
             let after = try await invoke()
@@ -376,11 +376,34 @@ enum ExtensionKitTransportProbe {
             throw ProbeError.invalidSelection
         }
 
-        let expectedID = "com.scarcrux.pathem.transport-test.fixture"
+        let environment = ProcessInfo.processInfo.environment
+        let thirdParty = environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "third-party"
+        let expectedID =
+            thirdParty
+            ? "org.example.pathem-sdk-qa.fixture" : "com.scarcrux.pathem.transport-test.fixture"
+        var isolatedDefaults: (UserDefaults, String)?
+        if thirdParty {
+            guard let suite = environment["PATHEM_EXTENSIONKIT_THIRD_PARTY_SUITE"],
+                suite.hasPrefix("pathem-third-party-"),
+                let defaults = UserDefaults(suiteName: suite)
+            else { throw ProbeError.missingThirdPartySuite }
+            isolatedDefaults = (defaults, suite)
+        }
+        defer {
+            if let (defaults, suite) = isolatedDefaults {
+                defaults.removePersistentDomain(forName: suite)
+            }
+        }
         for await identities in try ExtensionKitHost.enabledExtensions() {
             guard let identity = identities.first(where: { $0.bundleIdentifier == expectedID })
             else { continue }
             print("EXTKIT: enabled \(identity.bundleIdentifier)")
+            if thirdParty {
+                try await requireUnapprovedRefusal(identity)
+                let team = try await ExtensionKitHost.discoverSigningTeam(for: identity)
+                ExtensionPolicy.shared.approve(expectedID, signingTeam: team)
+                print("EXTKIT: verified signed sandboxed peer and recorded pin")
+            }
             let hello = try await ExtensionKitHost.invoke(.init(.hello), on: identity)
             guard case .hello(let contributions) = hello.result,
                 contributions.commands.contains(where: { $0.handler == "transport" })
@@ -400,14 +423,28 @@ enum ExtensionKitTransportProbe {
                 result["selectedFixtureMatches"]?.boolValue == true,
                 let pid = result["pid"]?.doubleValue, pid > 0, pid != Double(getpid()),
                 let denied = result["protectedErrno"]?.doubleValue,
-                denied == Double(EPERM) || denied == Double(EACCES)
+                denied == Double(EPERM) || (!thirdParty && denied == Double(EACCES))
             else { throw ProbeError.invalidTransportReply(reply.result) }
             print(
                 "EXTKIT: selected fixture matched, host PID \(getpid()), extension PID \(pid), protected errno \(denied)"
             )
+            if thirdParty {
+                ExtensionPolicy.shared.revoke(expectedID)
+                try await requireUnapprovedRefusal(identity)
+                print("EXTKIT: revoked peer refused")
+            }
             return
         }
         throw ProbeError.missingIdentity
+    }
+
+    private static func requireUnapprovedRefusal(_ identity: AppExtensionIdentity) async throws {
+        do {
+            _ = try await ExtensionKitHost.invoke(.init(.hello), on: identity)
+            throw ProbeError.unapprovedPeerAccepted
+        } catch ExtensionKitHost.HostError.thirdPartyApprovalRequired {
+            print("EXTKIT: unapproved peer refused before invocation")
+        }
     }
 
     private enum ProbeError: Error {
@@ -418,6 +455,8 @@ enum ExtensionKitTransportProbe {
         case missingInputControl
         case invalidTransportReply(ExtensionKitProtocol.Result)
         case missingIdentity
+        case missingThirdPartySuite
+        case unapprovedPeerAccepted
         case fileToolsDimensionsDisplay
         case fileToolsMenu
         case mismatchedPeerAccepted
