@@ -110,7 +110,7 @@ enum PathemApp {
             }
         }
         #if DEBUG
-        if launchEnvironment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "1" {
+        if ExtensionKitTransportProbe.handles(launchEnvironment) {
             ExtensionKitTransportProbe.run()
         }
         if launchEnvironment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "filetools",

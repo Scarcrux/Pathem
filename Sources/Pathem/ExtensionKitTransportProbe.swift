@@ -8,8 +8,18 @@ import PathemEngine
 /// as the command registry with a fixed synthetic selection and no active browser.
 @MainActor
 enum ExtensionKitTransportProbe {
+    static func handles(_ environment: [String: String]) -> Bool {
+        ["1", "settings"].contains(environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] ?? "")
+    }
+
     static func run() -> Never {
         let app = NSApplication.shared
+        if ProcessInfo.processInfo.environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "settings" {
+            app.setActivationPolicy(.prohibited)
+            let passed = SettingsWindowController.runExtensionVisibilityFixture()
+            print("RESULT: \(passed ? "PASS" : "FAIL") extension Settings visibility")
+            exit(passed ? 0 : 1)
+        }
         app.setActivationPolicy(.accessory)
         DispatchQueue.global().asyncAfter(deadline: .now() + 35) {
             print("RESULT: FAIL discovery or transport deadline")
