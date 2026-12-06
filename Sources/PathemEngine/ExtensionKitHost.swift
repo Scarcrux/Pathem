@@ -9,6 +9,7 @@ public enum ExtensionKitHost {
         case timedOut
         case unexpectedExtensionPoint
         case invalidFileSelection
+        case thirdPartyApprovalRequired
         case disabledByContainment(String)
     }
 
@@ -25,9 +26,23 @@ public enum ExtensionKitHost {
         guard identity.extensionPointIdentifier == ExtensionKitProtocol.pointIdentifier else {
             throw HostError.unexpectedExtensionPoint
         }
+        let requirement = try invocationRequirement(
+            for: identity.bundleIdentifier, requested: requirement, policy: .shared)
         let files = try openSelection(selectedFiles, for: request.operation)
         return try await exchange(
             request, on: identity, files: files, requirement: requirement)
+    }
+
+    static func invocationRequirement(
+        for bundleID: String, requested: String?, policy: ExtensionPolicy
+    ) throws -> String {
+        if let firstParty = ExtensionPolicy.requirement(for: bundleID) {
+            return requested ?? firstParty
+        }
+        guard case .connect(let approved?) = policy.decide(bundleID),
+            requested == nil || requested == approved
+        else { throw HostError.thirdPartyApprovalRequired }
+        return approved
     }
 
     public static let fileToolsID = "com.scarcrux.pathem.extras.file-tools"
@@ -79,20 +94,38 @@ public enum ExtensionKitHost {
     ) async throws -> ExtensionKitProtocol.Reply {
         try await ExtensionPolicy.shared.guarded(identity.bundleIdentifier) {
             try await exchangeUnguarded(
-                request, on: identity, files: files, requirement: requirement)
+                request, on: identity, files: files, requirement: requirement
+            ).reply
+        }
+    }
+
+    /// Identify a discovered third-party peer without sending any file handles.
+    public static func discoverSigningTeam(for identity: AppExtensionIdentity) async throws
+        -> String
+    {
+        guard identity.extensionPointIdentifier == ExtensionKitProtocol.pointIdentifier else {
+            throw HostError.unexpectedExtensionPoint
+        }
+        return try await ExtensionPolicy.shared.guarded(identity.bundleIdentifier) {
+            let result = try await exchangeUnguarded(
+                .init(.hello), on: identity, files: [], requirement: nil, identify: true)
+            guard let team = result.team, case .hello = result.reply.result else {
+                throw PeerCodeSigning.Failure.noPeer
+            }
+            return team
         }
     }
 
     private static func exchangeUnguarded(
         _ request: ExtensionKitProtocol.Request, on identity: AppExtensionIdentity,
-        files: [FileHandle], requirement: String?
-    ) async throws -> ExtensionKitProtocol.Reply {
+        files: [FileHandle], requirement: String?, identify: Bool = false
+    ) async throws -> (reply: ExtensionKitProtocol.Reply, team: String?) {
         let bytes = try JSONEncoder().encode(request)
         _ = try ExtensionKitProtocol.decodeRequest(bytes)
 
         // LaunchServices owns approval and process creation. A timeout also covers a
         // launch that never returns, so the caller can abandon the request.
-        let reply = try await boundedReply { complete in
+        let reply: (Data, String?) = try await boundedReply { complete in
             let operation = Task {
                 do {
                     let process = try await AppExtensionProcess(
@@ -126,7 +159,8 @@ public enum ExtensionKitHost {
                     // checked, and only then does the real request (and any file) go out.
                     var isHello = false
                     if case .hello = request.operation { isHello = true }
-                    var data: Data
+                    let data: Data
+                    var team: String?
                     if let requirement {
                         let hello =
                             isHello
@@ -135,19 +169,26 @@ public enum ExtensionKitHost {
                                 ExtensionKitProtocol.Request(.hello))
                         let first = try await send(hello, isHello ? files : [])
                         try PeerCodeSigning.verify(
-                            pid: connection.processIdentifier, requirement: requirement)
+                            pid: connection.processIdentifier, requirement: requirement,
+                            requiresSandbox: ExtensionPolicy.requirement(
+                                for: identity.bundleIdentifier) == nil)
                         data = isHello ? first : try await send(bytes, files)
                     } else {
                         data = try await send(bytes, files)
+                        if identify {
+                            team = try PeerCodeSigning.verifiedThirdPartyTeam(
+                                pid: connection.processIdentifier,
+                                bundleID: identity.bundleIdentifier)
+                        }
                     }
-                    complete(.success(data))
+                    complete(.success((data, team)))
                 } catch {
                     complete(.failure(error))
                 }
             }
             return { operation.cancel() }
         }
-        return try ExtensionKitProtocol.decodeReply(reply, for: request)
+        return (try ExtensionKitProtocol.decodeReply(reply.0, for: request), reply.1)
     }
 
     public static func makeInterface() -> NSXPCInterface {
@@ -188,11 +229,11 @@ public enum ExtensionKitHost {
     }
 
     /// Cancellation, timeout and callbacks may race. Only the winner resumes the caller.
-    static func boundedReply(
+    static func boundedReply<Value: Sendable>(
         deadline: Duration = .seconds(10),
-        start: (@escaping @Sendable (Swift.Result<Data, Error>) -> Void) -> (@Sendable () -> Void)
-    ) async throws -> Data {
-        let stream = AsyncThrowingStream<Data, Error>.makeStream()
+        start: (@escaping @Sendable (Swift.Result<Value, Error>) -> Void) -> (@Sendable () -> Void)
+    ) async throws -> Value {
+        let stream = AsyncThrowingStream<Value, Error>.makeStream()
         let timeout = Task {
             do { try await Task.sleep(for: deadline) } catch { return }
             stream.continuation.finish(throwing: HostError.timedOut)

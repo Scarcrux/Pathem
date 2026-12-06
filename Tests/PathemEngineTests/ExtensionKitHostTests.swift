@@ -13,7 +13,9 @@ struct ExtensionKitHostTests {
 
     @Test func absentReplyTimesOutAndAReceivedReplySucceeds() async throws {
         await #expect(throws: ExtensionKitHost.HostError.timedOut) {
-            try await ExtensionKitHost.boundedReply(deadline: .milliseconds(20)) { _ in {} }
+            let _: Data = try await ExtensionKitHost.boundedReply(deadline: .milliseconds(20)) {
+                _ in {}
+            }
         }
         let reply = try await ExtensionKitHost.boundedReply { complete in
             complete(.success(Data([42])))

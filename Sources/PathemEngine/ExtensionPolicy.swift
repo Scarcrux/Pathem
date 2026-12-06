@@ -24,6 +24,13 @@ public final class ExtensionPolicy: @unchecked Sendable {
     public static let shared: ExtensionPolicy = {
         #if DEBUG
         let environment = ProcessInfo.processInfo.environment
+        if environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "third-party",
+            let suite = environment["PATHEM_EXTENSIONKIT_THIRD_PARTY_SUITE"],
+            suite.hasPrefix("pathem-third-party-"),
+            let defaults = UserDefaults(suiteName: suite)
+        {
+            return ExtensionPolicy(defaults: defaults)
+        }
         if environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "containment",
             let suite = environment["PATHEM_EXTENSIONKIT_CONTAINMENT_SUITE"],
             suite.hasPrefix("pathem-containment-"),
@@ -41,7 +48,7 @@ public final class ExtensionPolicy: @unchecked Sendable {
     }()
 
     private enum Key {
-        static let approved = "pathem.extensions.approvedThirdParty"
+        static let approved = "pathem.extensions.approvedThirdPartyTeams"
         static let disabled = "pathem.extensions.disabledReasons"
         static let failures = "pathem.extensions.failureCounts"
         static let inFlight = "pathem.extensions.inFlight"
@@ -71,19 +78,29 @@ public final class ExtensionPolicy: @unchecked Sendable {
         if let requirement = Self.requirement(for: bundleID) {
             return .connect(requirement: requirement)
         }
-        return approvedSet().contains(bundleID) ? .connect(requirement: nil) : .needsApproval
+        guard let team = approvedTeams()[bundleID],
+            let pin = PeerCodeSigning.thirdPartyRequirement(bundleID: bundleID, teamID: team)
+        else { return .needsApproval }
+        return .connect(requirement: pin)
     }
 
-    public func approve(_ bundleID: String) {
+    public func approve(_ bundleID: String, signingTeam: String) {
+        guard Self.requirement(for: bundleID) == nil,
+            PeerCodeSigning.thirdPartyRequirement(bundleID: bundleID, teamID: signingTeam) != nil
+        else { return }
         lock.lock()
         defer { lock.unlock() }
-        defaults.set(Array(approvedSet().union([bundleID])).sorted(), forKey: Key.approved)
+        var teams = approvedTeams()
+        teams[bundleID] = signingTeam
+        defaults.set(teams, forKey: Key.approved)
     }
 
     public func revoke(_ bundleID: String) {
         lock.lock()
         defer { lock.unlock() }
-        defaults.set(Array(approvedSet().subtracting([bundleID])).sorted(), forKey: Key.approved)
+        var teams = approvedTeams()
+        teams[bundleID] = nil
+        defaults.set(teams, forKey: Key.approved)
     }
 
     /// Clears containment so the user can try an extension again.
@@ -197,8 +214,8 @@ public final class ExtensionPolicy: @unchecked Sendable {
         return .connect(requirement: nil)
     }
 
-    private func approvedSet() -> Set<String> {
-        Set(defaults.stringArray(forKey: Key.approved) ?? [])
+    private func approvedTeams() -> [String: String] {
+        defaults.dictionary(forKey: Key.approved) as? [String: String] ?? [:]
     }
     private func disabledReasons() -> [String: String] {
         defaults.dictionary(forKey: Key.disabled) as? [String: String] ?? [:]

@@ -8,16 +8,19 @@ enum ExtensionKitStatus {
     static let policyChanged = Notification.Name("PathemExtensionPolicyChanged")
     private(set) static var entries: [String: String] = [:]
     private(set) static var discoveryFailure: String?
+    private(set) static var candidateTeams: [String: String] = [:]
 
     static func observe(_ names: [String]) {
         discoveryFailure = nil
+        candidateTeams = [:]
         entries = Dictionary(
             names.map { ($0, L("ext.checking", "Checking connection…")) },
             uniquingKeysWith: { first, _ in first })
         publish()
     }
 
-    static func report(_ name: String, detail: String) {
+    static func report(_ name: String, detail: String, candidateTeam: String? = nil) {
+        candidateTeams[name] = candidateTeam
         entries[name] = detail
         publish()
     }
@@ -76,10 +79,14 @@ final class ExtensionKitSettings: NSStackView {
     @objc private func policyAction(_ sender: NSButton) {
         guard let id = sender.identifier?.rawValue else { return }
         switch ExtensionPolicy.shared.decide(id) {
-        case .needsApproval: ExtensionPolicy.shared.approve(id)
+        case .needsApproval:
+            guard AppExtensions.enabled, let team = ExtensionKitStatus.candidateTeams[id] else {
+                return
+            }
+            ExtensionPolicy.shared.approve(id, signingTeam: team)
         case .disabled: ExtensionPolicy.shared.reenable(id)
-        case .connect(let requirement):
-            if requirement == nil { ExtensionPolicy.shared.revoke(id) }
+        case .connect:
+            if ExtensionPolicy.requirement(for: id) == nil { ExtensionPolicy.shared.revoke(id) }
         }
         NotificationCenter.default.post(name: ExtensionKitStatus.policyChanged, object: nil)
     }
@@ -109,10 +116,12 @@ final class ExtensionKitSettings: NSStackView {
     private func addPolicyButton(for id: String) {
         let title: String
         switch ExtensionPolicy.shared.decide(id) {
-        case .needsApproval: title = L("ext.approve", "Approve third-party extension")
+        case .needsApproval:
+            guard let team = ExtensionKitStatus.candidateTeams[id] else { return }
+            title = L("ext.approve", "Approve third-party extension") + " (" + team + ")"
         case .disabled: title = L("ext.reenable", "Turn back on")
-        case .connect(let requirement):
-            guard requirement == nil else { return }
+        case .connect:
+            guard ExtensionPolicy.requirement(for: id) == nil else { return }
             title = L("ext.revoke", "Revoke approval")
         }
         let button = NSButton(title: title, target: self, action: #selector(policyAction(_:)))
