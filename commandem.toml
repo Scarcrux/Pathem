@@ -3310,6 +3310,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-fd692079"
     title = "Extension crash containment: an extension crash or bad reply can never crash or loop-crash the host; count XPC interruptions and failures per extension, disable an extension after repeated crashes and show why in Settings > Extensions; red-first with a crashing fixture extension"
+    done = true
 
   [[mission.task]]
     id = "t-112f696d"
@@ -3479,6 +3480,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Fresh macOS 27.2.1 VNC follow-up: Use extensions was checked by default and the native FileTools switch was off. Approved it through the guest picker using headless Tart VNC, without a guest or host Accessibility grant. The signed first-party probe then listed File Tools and completed hello with no environment override. The native List context menu and View > Command Palette each copied the exact expected Markdown link to the guest pasteboard. The palette test reset the pasteboard to a different value before dispatch. Shut down the guest and released the lease. This proves a one-time macOS approval is required on a fresh guest and can be performed remotely without owner input."
     at = "2026-12-06T15:01:08Z"
+
+  [[mission.comment]]
+    text = "Native crash containment Settings regression on signed macOS 27.2.1: both builds delivered three real XPC interruptions (4099) and blocked the fourth exchange. The unchanged Settings pane failed missingSettingsReason. With the policy transition notification and main-actor refresh, that same pane displayed the persisted reason and signed hello passed after re-enable. An initial fixed-build attempt stopped at SSH before Pathem launched. The successful retry shut down the guest and released its lease."
+    at = "2026-12-06T15:52:37Z"
 
 [[mission]]
   id = "m-ca4b53bc"

@@ -56,7 +56,14 @@ final class ExtensionKitSettings: NSStackView {
         addArrangedSubview(report)
         NotificationCenter.default.addObserver(
             self, selector: #selector(refresh), name: ExtensionKitStatus.changed, object: nil)
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(containmentChanged), name: ExtensionPolicy.containmentChanged,
+            object: nil)
         refresh()
+    }
+
+    @objc private nonisolated func containmentChanged() {
+        Task { @MainActor [weak self] in self?.refresh() }
     }
 
     required init?(coder: NSCoder) { nil }
@@ -92,7 +99,8 @@ final class ExtensionKitSettings: NSStackView {
         }
         for id in ExtensionKitStatus.entries.keys.sorted() {
             if let detail = ExtensionKitStatus.entries[id] {
-                addStatus(id + " · " + detail)
+                let reason = ExtensionPolicy.shared.disabledReason(id)
+                addStatus(id + " · " + (reason ?? detail))
                 addPolicyButton(for: id)
             }
         }
