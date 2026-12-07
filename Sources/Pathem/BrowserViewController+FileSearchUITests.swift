@@ -53,6 +53,36 @@ extension BrowserViewController {
                 })
         } catch { return [("search-fixture-created", false, error.localizedDescription)] }
 
+        if ProcessInfo.processInfo.environment["PATHEM_SEARCH_SHORTCUT_SAMPLE"] == "1" {
+            guard let menu = NSApp.mainMenu, let item = searchShortcutItem(in: menu),
+                let event = NSEvent.keyEvent(
+                    with: .keyDown, location: .zero, modifierFlags: [.command],
+                    timestamp: ProcessInfo.processInfo.systemUptime,
+                    windowNumber: window.windowNumber, context: nil,
+                    characters: "f", charactersIgnoringModifiers: "f",
+                    isARepeat: false, keyCode: 3)
+            else { return checks + [("search-shortcut-fixture", false, "missing menu or event")] }
+            check("search-shortcut-key-window", settle { NSApp.keyWindow === window })
+
+            let panel = globalSearchController.debugPanel
+            let shortcut = item.keyEquivalent
+            defer { item.keyEquivalent = shortcut }
+            item.keyEquivalent = ""
+            NSApp.sendEvent(event)
+            check("cmd-f-removed-binding-keeps-search-closed", !settle(0.3) { panel.isVisible })
+            if panel.isVisible { panel.cancelOperation(nil) }
+
+            item.keyEquivalent = shortcut
+            NSApp.sendEvent(event)
+            check(
+                "cmd-f-appkit-event-opens-filename-search",
+                settle { panel.isVisible }
+                    && globalSearchController.debugMode.indexOfSelectedItem == 0,
+                "synthesized NSEvent through NSApp.sendEvent")
+            if panel.isVisible { panel.cancelOperation(nil) }
+            return checks
+        }
+
         if ProcessInfo.processInfo.environment["PATHEM_SEARCH_CANCEL_SCOPE_SAMPLE"] == "1" {
             return checks + fileSearchCancelScopeChecks(over: window, root: root)
         }
@@ -82,7 +112,7 @@ extension BrowserViewController {
             commands.command("search.palette") != nil && commands.command("search.semantic") != nil)
         let ranSearch = commands.perform("search.palette")
         check(
-            "cmd-f-opens-literal-search",
+            "search-command-opens-literal-search",
             settle { globalSearchController.debugPanel.isVisible }
                 && globalSearchController.debugMode.indexOfSelectedItem == 0,
             "registered=\(commands.command("search.palette") != nil) ran=\(ranSearch) visible=\(globalSearchController.debugPanel.isVisible)"
@@ -404,7 +434,23 @@ extension BrowserViewController {
         return checks
     }
 
+    private func searchShortcutItem(in menu: NSMenu) -> NSMenuItem? {
+        for item in menu.items {
+            if item.representedObject as? String == "search.palette" { return item }
+            if let submenu = item.submenu, let match = searchShortcutItem(in: submenu) {
+                return match
+            }
+        }
+        return nil
+    }
+
     func runFileSearchUIAutomation() -> Never {
+        if AutomationActivation.isNoActivate,
+            ProcessInfo.processInfo.environment["PATHEM_SEARCH_SHORTCUT_SAMPLE"] == "1"
+        {
+            print("RESULT: SKIP \(AutomationActivation.vmOnlyReason)")
+            exit(0)
+        }
         let checks = fileSearchUIChecks()
         for c in checks { print("SEARCHUI: \(c.ok ? "PASS" : "FAIL") \(c.name) \(c.detail)") }
         let passed = checks.filter(\.ok).count
