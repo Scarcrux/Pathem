@@ -2495,6 +2495,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "The old missing-source control failed before hdiutil. Tested a replacement in the signed macOS 27.2.1 guest: valid staged source and nonexistent output parent delivered hdiutil exit 1 and stderr to DMGDIAG; diagnostic retry and the later archive check passed while the scenario stayed red. With the flag unset all ten archive checks passed. Resource busy did not recur; 53.42 remains open."
     at = "2026-12-06T18:32:01Z"
 
+  [[mission.comment]]
+    text = "Predictable search follow-up: the prior Cmd-F check invoked the registry directly. The signed macOS 27 VM sample sent the actual AppKit event, kept the panel closed with the Find binding removed, and opened filename search once restored (4/4). Non-activation reported the expected VM-only skip. Finder parity audit passed with four omission controls and the feature matrix was reconciled to verified Tags, Services, and cloud actions. Remaining live-provider and platform boundaries stay open."
+    at = "2026-12-07T00:01:06Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
