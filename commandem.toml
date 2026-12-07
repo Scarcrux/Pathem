@@ -2523,6 +2523,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Pane Actions Tags now summarizes the selection: before, only the first row determined the checkmark although toggling acts on the whole selection. One tagged and one untagged row now show a mixed mark. The Pathem target and transient inventory pass; native mixed-state assertion awaits the VM."
     at = "2026-12-07T15:01:43Z"
 
+  [[mission.comment]]
+    text = "Finder parity Quick Look manual VNC sample passed 3/3 in the signed macOS 27 VM: alpha and beta each showed the matching title and distinct content; empty-space right-click omitted Quick Look. No automated test exit. Initial fresh-instance open returned 1: RBSRequestErrorDomain Code=5 (Launch failed), underlying OSLaunchdErrorDomain Code=125 (Domain does not support specified action), still open for triage. Opening the fixture in the running signed instance returned 0. VM stopped and lease released. The sample predates the remote guard; current-trunk remote and mixed Tags verification remain open."
+    at = "2026-12-07T15:11:34Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
