@@ -1733,7 +1733,7 @@
       ],
       "reason": "File search query, scope, filters and results. This row presents a custom window; confirmation alerts are separate rows. Native coverage pending unless task 2 is named."
     },
-    "Sources/Pathem/IconCollectionController.swift:86:17:popUpContextMenu": {
+    "Sources/Pathem/IconCollectionController.swift:87:17:popUpContextMenu": {
       "class": "C",
       "kind": "menu",
       "custom_content": false,
@@ -1765,7 +1765,7 @@
         },
         {
           "file": "Sources/Pathem/IconCollectionController.swift",
-          "line": 730,
+          "line": 731,
           "expression": "collection.menu = contextMenu.menu"
         },
         {
@@ -1780,7 +1780,7 @@
         }
       ]
     },
-    "Sources/Pathem/IconCollectionController.swift:93:42:popUpContextMenu": {
+    "Sources/Pathem/IconCollectionController.swift:94:42:popUpContextMenu": {
       "class": "C",
       "kind": "menu",
       "custom_content": false,
@@ -1812,7 +1812,7 @@
         },
         {
           "file": "Sources/Pathem/IconCollectionController.swift",
-          "line": 730,
+          "line": 731,
           "expression": "collection.menu = contextMenu.menu"
         },
         {
@@ -1881,7 +1881,7 @@
         "runtime_fixture": "Runtime error.localizedDescription fixture: permission error with a 255-character filename. Declared stress fixture, not a universal maximum error length. No file metadata change."
       }
     },
-    "Sources/Pathem/KeyTableView.swift:132:17:popUpContextMenu": {
+    "Sources/Pathem/KeyTableView.swift:133:17:popUpContextMenu": {
       "class": "C",
       "kind": "menu",
       "custom_content": false,
@@ -1913,7 +1913,7 @@
         },
         {
           "file": "Sources/Pathem/IconCollectionController.swift",
-          "line": 730,
+          "line": 731,
           "expression": "collection.menu = contextMenu.menu"
         },
         {
@@ -1928,7 +1928,7 @@
         }
       ]
     },
-    "Sources/Pathem/KeyTableView.swift:139:42:popUpContextMenu": {
+    "Sources/Pathem/KeyTableView.swift:140:42:popUpContextMenu": {
       "class": "C",
       "kind": "menu",
       "custom_content": false,
@@ -1960,7 +1960,7 @@
         },
         {
           "file": "Sources/Pathem/IconCollectionController.swift",
-          "line": 730,
+          "line": 731,
           "expression": "collection.menu = contextMenu.menu"
         },
         {
@@ -3043,7 +3043,7 @@
         },
         {
           "file": "Sources/Pathem/IconCollectionController.swift",
-          "line": 730,
+          "line": 731,
           "expression": "collection.menu = contextMenu.menu"
         },
         {

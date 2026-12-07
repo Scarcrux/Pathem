@@ -40,7 +40,8 @@ final class KeyCollectionView: NSCollectionView {
         }
         return super.validRequestor(forSendType: sendType, returnType: returnType)
     }
-    @objc func writeSelection(
+    @objc(writeSelectionToPasteboard:types:)
+    func writeSelection(
         to pboard: NSPasteboard, types: [NSPasteboard.PasteboardType]
     ) -> Bool {
         FileServices.write(servicesURLs?() ?? [], to: pboard, types: types)

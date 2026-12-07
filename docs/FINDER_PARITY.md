@@ -123,7 +123,7 @@ Known costs: a right click now triggers a burst of `validRequestor` calls on the
 thread, so the selection lookup must stay cheap; a service runs outside Pathem and can
 change the selected files without Pathem's undo covering it.
 
-Result (F3 implemented, picture outstanding): `FileServices` registers the send types and the
+Result (F3 native List delivery verified): `FileServices` registers the send types and the
 application menu's Services submenu; the list, column and tree table/outline views and the
 icon and gallery collection views answer `validRequestor` for `public.file-url` and
 `NSFilenamesPboardType` only with a selection and no return type, and write the selected URLs.
@@ -132,8 +132,14 @@ the file menu is shown: right clicks in the list, column, icon and gallery views
 `NSMenu.popUpContextMenu(_:with:for:)` with the view as owner, and the tree uses the plain
 `menu` property, so those are Services-eligible. The `popUp(positioning:at:in:)` menus (drop
 menu, quick actions bar, organize review) are not file menus of a selection and get no Services.
-The by-eye screenshot of the open menu was not taken (no capture route from the agent session)
-and the Shortcuts-as-Quick-Action question was not checked, so the acceptance is not fully met.
+In a macOS 27 VM, an installed fixture Service ran from both the List context menu and the
+application's Services menu. Before the selector fix, the provider received an empty
+pasteboard with two files selected. AppKit calls `writeSelectionToPasteboard:types:`
+while the Swift method had exported `writeSelectionTo:types:`. After explicitly exporting
+the AppKit selector, both menus delivered the two selected filenames in the file URL and
+legacy filename representations. Clearing the selection showed “No Services Apply” in
+the application menu. The Finder UI harness checks the selector in all five views.
+Native delivery in the other views and Shortcuts Quick Actions still need verification.
 
 ## F5. Quick Actions: what is and is not possible
 
