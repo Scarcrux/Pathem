@@ -2889,6 +2889,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Transfer Retry qualification on macOS 27, both builds pinned to bb66fcb1. Restoring only the old removeItem made transfer-queue-pause-retry fail and exit 1. Main passed that check and the smoke suite with exit 0. The foreign file survived and Retry delivered its activity receipt."
     at = "2026-12-05T16:48:39Z"
 
+  [[mission.comment]]
+    text = "Activity inventory accepted a mutation without a logger when recordActivity appeared only in a line comment, block comment or string. Three controls reproduced false green. Reusing the Swift source mask rejects all three and the tracked call inventory still passes."
+    at = "2026-12-07T15:52:27Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
