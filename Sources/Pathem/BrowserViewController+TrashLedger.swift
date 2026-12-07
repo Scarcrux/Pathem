@@ -56,6 +56,8 @@ extension BrowserViewController {
         }
         saveConfig(trashOrigins, to: Self.trashOriginsURL)
         reloadBothSides()
+        Self.recordActivity(
+            "putBack", sources: urls, completed: urls.count - failures.count, failures: failures)
         if !failures.isEmpty {
             presentFailures(failures, title: L("bvc.putBackFailed", "Couldn’t put back"))
         }
