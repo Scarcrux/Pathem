@@ -443,6 +443,20 @@ extension BrowserViewController {
                             && $0.undoToken == undo?.uuidString
                     }
                 })
+            select(["source.txt"], menu: menu)
+            let tag = "Pathem Activity Fixture"
+            check(
+                "finder-set-attributes-activity-apply",
+                commands.perform("files.setAttributes") && bulkAttributes.debugApplyTag(tag))
+            check(
+                "finder-set-attributes-activity-receipt",
+                settle {
+                    FileTags.tags(of: source).contains { $0.name == tag }
+                        && log.entries(limit: 20).contains {
+                            $0.operation == "setAttributes" && $0.sources == [source.path]
+                                && $0.outcome == .ok
+                        }
+                })
             finish()
         }
         select(["Sample.app"], menu: menu)

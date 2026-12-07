@@ -29,7 +29,9 @@ final class BulkAttributesController: NSObject {
         build()
     }
 
-    func present(count: Int, over window: NSWindow, onApply: @escaping (BulkAttributes.Changes) -> Void) {
+    func present(
+        count: Int, over window: NSWindow, onApply: @escaping (BulkAttributes.Changes) -> Void
+    ) {
         self.onApply = onApply
         panel.title = String(format: L("attrs.titleFor", "Set Attributes: %d item(s)"), count)
         panel.growToFitContent()
@@ -73,10 +75,12 @@ final class BulkAttributesController: NSObject {
         rows.alignment = .leading
         rows.spacing = 10
 
-        let apply = NSButton(title: L("common.apply", "Apply"), target: self, action: #selector(applyTapped))
+        let apply = NSButton(
+            title: L("common.apply", "Apply"), target: self, action: #selector(applyTapped))
         apply.bezelStyle = .rounded
         apply.keyEquivalent = "\r"
-        let cancel = NSButton(title: L("common.cancel", "Cancel"), target: self, action: #selector(cancelTapped))
+        let cancel = NSButton(
+            title: L("common.cancel", "Cancel"), target: self, action: #selector(cancelTapped))
         cancel.bezelStyle = .rounded
         cancel.keyEquivalent = "\u{1b}"
         let buttons = NSStackView(views: [NSView(), cancel, apply])
@@ -101,14 +105,18 @@ final class BulkAttributesController: NSObject {
     }
 
     private func parseTags(_ text: String) -> [String] {
-        text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        text.split(separator: ",").map { $0.trimmingCharacters(in: .whitespaces) }.filter {
+            !$0.isEmpty
+        }
     }
 
     @objc private func applyTapped() {
         var changes = BulkAttributes.Changes()
         if modCheck.state == .on { changes.modificationDate = modPicker.dateValue }
         if createCheck.state == .on { changes.creationDate = createPicker.dateValue }
-        if permCheck.state == .on, let mode = UInt16(permField.stringValue.trimmingCharacters(in: .whitespaces), radix: 8) {
+        if permCheck.state == .on,
+            let mode = UInt16(permField.stringValue.trimmingCharacters(in: .whitespaces), radix: 8)
+        {
             changes.posixPermissions = mode & 0o7777
         }
         if groupCheck.state == .on {
@@ -125,4 +133,13 @@ final class BulkAttributesController: NSObject {
 
     /// Test hook: build the changes as if Apply were tapped, without a window.
     var debugContentReady: Bool { panel.contentView?.subviews.isEmpty == false }
+
+    #if DEBUG
+    func debugApplyTag(_ name: String) -> Bool {
+        guard panel.sheetParent != nil else { return false }
+        addTagsField.stringValue = name
+        applyTapped()
+        return true
+    }
+    #endif
 }

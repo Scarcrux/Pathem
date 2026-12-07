@@ -2917,6 +2917,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Duplicate native activity receipt passed on signed macOS 27: Finder sample 199/199 exit 0, the actual menu action routed, and the persisted operation matched the exact source, destination, successful outcome, and new undo token. Scratch configuration only; VM stopped and lease released."
     at = "2026-12-07T18:15:12Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 Set Attributes activity sample passed 202/202 exit 0. The mounted sheet applied a tag to a disposable file, and the file tag and persisted successful activity row both matched. Duplicate receipt also passed again. VM stopped and lease released."
+    at = "2026-12-07T18:48:25Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
