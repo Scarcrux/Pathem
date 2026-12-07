@@ -457,6 +457,27 @@ extension BrowserViewController {
                                 && $0.outcome == .ok
                         }
                 })
+            // Seed only our scratch entry. The real Trash is never read or written.
+            let restored = root.appendingPathComponent("ordinary/restored.txt")
+            select(["source.txt"], menu: menu)
+            guard pane.selectedLocalURLs().map(\.path) == [source.path] else {
+                check("finder-put-back-activity-selection", false)
+                finish()
+            }
+            trashOrigins[source.path] = restored.path
+            putBackSelection()
+            check(
+                "finder-put-back-activity-restore",
+                !fm.fileExists(atPath: source.path) && trashOrigins[source.path] == nil
+                    && (try? Data(contentsOf: restored)) == Data("archive payload".utf8))
+            check(
+                "finder-put-back-activity-receipt",
+                settle {
+                    log.entries(limit: 20).contains {
+                        $0.operation == "putBack" && $0.sources == [source.path]
+                            && $0.outcome == .ok && $0.undoToken == nil
+                    }
+                })
             finish()
         }
         select(["Sample.app"], menu: menu)

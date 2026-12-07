@@ -2921,6 +2921,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 Set Attributes activity sample passed 202/202 exit 0. The mounted sheet applied a tag to a disposable file, and the file tag and persisted successful activity row both matched. Duplicate receipt also passed again. VM stopped and lease released."
     at = "2026-12-07T18:48:25Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 Put Back activity sample passed 205/205 exit 0. A seeded scratch origin exercised the real restore handler without using the real Trash. The restored bytes, cleared origin entry and persisted successful operation matched. VM stopped and lease released."
+    at = "2026-12-07T19:24:47Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
