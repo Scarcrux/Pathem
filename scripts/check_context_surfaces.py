@@ -42,6 +42,10 @@ def audit(root):
     menu = (src / 'FileContextMenu.swift').read_text()
     registry = (src / 'BrowserViewController+CommandRegistry.swift').read_text()
     app = (src / 'PathemApp.swift').read_text()
+    app_commands = set(re.findall(
+        r'^\s*(?:\w+\.addItem\()?commandItem\("[^"\n]*",\s*"([^"\n]+)"',
+        app, re.MULTILINE,
+    ))
     entries = block(menu, 'static let defaultEntries', 'private static let viewCommands')
     selection_only = block(menu, 'selectionOnlyEntries: Set<String> = [', ']\n')
     problems = []
@@ -51,7 +55,7 @@ def audit(root):
             problems.append('%s missing from the right-click menu entries' % cid)
         if not re.search(r'add\(\s*' + re.escape(quoted), registry):
             problems.append('%s missing from the command registry' % cid)
-        if quoted not in app:
+        if cid not in app_commands:
             problems.append('%s missing from the application menus' % cid)
         if needs_selection and quoted not in selection_only:
             problems.append('%s acts on a selection but is not hidden in the empty-space menu' % cid)
@@ -69,6 +73,10 @@ def self_test():
         print('SELF-TEST FAIL real tree already red: %s' % audit(ROOT))
         return 1
     cases = [
+        ('PathemApp.swift',
+         'fileMenu.addItem(commandItem("Show Package Contents", "files.showPackageContents"))',
+         '// Omitted menu item: "files.showPackageContents"',
+         'application menu item removed with command ID left in a comment'),
         ('FileContextMenu.swift', '"files.makeAlias", "files.copy", "files.copyPath"', '"files.copy", "files.copyPath"', 'right-click entry removed'),
         ('FileContextMenu.swift', '"files.makeAlias", "files.copy", "files.cut"', '"files.copy", "files.cut"', 'selection-only entry removed'),
         ('BrowserViewController+CommandRegistry.swift', '"files.compress7z", L("bvc.cmd', '"files.compress7zX", L("bvc.cmd', 'registry entry renamed'),
