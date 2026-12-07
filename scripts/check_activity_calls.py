@@ -4,6 +4,11 @@
 import argparse
 from pathlib import Path
 import re
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "test"))
+from transient_inventory import mask
 
 SOURCES = ("DropMenu", "SelectionTransforms", "ItemCreation", "Transfers", "TrashLedger")
 MUTATION = re.compile(
@@ -16,7 +21,7 @@ DECLARATION = re.compile(r"^    (?:@objc )?(?:private )?func (\w+)\(", re.MULTIL
 def findings(root):
     for surface in SOURCES:
         source = root / f"Sources/Pathem/BrowserViewController+{surface}.swift"
-        text = source.read_text()
+        text = mask(source.read_text())
         declarations = list(DECLARATION.finditer(text))
         for index, declaration in enumerate(declarations):
             end = declarations[index + 1].start() if index + 1 < len(declarations) else len(text)
@@ -31,7 +36,7 @@ def findings(root):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--root", type=Path, default=Path(__file__).resolve().parents[1])
+    parser.add_argument("--root", type=Path, default=ROOT)
     problems = list(findings(parser.parse_args().root))
     for problem in problems:
         print(problem)
