@@ -37,22 +37,38 @@ extension BrowserViewController {
     /// Add the active pane's selection to the shelf (location-aware, so smart-result
     /// rows contribute their real paths).
     func addSelectionToShelf() {
-        guard let urls = activePane?.selectedLocalURLs(), !urls.isEmpty else { NSSound.beep(); return }
+        guard let urls = activePane?.selectedLocalURLs(), !urls.isEmpty else {
+            NSSound.beep()
+            return
+        }
         shelf.add(urls)
     }
 
     /// Copy or move shelved items into the active pane's folder, reusing the same
     /// conflict-aware, undoable transfer path as F5/F6.
     func shelfTransfer(_ urls: [URL], move: Bool) {
-        guard !transferInFlight else { NSSound.beep(); return }
-        guard let destination = activePane else { NSSound.beep(); return }
+        guard !transferInFlight else {
+            NSSound.beep()
+            return
+        }
+        guard let destination = activePane else {
+            NSSound.beep()
+            return
+        }
         let destinationURL = destination.currentURL
         // Don't act on items that are already in (or are) the destination folder.
-        let sources = urls.filter { $0.deletingLastPathComponent().standardizedFileURL != destinationURL.standardizedFileURL }
-        guard !sources.isEmpty else { NSSound.beep(); return }
+        let sources = urls.filter {
+            $0.deletingLastPathComponent().standardizedFileURL != destinationURL.standardizedFileURL
+        }
+        guard !sources.isEmpty else {
+            NSSound.beep()
+            return
+        }
 
         let conflicts = FileOperations.conflicts(urls: sources, into: destinationURL)
-        resolveThenTransfer(urls: sources, into: destinationURL, move: move, conflictCount: conflicts.count) {
+        resolveThenTransfer(
+            urls: sources, into: destinationURL, move: move, conflictCount: conflicts.count
+        ) {
             [weak self] outcome in
             guard let self else { return }
             self.reloadBothSides()
@@ -62,12 +78,15 @@ extension BrowserViewController {
                 self.shelf.itemsRemoved(outcome.performed.map(\.source))  // gone from source now
             }
             if !outcome.performed.isEmpty {
-                self.registerUndo(outcome.performed, actionName: move ? L("bvc.moveAction", "Move") : L("bvc.copyAction", "Copy"))
+                self.registerUndo(
+                    outcome.performed,
+                    actionName: move ? L("bvc.moveAction", "Move") : L("bvc.copyAction", "Copy"))
             }
             if !outcome.failures.isEmpty {
                 self.presentFailures(
                     outcome.failures,
-                    title: move ? L("bvc.moveFailed", "Move failed") : L("bvc.copyFailed", "Copy failed"))
+                    title: move
+                        ? L("bvc.moveFailed", "Move failed") : L("bvc.copyFailed", "Copy failed"))
             }
         }
     }
@@ -78,6 +97,12 @@ extension BrowserViewController {
         pruneSmartEntries(Set(result.trashed.map(\.original.path)))
         shelf.itemsRemoved(result.trashed.map(\.original))  // trashed: drop from the shelf
         if !result.trashed.isEmpty { registerTrashUndo(result.trashed) }
-        if !result.failures.isEmpty { presentFailures(result.failures, title: L("bvc.moveToTrashFailed", "Move to Trash failed")) }
+        Self.recordActivity(
+            "trash", sources: urls, completed: result.trashed.count, failures: result.failures,
+            undo: result.trashed.isEmpty ? nil : actionHistory.undoStack.last?.id)
+        if !result.failures.isEmpty {
+            presentFailures(
+                result.failures, title: L("bvc.moveToTrashFailed", "Move to Trash failed"))
+        }
     }
 }

@@ -116,6 +116,10 @@ extension BrowserViewController {
                 let result = FileOperations.trash(urls: urls)
                 self.reloadBothSides()
                 if !result.trashed.isEmpty { self.registerTrashUndo(result.trashed) }
+                Self.recordActivity(
+                    "trash", sources: urls, completed: result.trashed.count,
+                    failures: result.failures,
+                    undo: result.trashed.isEmpty ? nil : self.actionHistory.undoStack.last?.id)
                 if !result.failures.isEmpty {
                     self.presentFailures(
                         result.failures, title: L("bvc.moveToTrashFailed", "Move to Trash failed"))

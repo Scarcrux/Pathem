@@ -10,7 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "test"))
 from transient_inventory import mask
 
-SOURCES = ("DropMenu", "SelectionTransforms", "ItemCreation", "Transfers", "TrashLedger")
+SOURCES = ("DropMenu", "GitAndApps", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger")
 MUTATION = re.compile(
     r"\b(?:FileOperations\.(?:makeFolder|makeFile|move|makeLinks|undo|redo|trash|untrash)"
     r"|BatchCreate\.create|template\.instantiate|Archiver\.compressItems|fm\.(?:trashItem|moveItem))\("
@@ -41,7 +41,7 @@ def main():
     for problem in problems:
         print(problem)
     if not problems:
-        print("Activity inventory PASS (drag menu, selection transforms, item creation, transfers, and Trash)")
+        print("Activity inventory PASS (drag menu, apps, selection transforms, shelf, item creation, transfers, and Trash)")
     return bool(problems)
 
 
