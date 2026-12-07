@@ -2905,6 +2905,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Extending the activity inventory to direct removals exposed missing Delete Immediately and Empty Trash entries. Confirmed runs now record completed counts and actual filesystem failures. Admin retries retain their separate admin-marked records. The expanded inventory flagged both callers before the change and passes after. Native fixture receipt remains open."
     at = "2026-12-07T16:59:23Z"
 
+  [[mission.comment]]
+    text = "Activity inventory now covers Duplicate. It flagged duplicateSelection before the change. The command now records source paths, destination folder, successes, failures and the created-item undo entry. Expanded activity and transient inventories and omission controls pass. Native row verification remains open."
+    at = "2026-12-07T17:30:48Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
