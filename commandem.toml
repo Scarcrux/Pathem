@@ -2901,6 +2901,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Activity inventory extended to FileManager.default.moveItem and flagged Put Back as unlogged. Restores now record the attempted URLs, success count and failures, with the existing localized Put Back title. Expanded inventory, omission control and transient inventory pass. Native activity entry remains open."
     at = "2026-12-07T16:37:06Z"
 
+  [[mission.comment]]
+    text = "Extending the activity inventory to direct removals exposed missing Delete Immediately and Empty Trash entries. Confirmed runs now record completed counts and actual filesystem failures. Admin retries retain their separate admin-marked records. The expanded inventory flagged both callers before the change and passes after. Native fixture receipt remains open."
+    at = "2026-12-07T16:59:23Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"

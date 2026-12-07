@@ -1034,7 +1034,7 @@
       "reason": "TS-F1 repaired in 3e1c19a: Keep Both for All is Return default; Replace All remains click-only. Original bytes preserved by one/two-clash native fixture tests.",
       "default_action": "Keep Both for All (index 1); Escape Cancel (index 3)"
     },
-    "Sources/Pathem/BrowserViewController+TrashLedger.swift:130:32:ask": {
+    "Sources/Pathem/BrowserViewController+TrashLedger.swift:133:32:ask": {
       "class": "A",
       "kind": "popover",
       "custom_content": true,
@@ -1051,7 +1051,7 @@
         "scope": "Return confirms the explicit irreversible action; no production change."
       }
     },
-    "Sources/Pathem/BrowserViewController+TrashLedger.swift:229:36:ask": {
+    "Sources/Pathem/BrowserViewController+TrashLedger.swift:240:36:ask": {
       "class": "A",
       "kind": "popover",
       "custom_content": true,
@@ -1068,7 +1068,7 @@
         "scope": "Return confirms the explicit irreversible action; no production change."
       }
     },
-    "Sources/Pathem/BrowserViewController+TrashLedger.swift:266:32:ask": {
+    "Sources/Pathem/BrowserViewController+TrashLedger.swift:277:32:ask": {
       "class": "A",
       "kind": "popover",
       "custom_content": true,

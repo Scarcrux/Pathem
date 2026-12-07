@@ -108,6 +108,9 @@ extension BrowserViewController {
             }
             saveConfig(self.trashOrigins, to: Self.trashOriginsURL)
             self.reloadBothSides()
+            Self.recordActivity(
+                "deleteImmediately", sources: urls, completed: urls.count - failures.count,
+                failures: failures)
             if !failures.isEmpty {
                 self.presentFailures(failures, title: L("bvc.deleteFailed", "Delete failed"))
             }
@@ -135,15 +138,23 @@ extension BrowserViewController {
                 buttons: [L("bvc.emptyTrashAction", "Empty Trash"), L("common.cancel", "Cancel")],
                 over: self.view)
             guard choice == 0 else { return }
-            var failed = 0
+            var failures: [FileOperations.Failure] = []
             for item in items {
-                do { try FileManager.default.removeItem(at: item) } catch { failed += 1 }
+                do {
+                    try FileManager.default.removeItem(at: item)
+                } catch {
+                    failures.append(
+                        .init(name: item.lastPathComponent, reason: error.localizedDescription))
+                }
                 self.trashOrigins[item.path] = nil
             }
             saveConfig(self.trashOrigins, to: Self.trashOriginsURL)
             self.reloadBothSides()
+            Self.recordActivity(
+                "emptyTrash", sources: items, completed: items.count - failures.count,
+                failures: failures)
             completion?()
-            if failed > 0 {
+            if !failures.isEmpty {
                 self.presentInfo(
                     L("bvc.emptyTrashPartialTitle", "Some items couldn’t be erased"),
                     L("bvc.emptyTrashPartialBody", "They may be locked or in use."))
