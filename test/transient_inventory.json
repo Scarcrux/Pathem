@@ -787,14 +787,14 @@
         "runtime_fixture": "Static localized strings. Cancel the sample; do not rename an owner file."
       }
     },
-    "Sources/Pathem/BrowserViewController+SelectionInspection.swift:256:30:presentSheet": {
+    "Sources/Pathem/BrowserViewController+SelectionInspection.swift:259:30:presentSheet": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": true,
       "default_destructive_intended": true,
       "builders": [
-        "Sources/Pathem/BrowserViewController+SelectionInspection.swift:242:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+SelectionInspection.swift:245:21:NSAlert"
       ],
       "reason": "Finder comment text field accessory; Apply changes/removes original metadata without Trash. Cancel without committing owner comments.  Return confirms: intended under the explicit-action rule, applied 2026-11-16, owner informed.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample.",
