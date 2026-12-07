@@ -2909,6 +2909,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Activity inventory now covers Duplicate. It flagged duplicateSelection before the change. The command now records source paths, destination folder, successes, failures and the created-item undo entry. Expanded activity and transient inventories and omission controls pass. Native row verification remains open."
     at = "2026-12-07T17:30:48Z"
 
+  [[mission.comment]]
+    text = "Bulk Set Attributes changed file metadata without an activity entry. Adding BulkAttributes.apply to the audit flagged the command before the fix; it now records successful items and failures, and the inventory and omission controls pass. Native row delivery remains open."
+    at = "2026-12-07T17:48:10Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
