@@ -2499,6 +2499,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Predictable search follow-up: the prior Cmd-F check invoked the registry directly. The signed macOS 27 VM sample sent the actual AppKit event, kept the panel closed with the Find binding removed, and opened filename search once restored (4/4). Non-activation reported the expected VM-only skip. Finder parity audit passed with four omission controls and the feature matrix was reconciled to verified Tags, Services, and cloud actions. Remaining live-provider and platform boundaries stay open."
     at = "2026-12-07T00:01:06Z"
 
+  [[mission.comment]]
+    text = "Finder Eject: signed macOS 27 baseline dispatched the owned image through the native menu, but the unrelated prefix-named sibling pane navigated away. Changed path ownership to require a full component boundary. Same fixture passed 8/8, including actual unmount and the sibling staying put. The initial unmount timeout did not recur and no cause is claimed. Boot volume remained ineligible; no physical disk used."
+    at = "2026-12-07T01:08:45Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"

@@ -189,3 +189,27 @@ ones are hidden in the empty-space menu, and that Services is a right-click entr
 `--self-test` removes one item from each surface of a copy of the real sources and requires
 red each time. The real tree passes. Quick Actions: Automator Quick Actions arrive under
 Services (F3/F5); Finder's own Quick Actions submenu is not available to other apps.
+
+## Focused Eject fixture
+
+Use a disposable disk image in the VM only. Attach it at a unique temporary
+mount with an owned marker. Put a different marker in a sibling directory
+whose name begins with the mount name.
+
+The boot-volume menu must hide Eject. The owned mounted folder's menu must
+show it, and its action must unmount exactly that volume. The other pane must
+stay in the sibling directory. A sibling pane that navigates away despite
+remaining on the boot volume is the failure criterion for path ownership.
+
+The first signed macOS 27.2.1 baseline passed 6/8. The real menu hid Eject on
+the boot volume, showed it in the owned image, and dispatched it through the
+pane responder. The sibling pane navigated away, and the image was still
+mounted when the eight-second wait ended. The runner detached its own image
+during cleanup. The candidate change uses a complete path component for
+pane ownership. The follow-up test also captures the native eject error
+when the image remains mounted.
+
+The signed follow-up passed 8/8 at the same mount shape and wait limit.
+The menu ejected the fixture and the prefix-named sibling pane retained
+its location and marker. The original unmount timeout did not recur, so
+its cause remains unverified. No physical disk was used.
