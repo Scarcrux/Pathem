@@ -54,10 +54,20 @@ extension BrowserViewController {
             else { return }
             let partSize = Int64(mb * 1_000_000)
             do {
-                _ = try await Task.detached { try FileSplitter.split(file, partSize: partSize) }
-                    .value
+                let parts = try await Task.detached {
+                    try FileSplitter.split(file, partSize: partSize)
+                }
+                .value
+                Self.recordActivity(
+                    "split", sources: [file], destination: file.deletingLastPathComponent(),
+                    completed: parts.count)
                 self.activePane?.reloadIfShowingListing()
             } catch {
+                Self.recordActivity(
+                    "split", sources: [file], completed: 0,
+                    failures: [
+                        .init(name: file.lastPathComponent, reason: error.localizedDescription)
+                    ])
                 self.presentInfo(
                     L("bvc.splitFailed", "Couldn’t split the file"), error.localizedDescription)
             }
@@ -77,9 +87,16 @@ extension BrowserViewController {
             do {
                 let merged = try await Task.detached { try FileSplitter.merge(firstPart: part) }
                     .value
+                Self.recordActivity(
+                    "merge", sources: [part], destination: merged, completed: 1)
                 self.activePane?.reloadIfShowingListing()
                 self.activePane?.select(name: merged.lastPathComponent)
             } catch {
+                Self.recordActivity(
+                    "merge", sources: [part], completed: 0,
+                    failures: [
+                        .init(name: part.lastPathComponent, reason: error.localizedDescription)
+                    ])
                 self.presentInfo(
                     L("bvc.mergeFailed", "Couldn’t merge the parts"), error.localizedDescription)
             }
