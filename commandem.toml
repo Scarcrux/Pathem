@@ -2507,6 +2507,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Finder parity F3: signed macOS 27 VM installed Services provider received items=0 with two selected files before the AppKit selector fix, then items=2, urlStrings=2, legacy=2 via both List right-click and application menu. Empty selection showed No Services Apply. Five-view selector assertions added; native delivery in other views and Shortcuts still open."
     at = "2026-12-07T03:47:53Z"
 
+  [[mission.comment]]
+    text = "Finder parity native Compress: signed macOS 27 VM drove both List right-click commands with two selected fixtures. ZIP and 7-Zip contained alpha.txt and beta.txt, byte comparisons against original files passed, and the empty-space menu hid both commands. Other view tracking remains open."
+    at = "2026-12-07T08:27:36Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
