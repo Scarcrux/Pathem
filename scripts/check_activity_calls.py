@@ -10,9 +10,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "test"))
 from transient_inventory import mask
 
-SOURCES = ("DropMenu", "GitAndApps", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger")
+SOURCES = ("DropMenu", "GitAndApps", "Rename", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger")
 MUTATION = re.compile(
-    r"\b(?:FileOperations\.(?:makeFolder|makeFile|move|makeLinks|duplicate|undo|redo|trash|untrash)"
+    r"\b(?:FileOperations\.(?:makeFolder|makeFile|move|makeLinks|duplicate|rename|undo|redo|trash|untrash)"
     r"|BatchCreate\.create|BulkAttributes\.apply|template\.instantiate|Archiver\.compressItems|(?:fm|FileManager\.default)\.(?:trashItem|moveItem|removeItem))\("
 )
 DECLARATION = re.compile(r"^    (?:@objc )?(?:private )?func (\w+)\(", re.MULTILINE)

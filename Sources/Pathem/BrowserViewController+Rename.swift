@@ -159,11 +159,13 @@ extension BrowserViewController {
         presentFailures([failure], title: L("bvc.renameFailed", "Rename failed"))
     }
 
-    func registerRenameUndo(from current: String, to original: String, in directory: URL) {
-        let paths: Set<String> = [
-            directory.appendingPathComponent(current).path,
-            directory.appendingPathComponent(original).path,
-        ]
+    private func registerRenameUndo(
+        from current: String, to original: String, in directory: URL, redo: Bool = false
+    ) {
+        let source = directory.appendingPathComponent(current)
+        let destination = directory.appendingPathComponent(original)
+        let paths: Set<String> = [source.path, destination.path]
+        let operation = redo ? "redo" : "undo"
         actionHistory.record(
             name: L("bvc.renameVerb", "Rename"), footprint: paths, undoFootprint: paths
         ) {
@@ -171,13 +173,21 @@ extension BrowserViewController {
             guard let self else { return }
             do {
                 try FileOperations.rename(current, to: original, in: directory)
+                Self.recordActivity(
+                    operation, sources: [source], destination: destination, completed: 1)
                 self.reloadBothSides()
                 self.paneShowing(directory)?.selectWhenListed(original)
-                self.registerRenameUndo(from: original, to: current, in: directory)  // redo
+                self.registerRenameUndo(from: original, to: current, in: directory, redo: !redo)
             } catch {
+                let failure = FileOperations.Failure(
+                    name: current, reason: error.localizedDescription)
+                Self.recordActivity(
+                    operation, sources: [source], destination: destination, completed: 0,
+                    failures: [failure])
                 self.presentFailures(
-                    [FileOperations.Failure(name: current, reason: error.localizedDescription)],
-                    title: L("bvc.undoFailed", "Undo failed"))
+                    [failure],
+                    title: redo
+                        ? L("bvc.redoFailed", "Redo failed") : L("bvc.undoFailed", "Undo failed"))
             }
         }
     }

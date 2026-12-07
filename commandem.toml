@@ -2925,6 +2925,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 Put Back activity sample passed 205/205 exit 0. A seeded scratch origin exercised the real restore handler without using the real Trash. The restored bytes, cleared origin entry and persisted successful operation matched. VM stopped and lease released."
     at = "2026-12-07T19:24:47Z"
 
+  [[mission.comment]]
+    text = "Adding rename mutations to the activity inventory flagged inline Rename Undo/Redo. Each inverse now records its direction, source, destination and real outcome. Inventory and omission controls pass. Native row verification remains open."
+    at = "2026-12-07T21:49:24Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
