@@ -164,6 +164,9 @@ extension BrowserViewController {
             guard !changes.isEmpty else { return }
             Task { @MainActor in
                 let result = await Task.detached { BulkAttributes.apply(changes, to: urls) }.value
+                Self.recordActivity(
+                    "setAttributes", sources: urls, completed: result.changed,
+                    failures: result.failures)
                 self?.activePane?.reloadIfShowingListing()
                 if !result.failures.isEmpty {
                     self?.presentFailures(
