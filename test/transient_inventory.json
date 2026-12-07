@@ -1175,7 +1175,7 @@
         "scope": "Return confirms an explicitly invoked destructive action; applied 2026-11-16, owner informed."
       }
     },
-    "Sources/Pathem/BulkAttributesController.swift:36:9:beginSheet": {
+    "Sources/Pathem/BulkAttributesController.swift:38:9:beginSheet": {
       "class": "A",
       "kind": "custom window",
       "custom_content": true,
