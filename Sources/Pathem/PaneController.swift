@@ -2900,17 +2900,11 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
         if let id = sender.representedObject as? String { runCommand?(id) }
     }
 
-    /// A submenu of the seven Finder colors (checkmarked if the first selected
-    /// item has them) plus Clear Tags.
-    private func makeTagsSubmenu() -> NSMenu {
+    /// Summarize the selection using the same bounded sampling as the context menu.
+    func makeTagsSubmenu() -> NSMenu {
         let menu = NSMenu()
-        let current: Set<FileTag.Color> = {
-            guard remote == nil, !smartActive, let first = content.selectedEntries.first else {
-                return []
-            }
-            let url = currentURL.appendingPathComponent(first.name)  // active column folder in column view
-            return Set(FileTags.tags(of: url).map(\.color))
-        }()
+        let urls = remote == nil && !smartActive ? selectedLocalURLs() : []
+        let sample = urls.prefix(2000).map { Set(FileTags.tags(of: $0).map(\.color)) }
         for color in FileTag.Color.displayOrder {
             let item = NSMenuItem(
                 title: TagColors.label(color), action: #selector(tagMenuItem(_:)), keyEquivalent: ""
@@ -2918,7 +2912,9 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
             item.target = self
             item.representedObject = color.rawValue
             item.image = TagColors.dot(color)
-            item.state = current.contains(color) ? .on : .off
+            let tagged = sample.count { $0.contains(color) }
+            let all = tagged > 0 && tagged == urls.count
+            item.state = all ? .on : (tagged > 0 ? .mixed : .off)
             menu.addItem(item)
         }
         menu.addItem(.separator())
