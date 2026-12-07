@@ -327,6 +327,11 @@ extension BrowserViewController {
                     try FileTags.setTags([label.tag], on: source)
                     try FileTags.setTags([], on: second)
                     select(["source.txt", "ordinary"], menu: menu)
+                    check(
+                        "finder-pane-actions-tag-mixed-\(mode.rawValue)",
+                        pane.makeTagsSubmenu().items.first {
+                            ($0.representedObject as? Int) == label.tag.color.rawValue
+                        }?.state == .mixed)
                     tagsMenu.delegate?.menuNeedsUpdate?(tagsMenu)
                     check(
                         "finder-label-mixed-\(mode.rawValue)",

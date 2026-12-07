@@ -2519,6 +2519,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Quick Look remote-selection guard compiled with native SwiftPM. Previously the registry enabled Quick Look for any selected row and the preview panel projected remote names into local file URLs. Both paths now use the same non-remote URL list. The remote fixture assertion and native List sample still need VM evidence."
     at = "2026-12-07T14:06:12Z"
 
+  [[mission.comment]]
+    text = "Pane Actions Tags now summarizes the selection: before, only the first row determined the checkmark although toggling acts on the whole selection. One tagged and one untagged row now show a mixed mark. The Pathem target and transient inventory pass; native mixed-state assertion awaits the VM."
+    at = "2026-12-07T15:01:43Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
