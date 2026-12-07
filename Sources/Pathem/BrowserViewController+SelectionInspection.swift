@@ -140,6 +140,10 @@ extension BrowserViewController {
         if let first = created.first { pane.select(name: first) }
         registerCreatedUndo(
             names: created, in: folder, actionName: L("bvc.duplicateAction", "Duplicate"))
+        Self.recordActivity(
+            "duplicate", sources: names.map { folder.appendingPathComponent($0) },
+            destination: folder, completed: created.count, failures: failures,
+            undo: created.isEmpty ? nil : actionHistory.undoStack.last?.id)
         if !failures.isEmpty {
             presentFailures(failures, title: L("bvc.duplicateFailed", "Couldn’t duplicate"))
         }
