@@ -202,6 +202,8 @@ final class ActivityDrawerController: NSObject, NSTableViewDataSource, NSTableVi
         case "archive": return L("activity.op.archive", "Archive")
         case "secureDelete": return L("activity.op.secureDelete", "Secure Delete")
         case "setAttributes": return L("bvc.cmd.setAttributes", "Set Attributes…")
+        case "split": return L("bvc.cmd.split", "Split File…")
+        case "merge": return L("bvc.cmd.mergeParts", "Merge Parts")
         case "duplicate": return L("bvc.duplicateAction", "Duplicate")
         case "create": return L("activity.op.create", "Create")
         case "link": return L("activity.op.link", "Link")
