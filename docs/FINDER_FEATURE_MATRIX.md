@@ -5,7 +5,8 @@ The pre-release batch adds bounded slices; the broad roadmap task stays pending.
 
 | Feature | Pathem surface / evidence | Remaining boundary |
 | --- | --- | --- |
-| Compress ZIP / 7-Zip, alias/original, package contents, Quick Look | Shared context menu in five actual views; disposable operations and async selection races in `PATHEM_FINDER_UI_TEST` | Native appearance/physical menu tracking |
+| Compress ZIP / 7-Zip | Signed macOS 27 VM used the native List right-click menu with two files selected. Both archive formats contained both original names and exact bytes, and the originals remained. The empty-space menu hid both actions. | Native menu tracking in the other views |
+| Alias/original, package contents, Quick Look | Shared context menu in five actual views; disposable operations and async selection races in `PATHEM_FINDER_UI_TEST` | Native appearance and menu tracking |
 | Color tags, named labels | Named tags, mixed/all-selected checkmarks, and the editable tag list use Finder-compatible xattrs. The macOS 27 VM verified create, remove, rename, recolor, and delete with independent xattr reads. See [Tags UI verification](TAGS_UI_VERIFICATION.md). | Keyboard and VoiceOver coverage, localized/dark renders, large selections |
 | Unsupported tag selection | Handlers reject remote and cross-folder smart selections; batch makes command/menu enablement agree | Live remote-provider acceptance, not inferred from fixture capability checks |
 | Background view actions | Blank-selection View/Arrange By submenus reuse existing commands; 263 real-window validation/dispatch/layout checks cover all five views and 25 delivered view transitions. List/Icons render grouping; other views refuse unsupported grouping | Native popup enablement/physical tracking; grouping is not implemented in Gallery/Columns/Tree |
