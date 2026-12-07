@@ -2897,6 +2897,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Expanding the activity inventory to app cleanup and Drop Stack exposed two unlogged FileOperations.trash callers. Both now record the requested paths, completed count, failures and the newly registered undo token. Expanded inventory, omission controls and transient inventory pass. Native activity-row delivery remains open."
     at = "2026-12-07T16:07:04Z"
 
+  [[mission.comment]]
+    text = "Activity inventory extended to FileManager.default.moveItem and flagged Put Back as unlogged. Restores now record the attempted URLs, success count and failures, with the existing localized Put Back title. Expanded inventory, omission control and transient inventory pass. Native activity entry remains open."
+    at = "2026-12-07T16:37:06Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
