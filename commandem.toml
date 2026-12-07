@@ -2503,6 +2503,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Finder Eject: signed macOS 27 baseline dispatched the owned image through the native menu, but the unrelated prefix-named sibling pane navigated away. Changed path ownership to require a full component boundary. Same fixture passed 8/8, including actual unmount and the sibling staying put. The initial unmount timeout did not recur and no cause is claimed. Boot volume remained ineligible; no physical disk used."
     at = "2026-12-07T01:08:45Z"
 
+  [[mission.comment]]
+    text = "Finder parity F3: signed macOS 27 VM installed Services provider received items=0 with two selected files before the AppKit selector fix, then items=2, urlStrings=2, legacy=2 via both List right-click and application menu. Empty selection showed No Services Apply. Five-view selector assertions added; native delivery in other views and Shortcuts still open."
+    at = "2026-12-07T03:47:53Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"

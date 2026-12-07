@@ -65,6 +65,7 @@ enum FileServices {
 /// The write half of the Services requestor contract, as a main-actor protocol so the views'
 /// conformance is checked at compile time and the automation harness can call it.
 @MainActor @objc protocol FileServicesWriter {
+    @objc(writeSelectionToPasteboard:types:)
     func writeSelection(to pboard: NSPasteboard, types: [NSPasteboard.PasteboardType]) -> Bool
 }
 extension KeyTableView: FileServicesWriter {}
