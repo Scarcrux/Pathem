@@ -266,6 +266,10 @@ extension BrowserViewController {
                         === responder
                 }
                 check(
+                    "finder-services-appkit-writer-selector-\(mode.rawValue)",
+                    pane.keyView.responds(
+                        to: NSSelectorFromString("writeSelectionToPasteboard:types:")))
+                check(
                     "finder-services-requestor-with-selection-\(mode.rawValue)",
                     answers(.fileURL, nil) && answers(filenames, nil),
                     "fileURL=\(answers(.fileURL, nil)) filenames=\(answers(filenames, nil))")
