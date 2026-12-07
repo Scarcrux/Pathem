@@ -2527,6 +2527,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Finder parity Quick Look manual VNC sample passed 3/3 in the signed macOS 27 VM: alpha and beta each showed the matching title and distinct content; empty-space right-click omitted Quick Look. No automated test exit. Initial fresh-instance open returned 1: RBSRequestErrorDomain Code=5 (Launch failed), underlying OSLaunchdErrorDomain Code=125 (Domain does not support specified action), still open for triage. Opening the fixture in the running signed instance returned 0. VM stopped and lease released. The sample predates the remote guard; current-trunk remote and mixed Tags verification remain open."
     at = "2026-12-07T15:11:34Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 native follow-up: remote Quick Look selection witness and refusal passed, sidebar sample 213/213 exit 0. Mixed Actions Tags passed in all five views. Finder initially 229/239 because label assertions retained NSMenuItems replaced on menu refresh. Reacquiring current items gave 239/239 exit 0 with no production changes in this harness follow-up. VM stopped and lease released."
+    at = "2026-12-07T15:24:31Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
