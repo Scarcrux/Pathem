@@ -10,14 +10,14 @@ extension BrowserViewController {
         guard let panel = QLPreviewPanel.shared() else { return }
         if QLPreviewPanel.sharedPreviewPanelExists(), panel.isVisible {
             panel.orderOut(nil)
-        } else {
+        } else if !quickLookURLs.isEmpty {
             panel.makeKeyAndOrderFront(nil)
         }
     }
 
     /// File URLs for the active pane's current selection (Quick Look targets).
-    private var quickLookURLs: [URL] {
-        guard let pane = activePane else { return [] }
+    var quickLookURLs: [URL] {
+        guard let pane = activePane, !pane.isRemote else { return [] }
         return pane.selectedLocalURLs()  // location-aware: previews the right file in smart views too
     }
 
@@ -35,7 +35,9 @@ extension BrowserViewController {
         MainActor.assumeIsolated { quickLookURLs.count }
     }
 
-    nonisolated func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> (any QLPreviewItem)! {
+    nonisolated func previewPanel(_ panel: QLPreviewPanel!, previewItemAt index: Int) -> (
+        any QLPreviewItem
+    )! {
         // Return URL (Sendable) out of the actor hop, then bridge to NSURL.
         let url: URL? = MainActor.assumeIsolated {
             let urls = quickLookURLs
