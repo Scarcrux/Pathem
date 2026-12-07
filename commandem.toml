@@ -2893,6 +2893,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Activity inventory accepted a mutation without a logger when recordActivity appeared only in a line comment, block comment or string. Three controls reproduced false green. Reusing the Swift source mask rejects all three and the tracked call inventory still passes."
     at = "2026-12-07T15:52:27Z"
 
+  [[mission.comment]]
+    text = "Expanding the activity inventory to app cleanup and Drop Stack exposed two unlogged FileOperations.trash callers. Both now record the requested paths, completed count, failures and the newly registered undo token. Expanded inventory, omission controls and transient inventory pass. Native activity-row delivery remains open."
+    at = "2026-12-07T16:07:04Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
