@@ -494,6 +494,40 @@ extension BrowserViewController {
                             == Data("archive payload".utf8)
                     }
                 })
+            select(["source.txt"], menu: menu)
+            guard let entry = pane.selectedEntries.first, entry.name == source.lastPathComponent
+            else {
+                check("finder-rename-activity-selection", false)
+                finish()
+            }
+            let renamed = root.appendingPathComponent("renamed-activity-source.txt")
+            commitLocalRename(entry, to: renamed.lastPathComponent, pane: pane)
+            guard settle(until: { fm.fileExists(atPath: renamed.path) }) else {
+                check("finder-rename-activity-forward", false)
+                finish()
+            }
+            actionHistory.undo()
+            check(
+                "finder-rename-undo-activity-receipt",
+                settle {
+                    fm.fileExists(atPath: source.path) && !fm.fileExists(atPath: renamed.path)
+                        && log.entries(limit: 20).contains {
+                            $0.operation == "undo" && $0.sources == [renamed.path]
+                                && $0.destination == source.path && $0.outcome == .ok
+                        }
+                })
+            actionHistory.redo()
+            check(
+                "finder-rename-redo-activity-receipt",
+                settle {
+                    fm.fileExists(atPath: renamed.path) && !fm.fileExists(atPath: source.path)
+                        && log.entries(limit: 20).contains {
+                            $0.operation == "redo" && $0.sources == [source.path]
+                                && $0.destination == renamed.path && $0.outcome == .ok
+                        }
+                })
+            actionHistory.undo()
+            check("finder-rename-activity-restored", settle { pane.debugHasEntry("source.txt") })
             // Seed only our scratch entry. The real Trash is never read or written.
             let restored = root.appendingPathComponent("ordinary/restored.txt")
             select(["source.txt"], menu: menu)
