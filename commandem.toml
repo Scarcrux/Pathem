@@ -2913,6 +2913,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Bulk Set Attributes changed file metadata without an activity entry. Adding BulkAttributes.apply to the audit flagged the command before the fix; it now records successful items and failures, and the inventory and omission controls pass. Native row delivery remains open."
     at = "2026-12-07T17:48:10Z"
 
+  [[mission.comment]]
+    text = "Duplicate native activity receipt passed on signed macOS 27: Finder sample 199/199 exit 0, the actual menu action routed, and the persisted operation matched the exact source, destination, successful outcome, and new undo token. Scratch configuration only; VM stopped and lease released."
+    at = "2026-12-07T18:15:12Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
