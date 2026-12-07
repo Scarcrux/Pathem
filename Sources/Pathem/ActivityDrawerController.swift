@@ -194,6 +194,8 @@ final class ActivityDrawerController: NSObject, NSTableViewDataSource, NSTableVi
         case "copy": return L("activity.op.copy", "Copy")
         case "move": return L("activity.op.move", "Move")
         case "trash": return L("activity.op.trash", "Move to Trash")
+        case "deleteImmediately": return L("bvc.cmd.deleteImmediately", "Delete Immediately")
+        case "emptyTrash": return L("bvc.cmd.emptyTrash", "Empty Trash")
         case "putBack": return L("bvc.cmd.putBack", "Put Back")
         case "rename": return L("activity.op.rename", "Rename")
         case "batchRename": return L("activity.op.batchRename", "Batch Rename")
