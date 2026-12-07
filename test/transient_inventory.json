@@ -804,49 +804,49 @@
         "scope": "Return confirms an explicitly invoked destructive action; applied 2026-11-16, owner informed."
       }
     },
-    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:198:13:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:215:13:beginSheetModal": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": true,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:162:25:NSAlert"
+        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:179:25:NSAlert"
       ],
       "reason": "Conditional Clean Regenerable/Back Up/Close actions can exceed two buttons. Clean uses recoverable Trash. Runtime fixture: 255-character folder and six-digit counts/size strings.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:215:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:232:9:beginSheetModal": {
       "class": "C",
       "kind": "system open panel",
       "custom_content": false,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:210:22:NSOpenPanel"
+        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:227:22:NSOpenPanel"
       ],
       "reason": "Native system UI; reviewed constructor/configuration and presentation receiver. Class C presentation/dismissal only. Cancel without selecting anything outside the owned fixture. No handler, provider, torrent-client or owner-file side effects authorized by this row."
     },
-    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:287:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:304:9:beginSheetModal": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:281:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:298:21:NSAlert"
       ],
       "reason": "Disk image name/password accessory; Create writes an encrypted image. Cancel only, no password or image creation.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:334:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:351:9:beginSheetModal": {
       "class": "A",
       "kind": "alert",
       "custom_content": false,
       "destructive": true,
       "default_destructive_intended": true,
       "builders": [
-        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:324:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:341:21:NSAlert"
       ],
       "reason": "Plain secure erase confirmation is class A because random overwrite/deletion skips Trash and cannot be undone. Runtime six-digit count.  Return confirms: intended under the explicit-action rule, applied 2026-11-16, owner informed.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample.",
