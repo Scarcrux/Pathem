@@ -424,6 +424,27 @@ extension BrowserViewController {
             check("finder-action-menu", false)
             finish()
         }
+        if ProcessInfo.processInfo.environment["PATHEM_FINDER_ACTIVITY_SAMPLE"] == "1" {
+            guard let log = OperationLogger.shared.log else {
+                check("finder-duplicate-activity-log", false, "missing scratch activity log")
+                finish()
+            }
+            select(["source.txt"], menu: menu)
+            let previousUndo = actionHistory.undoStack.last?.id
+            dispatch("files.duplicate", menu: menu)
+            let undo = actionHistory.undoStack.last?.id
+            check("finder-duplicate-activity-undo", undo != nil && undo != previousUndo)
+            check(
+                "finder-duplicate-activity-receipt",
+                settle {
+                    log.entries(limit: 20).contains {
+                        $0.operation == "duplicate" && $0.sources == [source.path]
+                            && $0.destination == pane.currentURL.path && $0.outcome == .ok
+                            && $0.undoToken == undo?.uuidString
+                    }
+                })
+            finish()
+        }
         select(["Sample.app"], menu: menu)
         dispatch("files.showPackageContents", menu: menu)
         check(
