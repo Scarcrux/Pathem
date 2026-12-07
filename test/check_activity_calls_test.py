@@ -40,6 +40,21 @@ class ActivityInventoryTests(unittest.TestCase):
             self.assertEqual(red.returncode, 1)
             self.assertIn("addedCommand mutates files without recording activity", red.stdout)
             self.assertNotIn("delegated", red.stdout)
+            original = drop_menu.read_text()
+            for placeholder in (
+                '// Self.recordActivity("create", sources: [], completed: 1)',
+                '/* Self.recordActivity("create", sources: [], completed: 1) */',
+                'let example = "Self.recordActivity("',
+            ):
+                with self.subTest(placeholder=placeholder):
+                    drop_menu.write_text(original.replace(
+                        "        try FileOperations.makeFolder(in: folder)",
+                        f"        try FileOperations.makeFolder(in: folder)\n        {placeholder}",
+                    ))
+                    omitted = check()
+                    self.assertEqual(omitted.returncode, 1, omitted.stdout + omitted.stderr)
+                    self.assertIn("addedCommand mutates files without recording activity", omitted.stdout)
+            drop_menu.write_text(original)
             drop_menu.write_text(drop_menu.read_text().replace(
                 "        try FileOperations.makeFolder(in: folder)",
                 '        try FileOperations.makeFolder(in: folder)\n'
