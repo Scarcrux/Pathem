@@ -2929,6 +2929,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Adding rename mutations to the activity inventory flagged inline Rename Undo/Redo. Each inverse now records its direction, source, destination and real outcome. Inventory and omission controls pass. Native row verification remains open."
     at = "2026-12-07T21:49:24Z"
 
+  [[mission.comment]]
+    text = "Expanded mutation inventory flagged Split File and Merge Parts without activity logging. Both now record real output and failures. The expanded activity audit, omission controls and repinned transient inventory pass. Native activity-row checks remain open."
+    at = "2026-12-07T22:10:54Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"

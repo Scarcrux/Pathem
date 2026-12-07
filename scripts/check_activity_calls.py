@@ -13,7 +13,7 @@ from transient_inventory import mask
 SOURCES = ("DropMenu", "GitAndApps", "Rename", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger")
 MUTATION = re.compile(
     r"\b(?:FileOperations\.(?:makeFolder|makeFile|move|makeLinks|duplicate|rename|undo|redo|trash|untrash)"
-    r"|BatchCreate\.create|BulkAttributes\.apply|template\.instantiate|Archiver\.compressItems|(?:fm|FileManager\.default)\.(?:trashItem|moveItem|removeItem))\("
+    r"|BatchCreate\.create|BulkAttributes\.apply|FileSplitter\.(?:split|merge)|template\.instantiate|Archiver\.compressItems|(?:fm|FileManager\.default)\.(?:trashItem|moveItem|removeItem))\("
 )
 DECLARATION = re.compile(r"^    (?:@objc )?(?:private )?func (\w+)\(", re.MULTILINE)
 
