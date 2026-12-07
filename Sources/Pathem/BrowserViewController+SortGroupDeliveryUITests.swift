@@ -532,6 +532,14 @@ extension BrowserViewController {
         check(
             "sortgroup-remote-fixture-delivered",
             settle { pane.isRemote && pane.entries.count == 2 && provider.lists == 1 })
+        pane.onBecomeActive?()
+        pane.select(name: "alpha.txt")
+        check(
+            "sortgroup-remote-quick-look-selection-delivered",
+            activePane === pane && pane.selectedEntries.map(\.name) == ["alpha.txt"])
+        check(
+            "sortgroup-remote-quick-look-refused",
+            commands.command("view.quickLook")?.isEnabled() == false && quickLookURLs.isEmpty)
         pane.setGroupKey(.kind)
         pane.applySort(key: .size, ascending: true)
         check(

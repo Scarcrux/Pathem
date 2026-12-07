@@ -877,7 +877,10 @@ extension BrowserViewController {
         add("ai.run", L("bvc.cmd.askPathem", "Ask Pathem (Natural Language)…")) { [weak self] in
             self?.showAICommandBar()
         }
-        add("view.quickLook", L("bvc.cmd.quickLook", "Quick Look"), enabled: hasSelection) {
+        add(
+            "view.quickLook", L("bvc.cmd.quickLook", "Quick Look"),
+            enabled: { [weak self] in self?.quickLookURLs.isEmpty == false }
+        ) {
             [weak self] in self?.toggleQuickLook()
         }
         add(
