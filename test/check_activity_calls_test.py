@@ -14,7 +14,7 @@ class ActivityInventoryTests(unittest.TestCase):
             root = Path(directory)
             source = root / "Sources/Pathem"
             source.mkdir(parents=True)
-            for surface in ("GitAndApps", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger"):
+            for surface in ("GitAndApps", "Rename", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger"):
                 (source / f"BrowserViewController+{surface}.swift").touch()
             drop_menu = source / "BrowserViewController+DropMenu.swift"
             drop_menu.write_text("""extension BrowserViewController {
