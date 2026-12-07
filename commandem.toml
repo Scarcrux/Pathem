@@ -2511,6 +2511,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Finder parity native Compress: signed macOS 27 VM drove both List right-click commands with two selected fixtures. ZIP and 7-Zip contained alpha.txt and beta.txt, byte comparisons against original files passed, and the empty-space menu hid both commands. Other view tracking remains open."
     at = "2026-12-07T08:27:36Z"
 
+  [[mission.comment]]
+    text = "Finder parity host audit: removing the Show Package Contents application menu item while retaining its ID in a comment incorrectly passed the old audit. The audit now matches commandItem calls and catches that omission; the real tree and five negative controls pass. Native Quick Look still awaits the VM gate."
+    at = "2026-12-07T13:00:12Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
