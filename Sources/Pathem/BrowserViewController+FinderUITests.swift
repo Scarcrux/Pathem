@@ -316,12 +316,11 @@ extension BrowserViewController {
                 "finder-named-labels-context-\(mode.rawValue)",
                 tagsMenu?.items.compactMap { $0.representedObject as? FileLabel }.count
                     == LabelSet.default.labels.count)
-            if let tagsMenu, let label = LabelSet.default.labels.first,
-                let labelItem = tagsMenu.items.first(where: {
-                    ($0.representedObject as? FileLabel) == label
-                }),
-                let action = labelItem.action
-            {
+            if let tagsMenu, let label = LabelSet.default.labels.first {
+                func currentLabelItem() -> NSMenuItem? {
+                    tagsMenu.delegate?.menuNeedsUpdate?(tagsMenu)
+                    return tagsMenu.items.first { ($0.representedObject as? FileLabel) == label }
+                }
                 let second = root.appendingPathComponent("ordinary")
                 do {
                     try FileTags.setTags([label.tag], on: source)
@@ -332,7 +331,10 @@ extension BrowserViewController {
                         pane.makeTagsSubmenu().items.first {
                             ($0.representedObject as? Int) == label.tag.color.rawValue
                         }?.state == .mixed)
-                    tagsMenu.delegate?.menuNeedsUpdate?(tagsMenu)
+                    guard let labelItem = currentLabelItem(), let action = labelItem.action else {
+                        check("finder-label-current-item-\(mode.rawValue)", false)
+                        continue
+                    }
                     check(
                         "finder-label-mixed-\(mode.rawValue)",
                         labelItem.state == .mixed && validateMenuItem(labelItem))
@@ -345,21 +347,24 @@ extension BrowserViewController {
                     check(
                         "finder-label-refresh-keeps-selection-\(mode.rawValue)",
                         Set(pane.selectedEntries.map(\.name)) == ["source.txt", "ordinary"])
-                    tagsMenu.delegate?.menuNeedsUpdate?(tagsMenu)
+                    let appliedState = currentLabelItem()?.state
                     check(
-                        "finder-label-all-checkmarked-\(mode.rawValue)", labelItem.state == .on,
-                        "state=\(labelItem.state.rawValue) selection=\(pane.selectedEntries.map(\.name)) folder=\(pane.currentURL.lastPathComponent)"
+                        "finder-label-all-checkmarked-\(mode.rawValue)", appliedState == .on,
+                        "state=\(appliedState?.rawValue ?? -1) selection=\(pane.selectedEntries.map(\.name)) folder=\(pane.currentURL.lastPathComponent)"
                     )
                     select(["source.txt", "ordinary"], menu: menu)
-                    _ = window.firstResponder?.tryToPerform(action, with: labelItem)
-                    tagsMenu.delegate?.menuNeedsUpdate?(tagsMenu)
+                    let removed =
+                        currentLabelItem().map {
+                            window.firstResponder?.tryToPerform(action, with: $0) == true
+                        } ?? false
                     check(
                         "finder-label-toggle-removes-both-\(mode.rawValue)",
-                        labelItem.state == .off
+                        removed && currentLabelItem()?.state == .off
                             && [source, second].allSatisfy { FileTags.tags(of: $0).isEmpty })
                     select([], menu: menu)
                     check(
-                        "finder-label-empty-disabled-\(mode.rawValue)", !validateMenuItem(labelItem)
+                        "finder-label-empty-disabled-\(mode.rawValue)",
+                        currentLabelItem().map { !validateMenuItem($0) } == true
                     )
                 } catch {
                     check(
