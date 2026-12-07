@@ -95,3 +95,22 @@ read and extension EPERM checks also passed in this run.
 
 This control tests Pathem's live mismatch handling independently of the
 macOS prompt that stopped the ad hoc package.
+
+## Remaining release qualification
+
+Run the following on macOS 15 and macOS 27 with separately installed signed
+companions and scratch Pathem configuration.
+
+| Check | Pass evidence |
+| --- | --- |
+| Clean install | The identifier is absent before staging. The system picker discovers the companion and starts disabled. Pathem requires signer approval after system enablement. |
+| Protected read isolation | The same signed host that opens the owned protected fixture launches the probe. The extension reads a selected file through its handle in a distinct process and receives EPERM on a direct open of the protected fixture. A denied host open is a failed setup control. |
+| Same-team update | Replace the companion with a higher bundle version signed by the approved team. Record whether macOS asks to enable it again. After any system enablement, the new version must execute with the existing Pathem approval. Verify the new version from its own reply or registration. |
+| Different-team replacement | Keep the identifier and change the verified signing team. The prior Pathem approval must never authorize selected-file dispatch. If macOS blocks the replacement before XPC, record that boundary separately from Pathem's live wrong-team check. |
+| Crash containment | Trigger repeated XPC interruptions with a signed crashing fixture. The host must stay alive, expose why the extension was disabled in Settings, and refuse its commands while disabled. Another approved extension must still work. |
+
+The clean macOS 27.2.1 guest already passed the discovery and two approval
+steps. Its pre-grant fixture creation returned EPERM. The host-only Full Disk
+Access decision is recorded on the Phase 2 roadmap. The prior macOS 15
+first-party transport receipt covers that platform's transport, while
+third-party clean install and update still need their own receipts.
