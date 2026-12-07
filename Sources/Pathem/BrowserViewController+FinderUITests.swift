@@ -457,6 +457,43 @@ extension BrowserViewController {
                                 && $0.outcome == .ok
                         }
                 })
+            select(["source.txt"], menu: menu)
+            check(
+                "finder-split-activity-command",
+                commands.perform("files.split") && settle { window.attachedSheet != nil })
+            guard let splitSheet = window.attachedSheet,
+                let sizeField = splitSheet.initialFirstResponder as? NSTextField
+            else {
+                check("finder-split-activity-sheet", false)
+                finish()
+            }
+            sizeField.stringValue = "0.000005"
+            window.endSheet(splitSheet, returnCode: .alertFirstButtonReturn)
+            let parts = (1...3).map {
+                root.appendingPathComponent(String(format: "source.txt.%03d", $0))
+            }
+            check(
+                "finder-split-activity-receipt",
+                settle {
+                    parts.allSatisfy { fm.fileExists(atPath: $0.path) }
+                        && log.entries(limit: 20).contains {
+                            $0.operation == "split" && $0.sources == [source.path]
+                                && $0.destination == root.path && $0.outcome == .ok
+                        }
+                })
+            select([parts[0].lastPathComponent], menu: menu)
+            check("finder-merge-activity-command", commands.perform("files.merge"))
+            check(
+                "finder-merge-activity-receipt",
+                settle {
+                    log.entries(limit: 20).contains {
+                        guard $0.operation == "merge", $0.sources == [parts[0].path],
+                            $0.outcome == .ok, let destination = $0.destination
+                        else { return false }
+                        return (try? Data(contentsOf: URL(fileURLWithPath: destination)))
+                            == Data("archive payload".utf8)
+                    }
+                })
             // Seed only our scratch entry. The real Trash is never read or written.
             let restored = root.appendingPathComponent("ordinary/restored.txt")
             select(["source.txt"], menu: menu)
