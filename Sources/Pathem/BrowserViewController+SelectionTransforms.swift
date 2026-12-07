@@ -436,9 +436,9 @@ extension BrowserViewController {
         }
         let home = FileManager.default.homeDirectoryForCurrentUser
         for side in [leftTabs, rightTabs] {
-            if let pane = side.activePane, !pane.isRemote,
-                pane.currentURL.path.hasPrefix(volume.path)
-            {
+            guard let pane = side.activePane, !pane.isRemote else { continue }
+            let panePath = pane.currentURL.standardizedFileURL.path
+            if panePath == path || panePath.hasPrefix(path + "/") {
                 pane.navigate(to: home)
             }
         }

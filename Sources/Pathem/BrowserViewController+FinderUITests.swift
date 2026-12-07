@@ -113,6 +113,66 @@ extension BrowserViewController {
                 "enabled=\(enabled) routed=\(routed) key=\(window.isKeyWindow) focus=\(String(describing: window.firstResponder)) active=\(activePane === pane)"
             )
         }
+        if let mountedPath = ProcessInfo.processInfo.environment["PATHEM_FINDER_EJECT_FIXTURE"] {
+            let mounted = URL(fileURLWithPath: mountedPath).resolvingSymlinksInPath()
+            let sibling = mounted.deletingLastPathComponent()
+                .appendingPathComponent(mounted.lastPathComponent + "-sibling")
+            let marker = mounted.appendingPathComponent("pathem-owned-eject-fixture")
+            let temporary = fm.temporaryDirectory.resolvingSymlinksInPath().path
+            guard mounted.path.hasPrefix(temporary + "/pathem-eject-"),
+                (try? String(contentsOf: marker, encoding: .utf8)) == "Pathem eject fixture",
+                SidebarController.ejectableVolume(rootedAt: mounted)?.path == mounted.path,
+                fm.fileExists(atPath: sibling.path),
+                let other = (pane === leftTabs.activePane ? rightTabs : leftTabs).activePane
+            else {
+                check("finder-eject-owned-volume", false, "unsafe or unavailable fixture")
+                finish()
+            }
+
+            pane.debugClickViewSwitcher(.list)
+            pane.navigate(to: root)
+            guard settle { pane.currentURL.path == root.path && pane.debugHasEntry("source.txt") },
+                let menu = fileMenu(in: pane.containerView)
+            else {
+                check("finder-eject-list-mounted", false)
+                finish()
+            }
+            select([], menu: menu)
+            check("finder-eject-hidden-on-boot-volume", !visible("files.ejectVolume", in: menu))
+            other.navigate(to: sibling)
+            pane.navigate(to: mounted)
+            check(
+                "finder-eject-both-panes-listed",
+                settle {
+                    pane.currentURL.path == mounted.path
+                        && pane.debugHasEntry("pathem-owned-eject-fixture")
+                        && other.currentURL.path == sibling.path
+                        && other.debugHasEntry("sibling-marker")
+                })
+            setActiveSide(pane === leftTabs.activePane ? leftTabs : rightTabs, pane: pane)
+            select([], menu: menu)
+            check(
+                "finder-eject-visible-in-owned-volume",
+                visible("files.ejectVolume", in: menu) && volumeToEject()?.path == mounted.path)
+            guard volumeToEject()?.path == mounted.path else { finish() }
+            dispatch("files.ejectVolume", menu: menu)
+            let unmounted = settle(8) { !fm.fileExists(atPath: marker.path) }
+            func labelText(in view: NSView) -> [String] {
+                let text = (view as? NSTextField).map { [$0.stringValue] } ?? []
+                return text + view.subviews.flatMap(labelText(in:))
+            }
+            let error =
+                window.attachedSheet?.contentView.map {
+                    labelText(in: $0).joined(separator: " | ")
+                } ?? ""
+            check("finder-eject-owned-volume-unmounted", unmounted, error)
+            check(
+                "finder-eject-sibling-pane-stays-put",
+                other.currentURL.path == sibling.path && other.debugHasEntry("sibling-marker"))
+            try? fm.removeItem(at: root)
+            finish()
+        }
+
         let additions = [
             "files.compress", "files.compress7z", "files.makeAlias", "view.quickLook",
             "files.showOriginal", "files.showPackageContents",
