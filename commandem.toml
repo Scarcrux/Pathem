@@ -2937,6 +2937,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 Split/Merge activity sample passed 211/211 exit 0. The sample used the mounted split prompt, verified all three owned parts, and checked the merged bytes and both persisted success rows. VM stopped and lease released."
     at = "2026-12-07T22:31:49Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 Rename Undo/Redo native activity sample passed 215/215 exit 0. The actual local rename and undo stack restored and reapplied both paths, with matching persisted undo and redo activity rows. VM stopped and lease released."
+    at = "2026-12-07T23:10:19Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
