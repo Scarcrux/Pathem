@@ -217,3 +217,24 @@ its own temporary configuration root before startup. See
 red sample/counterfactual, corrected instrument and exact confidence boundaries.
 This does not approve native visual baselines, OS picker acceptance, live Spotlight
 completeness, physical input, or external default-application interoperability.
+
+## Cmd-F menu dispatch sample
+
+The existing search suite checks that the `search.palette` registry command
+opens filename search and that the toolbar opens the same surface. The
+separate `PATHEM_SEARCH_SHORTCUT_SAMPLE=1` sample checks the installed shortcut
+through a synthesized AppKit event. Run it with `PATHEM_FILE_SEARCH_TEST=1`,
+a scratch configuration, and a key window in the VM.
+
+- Remove the registered Search This Folder key equivalent temporarily.
+  Cmd-F must leave the file-search panel closed.
+- Restore the original binding. The same Cmd-F event must open the
+  filename-mode search panel.
+- The sample must report SKIP under `PATHEM_NO_ACTIVATE=1`. It does not
+  exercise hardware keyboard input.
+
+The signed macOS 27.2.1 sample passed 4/4. The planted menu-binding omission
+kept the panel closed, and the restored binding opened filename search.
+A second launch with activation suppressed reported the expected VM-only
+skip. The initial run was blocked by two restored test instances; closing
+only the owned instances allowed the sample to proceed.
