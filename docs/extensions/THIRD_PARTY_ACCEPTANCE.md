@@ -156,3 +156,15 @@ control returned `missing_input`. The approved extension read the selected
 fixture in a distinct process, and its direct protected open returned EPERM.
 The live wrong-team pin and post-revocation invocation were both refused.
 The probe exited 0. The guest was stopped and its lease released.
+
+## macOS 15.7.7 same-team update receipt
+
+Approved the verified build 1 signer in Pathem Settings. The signed read-only
+probe passed with the saved approval. Replaced the companion in place with
+strictly verified build 2 signed by the same team. PlugInKit reported a single
+registration at the updated install location, whose nested bundle reported
+build 2. Without opening either approval UI again, the same probe completed
+the handshake, received `missing_input` for an empty selection, and verified
+that a distinct extension process read the selected fixture and returned
+EPERM for a direct protected read. Both runs exited 0. The guest was stopped
+and its lease released.
