@@ -2953,6 +2953,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 encrypted-image failure sample passed 221/221 exit 0. Moving a scratch source after mounting the sheet produced a failed activity row with localized text and no output destination. The sample restored the fixture and verified the generated password was absent from both activity rows. Initial SSH timed out during guest startup; the run succeeded after the guest reached its desktop and SSH responded. VM stopped and lease released."
     at = "2026-12-08T02:45:41Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 Backup activity sample passed 222/222 exit 0. The shared post-picker transfer handler preserved the original bytes, made a byte-identical copy and persisted a successful row with matching source and destination. The automation supplies its own destination and does not exercise the folder picker. VM stopped and lease released."
+    at = "2026-12-08T03:03:15Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"

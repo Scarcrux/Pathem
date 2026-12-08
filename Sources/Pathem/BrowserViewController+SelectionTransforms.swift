@@ -232,21 +232,25 @@ extension BrowserViewController {
         picker.beginSheetModal(for: window) { [weak self] response in
             guard response == .OK, let destination = picker.url, let self else { return }
             Task { @MainActor in
-                let result = await Task.detached { Backup.backup(urls, to: destination) }.value
-                Self.recordActivity(
-                    "backup", sources: urls, destination: destination,
-                    completed: result.succeeded.count, failures: result.failures)
-                if !result.failures.isEmpty {
-                    self.presentFailures(
-                        result.failures, title: L("backup.failed", "Couldn’t back up"))
-                } else {
-                    self.presentInfo(
-                        L("backup.done", "Backed up"),
-                        String(
-                            format: L("backup.doneBody", "Copied %d item(s) to %@."),
-                            result.succeeded.count, destination.lastPathComponent))
-                }
+                await self.performBackup(urls, to: destination)
             }
+        }
+    }
+
+    func performBackup(_ urls: [URL], to destination: URL) async {
+        let result = await Task.detached { Backup.backup(urls, to: destination) }.value
+        Self.recordActivity(
+            "backup", sources: urls, destination: destination,
+            completed: result.succeeded.count, failures: result.failures)
+        if !result.failures.isEmpty {
+            self.presentFailures(
+                result.failures, title: L("backup.failed", "Couldn’t back up"))
+        } else {
+            self.presentInfo(
+                L("backup.done", "Backed up"),
+                String(
+                    format: L("backup.doneBody", "Copied %d item(s) to %@."),
+                    result.succeeded.count, destination.lastPathComponent))
         }
     }
 
