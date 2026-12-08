@@ -3774,11 +3774,12 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-86d584dd"
     title = "Verify a fresh VM with a signed third-party sample: discover, approve with the system picker, call over XPC, read a selected handle and prove EPERM on a protected fixture the host can read."
+    done = true
 
   [[mission.task]]
     id = "t-f6601ebe"
     title = "Authorize host-only Full Disk Access in the clean Pathem SDK test VM"
-    state = "ask"
+    done = true
     note = "In the pathem-sdk-phase2-clean27 test VM, open System Settings > Privacy & Security > Full Disk Access. Click + and select the staged signed Pathem.app inside ~/Applications/Pathem-SDK-Clean27.SXIEAuuO. Enable that Pathem entry only and quit the app if prompted. Leave the companion without Full Disk Access. Tell the Admiral when complete so Codex can run the host-read and extension-denial controls.\n\n```options\nGrant host-only Full Disk Access in the test VM\nAuthorize Codex to grant it through the normal guest UI\nDefer clean-VM isolation acceptance\n```"
     asked = "2026-12-06T20:42:47Z"
     chat_session = "codex@3d504703-7209-419c-ab2f-41ed3e8eb7b0"
@@ -3838,4 +3839,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "macOS 15.7.7 third-party staging on an isolated clone of the prior Pathem test guest: target ID absent before staging, both ZIP hashes and strict bundle signatures verified, companion registered from /Applications. The host opened the protected fixture before any new grant, consistent with existing guest authorization. Discovery/transport timed out before enablement. This is a clean companion registration, not a clean Full Disk Access baseline. Guest stopped and lease released. Fresh macOS 27 host-only grant remains an owner step."
     at = "2026-12-08T08:08:12Z"
+
+  [[mission.comment]]
+    text = "Fresh macOS 27.2.1 host-only Full Disk Access granted via normal guest System Settings after direct owner authorization. Pre-grant fixture creation returned EPERM. Post-grant signed probe exit 0: host protected open, approved sandboxed distinct PID, no-selection refusal, selected-file bytes matched, direct protected open EPERM, live wrong-team pin refused before dispatch, and revocation refused. Guest stopped and lease released. Cross-version upgrade and containment remain open."
+    at = "2026-12-08T08:23:58Z"
 # <<< commandem roadmap <<<
