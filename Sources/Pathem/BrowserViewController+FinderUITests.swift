@@ -528,6 +528,42 @@ extension BrowserViewController {
                 })
             actionHistory.undo()
             check("finder-rename-activity-restored", settle { pane.debugHasEntry("source.txt") })
+            select(["source.txt"], menu: menu)
+            check(
+                "finder-encrypted-image-activity-command",
+                commands.perform("files.encryptDMG") && settle { window.attachedSheet != nil })
+            func secureField(in view: NSView) -> NSSecureTextField? {
+                if let field = view as? NSSecureTextField { return field }
+                return view.subviews.lazy.compactMap { secureField(in: $0) }.first
+            }
+            guard let imageSheet = window.attachedSheet,
+                let passwordField = imageSheet.contentView.flatMap({ secureField(in: $0) })
+            else {
+                check("finder-encrypted-image-activity-sheet", false)
+                finish()
+            }
+            let fixturePassword = UUID().uuidString
+            passwordField.stringValue = fixturePassword
+            window.endSheet(imageSheet, returnCode: .alertFirstButtonReturn)
+            let image = root.appendingPathComponent("source.dmg")
+            check(
+                "finder-encrypted-image-activity-output",
+                settle(20) {
+                    log.entries(limit: 20).contains {
+                        $0.operation == "encryptDMG" && $0.sources == [source.path]
+                            && $0.destination == image.path && $0.outcome == .ok
+                    } && ((try? image.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0
+                })
+            let entries = log.entries(limit: 20).filter { $0.operation == "encryptDMG" }
+            let encodedEntries = try? JSONEncoder().encode(entries)
+            check(
+                "finder-encrypted-image-activity-no-password",
+                !entries.isEmpty
+                    && encodedEntries.map {
+                        !String(decoding: $0, as: UTF8.self).contains(fixturePassword)
+                    }
+                        == true
+            )
             // Seed only our scratch entry. The real Trash is never read or written.
             let restored = root.appendingPathComponent("ordinary/restored.txt")
             select(["source.txt"], menu: menu)
