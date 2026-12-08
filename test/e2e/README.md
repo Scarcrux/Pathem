@@ -20,6 +20,19 @@ test/e2e/run.sh --packaged
 `run.sh` exits non-zero if any scenario fails; SKIP (e.g. AI unavailable on this Mac)
 does not fail the suite.
 
+## Activity mutation checks in a VM
+
+Run these focused checks in a logged-in macOS test guest using an existing DEBUG app.
+The runner creates separate scratch configurations and runs the two samples in order.
+
+```bash
+test/e2e/run.sh --activity-mutations /absolute/path/to/Pathem.app/Contents/MacOS/Pathem
+```
+
+The first sample exercises Finder file operations and their saved activity entries.
+The second confirms Empty Trash against an owned scratch directory. On the host, the
+command reports SKIP before launching Pathem. The standard E2E run is unaffected.
+
 ## No-activate runs (never take keyboard focus)
 
 `make e2e` and the release gate launch the app in the normal, activating mode: it becomes the key
