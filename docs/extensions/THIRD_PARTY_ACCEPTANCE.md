@@ -144,3 +144,15 @@ approval changes. The host opened the protected fixture, the handshake passed,
 the no-selection request returned `missing_input`, and the extension read the
 selected file in a distinct process. Its direct protected-file open returned
 EPERM. The probe exited 0. The guest was stopped and its lease released.
+
+## macOS 15.7.7 third-party install receipt
+
+The disposable Sequoia guest inherited the signed host's existing Full Disk
+Access grant. The newly installed Pathem SDK Sample was initially off in the
+native picker and was enabled through the guest consent UI. The signed probe
+then opened the protected host fixture, refused invocation before Pathem
+approval, verified the signer and completed the handshake. The no-selection
+control returned `missing_input`. The approved extension read the selected
+fixture in a distinct process, and its direct protected open returned EPERM.
+The live wrong-team pin and post-revocation invocation were both refused.
+The probe exited 0. The guest was stopped and its lease released.

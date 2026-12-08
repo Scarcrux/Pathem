@@ -3847,4 +3847,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "macOS 27.2.1 same-team upgrade passed: build 2 remained system-enabled, and the signed read-only probe invoked it with the saved Pathem approval. Distinct PID read the selected fixture and direct protected open returned EPERM. macOS 15 and crash qualification remain open."
     at = "2026-12-08T13:19:30Z"
+
+  [[mission.comment]]
+    text = "macOS 15.7.7 third-party install passed after guest-only system enablement. Signed probe passed approval, revocation, wrong-team pin, distinct selected-file PID and protected EPERM. Guest inherited the previously granted host-only FDA. Upgrade and crash qualification still open."
+    at = "2026-12-08T13:22:08Z"
 # <<< commandem roadmap <<<
