@@ -547,14 +547,14 @@
       "reason": "Delete-extras checkbox and four buttons; branches into sync/mirror confirmation. Runtime fixture: two 255-character folder names and six-digit counts. Do not execute sync/mirror.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+GitAndApps.swift:113:13:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+GitAndApps.swift:119:13:beginSheetModal": {
       "class": "B",
       "kind": "alert",
       "custom_content": false,
       "destructive": true,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+GitAndApps.swift:96:25:NSAlert"
+        "Sources/Pathem/BrowserViewController+GitAndApps.swift:102:25:NSAlert"
       ],
       "reason": "Plain app-plus-leftovers confirmation; FileOperations.trash and registered undo. Runtime fixture: 255-character app name plus twelve 255-character leftover names/count/size.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
