@@ -3873,4 +3873,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Identity binding acceptance complete under the written untrusted-replacement control: same-ID ad hoc replacement stopped by macOS; independent live XPC wrong-team pin rejected before file dispatch; unapproved and revoked invocations rejected. Cross-publisher Developer ID replacement was not exercised. Public tag and release still require owner approval."
     at = "2026-12-08T13:29:15Z"
+
+  [[mission.comment]]
+    text = "Review approved SDK for the release gate: 41 extension tests pass on 2c3b4485; acceptance receipts and the containment fix reviewed. Open limits: cross-publisher Developer ID replacement untested; macOS 15 install receipt inherited a prior Full Disk Access grant. Tag and publication still need the release gate and owner approval."
+    at = "2026-12-08T23:53:23Z"
 # <<< commandem roadmap <<<
