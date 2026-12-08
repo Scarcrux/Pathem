@@ -855,6 +855,49 @@ extension BrowserViewController {
                     && outputs.allSatisfy {
                         ((try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0
                     } && fm.fileExists(atPath: audio.path))
+            if let videoFixture = ProcessInfo.processInfo.environment[
+                "PATHEM_ACTIVITY_VIDEO_FIXTURE"],
+                !videoFixture.isEmpty
+            {
+                let video = root.appendingPathComponent("activity-video.mp4")
+                do {
+                    try fm.copyItem(at: URL(fileURLWithPath: videoFixture), to: video)
+                } catch {
+                    check("finder-mp4-activity-fixture", false, error.localizedDescription)
+                    finish()
+                }
+                pane.reloadIfShowingListing()
+                guard settle(8, until: { pane.debugHasEntry(video.lastPathComponent) }) else {
+                    check("finder-mp4-activity-listing", false)
+                    finish()
+                }
+                select([video.lastPathComponent], menu: menu)
+                let priorVideoUndo = actionHistory.undoStack.last?.id
+                check("finder-mp4-activity-command", commands.perform("media.convertToMP4"))
+                check(
+                    "finder-mp4-activity-receipt",
+                    settle(30) {
+                        guard let undo = actionHistory.undoStack.last?.id, undo != priorVideoUndo
+                        else { return false }
+                        return log.entries(limit: 20).contains {
+                            $0.operation == "convertMedia" && $0.sources == [video.path]
+                                && $0.destination == root.path && $0.outcome == .ok
+                                && $0.undoToken == undo.uuidString
+                        }
+                    })
+                let outputs =
+                    (try? fm.contentsOfDirectory(
+                        at: root, includingPropertiesForKeys: [.fileSizeKey]))?
+                    .filter {
+                        $0.pathExtension == "mp4" && $0.lastPathComponent != video.lastPathComponent
+                    } ?? []
+                check(
+                    "finder-mp4-activity-output",
+                    outputs.count == 1
+                        && outputs.allSatisfy {
+                            ((try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0
+                        } && fm.contentsEqual(atPath: video.path, andPath: videoFixture))
+            }
             finish()
         }
         select(["Sample.app"], menu: menu)
