@@ -2949,6 +2949,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 encrypted-image activity sample passed 219/219 exit 0. The mounted password sheet drove image creation, produced a nonempty image and persisted the matching successful activity row. The generated fixture password was absent from serialized activity entries. Backup and encrypted-image failure cases remain open. VM stopped and lease released."
     at = "2026-12-08T02:15:32Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 encrypted-image failure sample passed 221/221 exit 0. Moving a scratch source after mounting the sheet produced a failed activity row with localized text and no output destination. The sample restored the fixture and verified the generated password was absent from both activity rows. Initial SSH timed out during guest startup; the run succeeded after the guest reached its desktop and SSH responded. VM stopped and lease released."
+    at = "2026-12-08T02:45:41Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
