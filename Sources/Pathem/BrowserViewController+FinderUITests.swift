@@ -733,6 +733,32 @@ extension BrowserViewController {
                                 && $0.outcome == .ok && $0.undoToken == nil
                         }
                 })
+            let shelfPart = parts[1]
+            guard let shelfBytes = try? Data(contentsOf: shelfPart), !shelfBytes.isEmpty else {
+                check("finder-shelf-trash-activity-fixture", false)
+                finish()
+            }
+            shelf.add([shelfPart])
+            let priorShelfUndo = actionHistory.undoStack.last?.id
+            shelfTrash([shelfPart])
+            guard let shelfUndo = actionHistory.undoStack.last?.id, shelfUndo != priorShelfUndo
+            else {
+                check("finder-shelf-trash-activity-undo", false)
+                finish()
+            }
+            check(
+                "finder-shelf-trash-activity-receipt",
+                settle {
+                    !fm.fileExists(atPath: shelfPart.path)
+                        && log.entries(limit: 20).contains {
+                            $0.operation == "trash" && $0.sources == [shelfPart.path]
+                                && $0.outcome == .ok && $0.undoToken == shelfUndo.uuidString
+                        }
+                })
+            actionHistory.undo()
+            check(
+                "finder-shelf-trash-activity-restored",
+                settle { (try? Data(contentsOf: shelfPart)) == shelfBytes })
             finish()
         }
         select(["Sample.app"], menu: menu)

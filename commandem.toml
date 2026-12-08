@@ -2969,6 +2969,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Combined signed macOS 27 activity sample passed 226/226 exit 0 after waiting for the refreshed fixture rows before selecting Merge and Put Back inputs. The earlier 216/221 run failed at those selection witnesses. The harness still asserts exact selection, outputs and persisted rows. No production change. VM stopped and lease released."
     at = "2026-12-08T04:03:28Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 Drop Stack Trash sample passed 228/228 exit 0. The shelf handler moved only an owned split part to guest Trash and persisted the exact source and linked undo token. Undo restored the exact bytes. No existing Trash item was modified. VM stopped and lease released."
+    at = "2026-12-08T04:18:48Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
