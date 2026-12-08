@@ -2985,6 +2985,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "The expanded activity audit flagged Remove Download because it evicts local iCloud copies without recording the provider outcome. The command now persists successful evictions and provider refusals. The activity and transient inventories pass. Live provider activity delivery remains unverified."
     at = "2026-12-08T05:20:02Z"
 
+  [[mission.comment]]
+    text = "The expanded mutation inventory flagged Convert Media. The command now records inputs, output folder, successful conversions, errors, and the existing undo entry. The audit and transient inventory pass. Native conversion receipt remains open."
+    at = "2026-12-08T05:35:08Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
