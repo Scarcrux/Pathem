@@ -554,6 +554,43 @@ extension BrowserViewController {
                             && $0.destination == image.path && $0.outcome == .ok
                     } && ((try? image.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0
                 })
+            select(["source.txt"], menu: menu)
+            guard commands.perform("files.encryptDMG"),
+                settle(until: { window.attachedSheet != nil }),
+                let failureSheet = window.attachedSheet,
+                let failurePasswordField = failureSheet.contentView.flatMap({ secureField(in: $0) })
+            else {
+                check("finder-encrypted-image-failure-sheet", false)
+                finish()
+            }
+            let movedSource = root.appendingPathComponent("temporarily-moved-source.txt")
+            do {
+                try fm.moveItem(at: source, to: movedSource)
+            } catch {
+                check("finder-encrypted-image-failure-fixture", false, error.localizedDescription)
+                finish()
+            }
+            failurePasswordField.stringValue = fixturePassword
+            window.endSheet(failureSheet, returnCode: .alertFirstButtonReturn)
+            check(
+                "finder-encrypted-image-activity-failure",
+                settle(20) {
+                    window.attachedSheet != nil
+                        && log.entries(limit: 20).contains {
+                            $0.operation == "encryptDMG" && $0.sources == [source.path]
+                                && $0.destination == nil && $0.outcome == .failed
+                                && $0.error == L("dmg.failed", "Couldn’t create the disk image")
+                        }
+                })
+            if let failureAlert = window.attachedSheet {
+                window.endSheet(failureAlert, returnCode: .alertFirstButtonReturn)
+            }
+            do {
+                try fm.moveItem(at: movedSource, to: source)
+            } catch {
+                check("finder-encrypted-image-failure-restore", false, error.localizedDescription)
+                finish()
+            }
             let entries = log.entries(limit: 20).filter { $0.operation == "encryptDMG" }
             let encodedEntries = try? JSONEncoder().encode(entries)
             check(
