@@ -3755,6 +3755,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-4510ad89"
     title = "Qualify a clean third-party install, upgrade, and crash containment on macOS 15 and 27 before proposing public publication."
+    done = true
 
   [[mission.task]]
     id = "t-2d4be07c"
@@ -3855,4 +3856,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "macOS 15.7.7 same-team update passed: approved signed build 1 in Settings, then read-only probe exited 0 before and after installing build 2 without reopening either approval UI. Selected file matched in a distinct PID, protected open EPERM."
     at = "2026-12-08T13:23:43Z"
+
+  [[mission.comment]]
+    text = "Signed macOS 15.7.7 and 27.2.1 crash qualification passed with planted limit override red. Three XPC interruptions, fourth blocked, Settings reason, independent peer alive, re-enable hello. Fixed the misleading approval error. Both installs and same-team upgrades passed. Actual ad hoc same-ID replacement blocked by macOS; live wrong-team pin separately rejected by Pathem before dispatch. No separate Developer ID replacement tested. See docs/extensions/THIRD_PARTY_ACCEPTANCE.md."
+    at = "2026-12-08T13:27:48Z"
 # <<< commandem roadmap <<<
