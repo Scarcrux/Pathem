@@ -3751,6 +3751,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-62d56dfd"
     title = "Bind third-party approval to verified signing identity and prove refusal before approval, after revocation, and after an untrusted replacement."
+    done = true
 
   [[mission.task]]
     id = "t-4510ad89"
@@ -3860,4 +3861,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Signed macOS 15.7.7 and 27.2.1 crash qualification passed with planted limit override red. Three XPC interruptions, fourth blocked, Settings reason, independent peer alive, re-enable hello. Fixed the misleading approval error. Both installs and same-team upgrades passed. Actual ad hoc same-ID replacement blocked by macOS; live wrong-team pin separately rejected by Pathem before dispatch. No separate Developer ID replacement tested. See docs/extensions/THIRD_PARTY_ACCEPTANCE.md."
     at = "2026-12-08T13:27:48Z"
+
+  [[mission.comment]]
+    text = "Identity binding acceptance complete under the written untrusted-replacement control: same-ID ad hoc replacement stopped by macOS; independent live XPC wrong-team pin rejected before file dispatch; unapproved and revoked invocations rejected. Cross-publisher Developer ID replacement was not exercised. Public tag and release still require owner approval."
+    at = "2026-12-08T13:29:15Z"
 # <<< commandem roadmap <<<
