@@ -3843,4 +3843,8 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Fresh macOS 27.2.1 host-only Full Disk Access granted via normal guest System Settings after direct owner authorization. Pre-grant fixture creation returned EPERM. Post-grant signed probe exit 0: host protected open, approved sandboxed distinct PID, no-selection refusal, selected-file bytes matched, direct protected open EPERM, live wrong-team pin refused before dispatch, and revocation refused. Guest stopped and lease released. Cross-version upgrade and containment remain open."
     at = "2026-12-08T08:23:58Z"
+
+  [[mission.comment]]
+    text = "macOS 27.2.1 same-team upgrade passed: build 2 remained system-enabled, and the signed read-only probe invoked it with the saved Pathem approval. Distinct PID read the selected fixture and direct protected open returned EPERM. macOS 15 and crash qualification remain open."
+    at = "2026-12-08T13:19:30Z"
 # <<< commandem roadmap <<<
