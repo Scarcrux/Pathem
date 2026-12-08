@@ -130,3 +130,17 @@ protected-file open. The no-selection request returned `missing_input`.
 Unapproved and revoked calls were refused, and the live wrong-team pin was
 rejected before selected-file dispatch. The signed transport probe exited 0.
 The guest was stopped and its lease released.
+
+## macOS 27.2.1 same-team update receipt
+
+Replaced build 1 of the signed third-party companion with build 2 at the same
+install location. Strict signature verification passed and the registered
+extension UUID changed. The native picker remained enabled without another
+click, and Settings still offered Revoke Approval for the saved signer.
+
+The signed DEBUG probe ran in `third-party-retained` mode using the host's
+normal saved approval. It supplied no scratch approval suite and made no
+approval changes. The host opened the protected fixture, the handshake passed,
+the no-selection request returned `missing_input`, and the extension read the
+selected file in a distinct process. Its direct protected-file open returned
+EPERM. The probe exited 0. The guest was stopped and its lease released.
