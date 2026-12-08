@@ -9,8 +9,9 @@ import PathemEngine
 @MainActor
 enum ExtensionKitTransportProbe {
     static func handles(_ environment: [String: String]) -> Bool {
-        ["1", "settings", "containment", "first-party", "third-party"].contains(
-            environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] ?? "")
+        ["1", "settings", "containment", "first-party", "third-party", "third-party-retained"]
+            .contains(
+                environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] ?? "")
     }
 
     static func run() -> Never {
@@ -377,12 +378,14 @@ enum ExtensionKitTransportProbe {
         }
 
         let environment = ProcessInfo.processInfo.environment
-        let thirdParty = environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"] == "third-party"
+        let mode = environment["PATHEM_EXTENSIONKIT_TRANSPORT_TEST"]
+        let testsApprovalMutations = mode == "third-party"
+        let thirdParty = testsApprovalMutations || mode == "third-party-retained"
         let expectedID =
             thirdParty
             ? "org.example.pathem-sdk-qa.fixture" : "com.scarcrux.pathem.transport-test.fixture"
         var isolatedDefaults: (UserDefaults, String)?
-        if thirdParty {
+        if testsApprovalMutations {
             guard let suite = environment["PATHEM_EXTENSIONKIT_THIRD_PARTY_SUITE"],
                 suite.hasPrefix("pathem-third-party-"),
                 let defaults = UserDefaults(suiteName: suite)
@@ -398,7 +401,7 @@ enum ExtensionKitTransportProbe {
             guard let identity = identities.first(where: { $0.bundleIdentifier == expectedID })
             else { continue }
             print("EXTKIT: enabled \(identity.bundleIdentifier)")
-            if thirdParty {
+            if testsApprovalMutations {
                 try await requireUnapprovedRefusal(identity)
                 let team = try await ExtensionKitHost.discoverSigningTeam(for: identity)
                 ExtensionPolicy.shared.approve(expectedID, signingTeam: team)
@@ -428,7 +431,7 @@ enum ExtensionKitTransportProbe {
             print(
                 "EXTKIT: selected fixture matched, host PID \(getpid()), extension PID \(pid), protected errno \(denied)"
             )
-            if thirdParty {
+            if testsApprovalMutations {
                 // This suite owns the approval. Keep the live peer and identifier constant
                 // while substituting an unrelated team in the persisted pin.
                 ExtensionPolicy.shared.approve(expectedID, signingTeam: "ZZZZZZZZZZ")
