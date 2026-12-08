@@ -2961,6 +2961,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 Delete Immediately activity sample passed 226/226 exit 0. The real confirmation canceled without changing the owned split part or logging a deletion, then confirmed and removed only the fixture, with a matching successful activity row and no undo token. VM stopped and lease released."
     at = "2026-12-08T03:27:08Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 focused Empty Trash sample passed 198/198 exit 0. Cancel preserved the two scratch files with no operation row; Confirm removed both, preserved the neighboring file, and persisted their exact directory-enumeration paths without an undo token. Earlier focused runs reached both choices but the log assertion compared paths constructed differently from the OS enumeration. The first combined run stopped at earlier selection checks before Empty Trash. No real Trash used. VM stopped and lease released."
+    at = "2026-12-08T03:49:14Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
