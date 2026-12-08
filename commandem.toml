@@ -2941,6 +2941,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 Rename Undo/Redo native activity sample passed 215/215 exit 0. The actual local rename and undo stack restored and reapplied both paths, with matching persisted undo and redo activity rows. VM stopped and lease released."
     at = "2026-12-07T23:10:19Z"
 
+  [[mission.comment]]
+    text = "Expanded mutation inventory flagged Backup and encrypted disk-image creation without activity entries. Both now log outcome and output; encrypted-image failures use a localized summary without raw subprocess diagnostics. Expanded inventory, omission controls and transient inventory pass. Native activity rows remain open."
+    at = "2026-12-08T00:13:58Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"

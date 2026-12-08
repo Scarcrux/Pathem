@@ -233,6 +233,9 @@ extension BrowserViewController {
             guard response == .OK, let destination = picker.url, let self else { return }
             Task { @MainActor in
                 let result = await Task.detached { Backup.backup(urls, to: destination) }.value
+                Self.recordActivity(
+                    "backup", sources: urls, destination: destination,
+                    completed: result.succeeded.count, failures: result.failures)
                 if !result.failures.isEmpty {
                     self.presentFailures(
                         result.failures, title: L("backup.failed", "Couldn’t back up"))
@@ -317,7 +320,16 @@ extension BrowserViewController {
                     }.value
                     self.activePane?.reloadIfShowingListing()
                     self.activePane?.select(name: dmg.lastPathComponent)
+                    Self.recordActivity(
+                        "encryptDMG", sources: urls, destination: dmg, completed: 1)
                 } catch {
+                    Self.recordActivity(
+                        "encryptDMG", sources: urls, completed: 0,
+                        failures: [
+                            .init(
+                                name: name,
+                                reason: L("dmg.failed", "Couldn’t create the disk image"))
+                        ])
                     self.presentInfo(
                         L("dmg.failed", "Couldn’t create the disk image"),
                         error.localizedDescription)
