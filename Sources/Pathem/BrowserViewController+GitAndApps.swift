@@ -88,14 +88,20 @@ extension BrowserViewController {
             return
         }
         let appURL = pane.currentURL.appendingPathComponent(entry.name)
+        confirmAppCleanup(
+            appURL, home: FileManager.default.homeDirectoryForCurrentUser, over: window)
+    }
+
+    func confirmAppCleanup(_ appURL: URL, home: URL, over window: NSWindow) {
         Task { @MainActor [self] in
-            let leftovers = await Task.detached { AppLeftovers.find(forApp: appURL) }.value
+            let leftovers = await Task.detached { AppLeftovers.find(forApp: appURL, home: home) }
+                .value
             let formatter = ByteCountFormatter()
             formatter.countStyle = .file
             let total = leftovers.reduce(Int64(0)) { $0 + $1.size }
             let alert = NSAlert()
             alert.messageText = String(
-                format: L("appdel.title", "Move %@ to the Trash?"), entry.name)
+                format: L("appdel.title", "Move %@ to the Trash?"), appURL.lastPathComponent)
             if leftovers.isEmpty {
                 alert.informativeText = L("appdel.noneBody", "No related support files were found.")
             } else {
