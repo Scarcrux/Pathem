@@ -639,6 +639,42 @@ extension BrowserViewController {
                             && $0.outcome == .ok && $0.undoToken == nil
                     }
                 })
+            let disposablePart = parts[2]
+            select([disposablePart.lastPathComponent], menu: menu)
+            guard pane.selectedLocalURLs().map(\.path) == [disposablePart.path],
+                fm.fileExists(atPath: disposablePart.path)
+            else {
+                check("finder-delete-immediately-activity-fixture", false)
+                finish()
+            }
+            func confirmDelete(_ choice: Int) -> Bool {
+                deleteImmediatelySelection()
+                guard settle(until: { cursorConfirm.debugPopover?.isShown == true }),
+                    let content = cursorConfirm.debugPopover?.contentViewController?.view
+                else { return false }
+                func button(in view: NSView) -> NSButton? {
+                    if let button = view as? NSButton, button.tag == choice { return button }
+                    return view.subviews.lazy.compactMap { button(in: $0) }.first
+                }
+                guard let decision = button(in: content) else { return false }
+                decision.performClick(nil)
+                return settle { !fileConfirmationPending }
+            }
+            check(
+                "finder-delete-immediately-activity-cancel",
+                confirmDelete(1) && fm.fileExists(atPath: disposablePart.path)
+                    && !log.entries(limit: 20).contains { $0.operation == "deleteImmediately" })
+            check("finder-delete-immediately-activity-confirm", confirmDelete(0))
+            check(
+                "finder-delete-immediately-activity-receipt",
+                settle {
+                    !fm.fileExists(atPath: disposablePart.path)
+                        && log.entries(limit: 20).contains {
+                            $0.operation == "deleteImmediately"
+                                && $0.sources == [disposablePart.path]
+                                && $0.outcome == .ok && $0.undoToken == nil
+                        }
+                })
             finish()
         }
         select(["Sample.app"], menu: menu)
