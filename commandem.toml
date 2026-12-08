@@ -2981,6 +2981,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "The existing E2E runner now has an explicit VM-only activity-mutations mode taking an existing DEBUG binary. Host produced a prelaunch SKIP. The signed macOS 27 guest passed both scenarios 2/2 (combined 230/230 and scratch Empty Trash 198/198). The mode uses separate scratch configurations. VM stopped and lease released."
     at = "2026-12-08T04:50:16Z"
 
+  [[mission.comment]]
+    text = "The expanded activity audit flagged Remove Download because it evicts local iCloud copies without recording the provider outcome. The command now persists successful evictions and provider refusals. The activity and transient inventories pass. Live provider activity delivery remains unverified."
+    at = "2026-12-08T05:20:02Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"

@@ -123,6 +123,8 @@ extension BrowserViewController {
                 "offload.nonEvictable",
                 "This item is set to stay downloaded. Turn on Optimize Mac Storage in iCloud settings, or turn off Keep Downloaded for it."
             ))
+        Self.recordActivity(
+            "offload", sources: urls, completed: result.succeeded.count, failures: result.failures)
         pane.reloadIfShowingListing()
         if !result.failures.isEmpty {
             presentFailures(result.failures, title: L("offload.failed", "Couldn’t offload"))
