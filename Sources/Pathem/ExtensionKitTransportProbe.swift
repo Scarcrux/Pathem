@@ -155,13 +155,21 @@ enum ExtensionKitTransportProbe {
         else { throw ContainmentProbeError.missingSuite }
         defer { defaults.removePersistentDomain(forName: suite) }
 
-        let bundleID = "com.scarcrux.pathem.transport-test.fixture"
-        let requirement =
-            "anchor apple generic and identifier \"\(bundleID)\" "
-            + "and certificate leaf[subject.OU] = \"\(ExtensionPolicy.teamID)\""
+        let firstPartyID = "com.scarcrux.pathem.transport-test.fixture"
+        let thirdParty = environment["PATHEM_EXTENSIONKIT_CONTAINMENT_PEER"] == "third-party"
+        let bundleID = thirdParty ? "org.example.pathem-sdk-qa.fixture" : firstPartyID
+        let requirement: String? =
+            thirdParty
+            ? nil
+            : "anchor apple generic and identifier \"\(bundleID)\" "
+                + "and certificate leaf[subject.OU] = \"\(ExtensionPolicy.teamID)\""
         for await identities in try ExtensionKitHost.enabledExtensions() {
             guard let identity = identities.first(where: { $0.bundleIdentifier == bundleID })
             else { continue }
+            if thirdParty {
+                let team = try await ExtensionKitHost.discoverSigningTeam(for: identity)
+                ExtensionPolicy.shared.approve(bundleID, signingTeam: team)
+            }
             let hello = try await ExtensionKitHost.invoke(
                 .init(.hello), on: identity, requirement: requirement)
             guard case .hello = hello.result else { throw ContainmentProbeError.wrongFailure }
@@ -206,6 +214,18 @@ enum ExtensionKitTransportProbe {
                 try await clock.sleep(for: .milliseconds(20))
             }
             print("EXTKIT CONTAINMENT: mounted Settings shows the recorded reason")
+            if thirdParty {
+                guard
+                    let healthyPeer = identities.first(where: {
+                        $0.bundleIdentifier == firstPartyID
+                    })
+                else { throw ContainmentProbeError.missingIdentity }
+                let healthyReply = try await ExtensionKitHost.invoke(.init(.hello), on: healthyPeer)
+                guard case .hello = healthyReply.result else {
+                    throw ContainmentProbeError.wrongFailure
+                }
+                print("EXTKIT CONTAINMENT: independent enabled peer remained responsive")
+            }
             ExtensionPolicy.shared.reenable(bundleID)
             let recovered = try await ExtensionKitHost.invoke(
                 .init(.hello), on: identity, requirement: requirement)

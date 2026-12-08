@@ -168,3 +168,22 @@ the handshake, received `missing_input` for an empty selection, and verified
 that a distinct extension process read the selected fixture and returned
 EPERM for a direct protected read. Both runs exited 0. The guest was stopped
 and its lease released.
+
+## Third-party crash containment receipt
+
+Signed runs on macOS 15.7.7 and 27.2.1 each delivered three XPC interruptions
+(Cocoa error 4099). Disabling enforcement for the planted control allowed a
+fourth exchange and failed with `exceededLimit`. Before the fix, Sequoia blocked
+the fourth exchange but incorrectly reported `thirdPartyApprovalRequired`.
+Invocation now returns the persisted containment reason for a disabled peer.
+
+On both systems, the fixed signed host blocked the fourth exchange, showed
+the reason in mounted Settings, and kept an independent enabled extension
+responsive while the crashing extension was disabled. Re-enabling restored its
+handshake. Each normal run exited 0. Both guests were stopped and their leases
+released.
+
+The actual untrusted replacement control used an ad hoc same-identifier
+bundle, and macOS blocked it before XPC. Pathem's own XPC pin rejection was
+verified separately with a live peer and a deliberately mismatched stored team.
+These runs did not install a replacement signed with another Developer ID.
