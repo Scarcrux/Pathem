@@ -2993,6 +2993,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 Extract Audio activity sample proved original preservation, nonempty M4A output and exact logged source, destination and undo token. Media assertions passed both runs. First combined run 233/234 failed only finder-root-listed before later checks passed; same package reran 234/234 exit 0. VM stopped and lease released."
     at = "2026-12-08T05:52:48Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 Convert to MP4 sample passed 238/238 exit 0 using a scratch copy of the checked-in demo clip. The real command produced a nonempty second MP4, preserved the input bytes, and persisted the exact source, destination folder and undo token. VM stopped and lease released."
+    at = "2026-12-08T06:23:09Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
