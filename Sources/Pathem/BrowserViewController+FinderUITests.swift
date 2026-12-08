@@ -429,6 +429,64 @@ extension BrowserViewController {
                 check("finder-duplicate-activity-log", false, "missing scratch activity log")
                 finish()
             }
+            func confirmDelete(_ choice: Int, start: () -> Void) -> Bool {
+                start()
+                guard settle(until: { cursorConfirm.debugPopover?.isShown == true }),
+                    let content = cursorConfirm.debugPopover?.contentViewController?.view
+                else { return false }
+                func button(in view: NSView) -> NSButton? {
+                    if let button = view as? NSButton, button.tag == choice { return button }
+                    return view.subviews.lazy.compactMap { button(in: $0) }.first
+                }
+                guard let decision = button(in: content) else { return false }
+                decision.performClick(nil)
+                return settle { !fileConfirmationPending }
+            }
+            if ProcessInfo.processInfo.environment["PATHEM_EMPTY_TRASH_ACTIVITY_SAMPLE"] == "1" {
+                let scratchTrash = root.resolvingSymlinksInPath()
+                    .appendingPathComponent("activity-trash", isDirectory: true)
+                let trashed = ["first.txt", "second.txt"].map {
+                    scratchTrash.appendingPathComponent($0)
+                }
+                do {
+                    try fm.createDirectory(at: scratchTrash, withIntermediateDirectories: false)
+                    for item in trashed { try Data(item.lastPathComponent.utf8).write(to: item) }
+                } catch {
+                    check("finder-empty-trash-activity-fixture", false, error.localizedDescription)
+                    finish()
+                }
+                guard
+                    let listed = try? fm.contentsOfDirectory(
+                        at: scratchTrash, includingPropertiesForKeys: nil),
+                    Set(listed.map(\.lastPathComponent)) == Set(trashed.map(\.lastPathComponent))
+                else {
+                    check("finder-empty-trash-activity-listing", false)
+                    finish()
+                }
+                let expectedPaths = Set(listed.map(\.path))
+                check(
+                    "finder-empty-trash-activity-cancel",
+                    confirmDelete(1) { emptyTrashDirectory(scratchTrash) }
+                        && trashed.allSatisfy { fm.fileExists(atPath: $0.path) }
+                        && !log.entries(limit: 20).contains { $0.operation == "emptyTrash" })
+                check(
+                    "finder-empty-trash-activity-confirm",
+                    confirmDelete(0) {
+                        emptyTrashDirectory(scratchTrash)
+                    })
+                check(
+                    "finder-empty-trash-activity-receipt",
+                    settle {
+                        trashed.allSatisfy { !fm.fileExists(atPath: $0.path) }
+                            && fm.fileExists(atPath: source.path)
+                            && log.entries(limit: 20).contains {
+                                $0.operation == "emptyTrash"
+                                    && Set($0.sources) == expectedPaths
+                                    && $0.outcome == .ok && $0.undoToken == nil
+                            }
+                    })
+                finish()
+            }
             select(["source.txt"], menu: menu)
             let previousUndo = actionHistory.undoStack.last?.id
             dispatch("files.duplicate", menu: menu)
@@ -647,24 +705,14 @@ extension BrowserViewController {
                 check("finder-delete-immediately-activity-fixture", false)
                 finish()
             }
-            func confirmDelete(_ choice: Int) -> Bool {
-                deleteImmediatelySelection()
-                guard settle(until: { cursorConfirm.debugPopover?.isShown == true }),
-                    let content = cursorConfirm.debugPopover?.contentViewController?.view
-                else { return false }
-                func button(in view: NSView) -> NSButton? {
-                    if let button = view as? NSButton, button.tag == choice { return button }
-                    return view.subviews.lazy.compactMap { button(in: $0) }.first
-                }
-                guard let decision = button(in: content) else { return false }
-                decision.performClick(nil)
-                return settle { !fileConfirmationPending }
-            }
             check(
                 "finder-delete-immediately-activity-cancel",
-                confirmDelete(1) && fm.fileExists(atPath: disposablePart.path)
+                confirmDelete(1, start: deleteImmediatelySelection)
+                    && fm.fileExists(atPath: disposablePart.path)
                     && !log.entries(limit: 20).contains { $0.operation == "deleteImmediately" })
-            check("finder-delete-immediately-activity-confirm", confirmDelete(0))
+            check(
+                "finder-delete-immediately-activity-confirm",
+                confirmDelete(0, start: deleteImmediatelySelection))
             check(
                 "finder-delete-immediately-activity-receipt",
                 settle {
