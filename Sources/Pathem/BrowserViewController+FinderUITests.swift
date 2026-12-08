@@ -1,4 +1,5 @@
 #if DEBUG
+import AVFoundation
 import AppKit
 import PathemEngine
 
@@ -800,6 +801,60 @@ extension BrowserViewController {
                     (try? Data(contentsOf: packageFile)) == Data("package payload".utf8)
                         && (try? Data(contentsOf: supportFile)) == Data("support payload".utf8)
                 })
+            let audio = root.appendingPathComponent("activity-audio.m4a")
+            do {
+                let settings: [String: Any] = [
+                    AVFormatIDKey: kAudioFormatMPEG4AAC,
+                    AVSampleRateKey: 44_100,
+                    AVNumberOfChannelsKey: 1,
+                ]
+                let writer = try AVAudioFile(forWriting: audio, settings: settings)
+                guard
+                    let samples = AVAudioPCMBuffer(
+                        pcmFormat: writer.processingFormat, frameCapacity: 4410),
+                    let channel = samples.floatChannelData?[0]
+                else {
+                    check("finder-media-activity-fixture", false, "could not allocate PCM samples")
+                    finish()
+                }
+                samples.frameLength = samples.frameCapacity
+                channel.initialize(repeating: 0, count: Int(samples.frameLength))
+                try writer.write(from: samples)
+            } catch {
+                check("finder-media-activity-fixture", false, error.localizedDescription)
+                finish()
+            }
+            pane.reloadIfShowingListing()
+            guard settle(8, until: { pane.debugHasEntry(audio.lastPathComponent) }) else {
+                check("finder-media-activity-listing", false)
+                finish()
+            }
+            select([audio.lastPathComponent], menu: menu)
+            let priorMediaUndo = actionHistory.undoStack.last?.id
+            check("finder-media-activity-command", commands.perform("media.extractAudio"))
+            check(
+                "finder-media-activity-receipt",
+                settle(20) {
+                    guard let undo = actionHistory.undoStack.last?.id, undo != priorMediaUndo else {
+                        return false
+                    }
+                    return log.entries(limit: 20).contains {
+                        $0.operation == "convertMedia" && $0.sources == [audio.path]
+                            && $0.destination == root.path && $0.outcome == .ok
+                            && $0.undoToken == undo.uuidString
+                    }
+                })
+            let outputs =
+                (try? fm.contentsOfDirectory(at: root, includingPropertiesForKeys: [.fileSizeKey]))?
+                .filter {
+                    $0.pathExtension == "m4a" && $0.lastPathComponent != audio.lastPathComponent
+                } ?? []
+            check(
+                "finder-media-activity-output",
+                outputs.count == 1
+                    && outputs.allSatisfy {
+                        ((try? $0.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0) > 0
+                    } && fm.fileExists(atPath: audio.path))
             finish()
         }
         select(["Sample.app"], menu: menu)
