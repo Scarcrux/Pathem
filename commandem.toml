@@ -2531,6 +2531,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 native follow-up: remote Quick Look selection witness and refusal passed, sidebar sample 213/213 exit 0. Mixed Actions Tags passed in all five views. Finder initially 229/239 because label assertions retained NSMenuItems replaced on menu refresh. Reacquiring current items gave 239/239 exit 0 with no production changes in this harness follow-up. VM stopped and lease released."
     at = "2026-12-07T15:24:31Z"
 
+  [[mission.comment]]
+    text = "Finder parity, native Icon Services: macOS 27 signed VM fixture received 2 URL objects and 2 legacy names (service-alpha.txt, service-beta.txt) from the application menu. Empty Icon selection showed No Services Apply with no new provider receipt. Icon context dispatch and other view routes remain open."
+    at = "2026-12-08T13:54:58Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
