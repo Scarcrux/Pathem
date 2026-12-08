@@ -39,10 +39,14 @@ public enum ExtensionKitHost {
         if let firstParty = ExtensionPolicy.requirement(for: bundleID) {
             return requested ?? firstParty
         }
-        guard case .connect(let approved?) = policy.decide(bundleID),
-            requested == nil || requested == approved
-        else { throw HostError.thirdPartyApprovalRequired }
-        return approved
+        switch policy.decide(bundleID) {
+        case .disabled(let reason):
+            throw HostError.disabledByContainment(reason)
+        case .connect(let approved?) where requested == nil || requested == approved:
+            return approved
+        default:
+            throw HostError.thirdPartyApprovalRequired
+        }
     }
 
     public static let fileToolsID = "com.scarcrux.pathem.extras.file-tools"

@@ -95,6 +95,20 @@ struct ExtensionPolicyTests {
         }
     }
 
+    @Test func transportReportsWhyAnApprovedThirdPartyPeerWasDisabled() throws {
+        let (policy, _, cleanup) = makePolicy()
+        defer { cleanup() }
+        let id = "com.example.thirdparty"
+        policy.approve(id, signingTeam: "ABCD012345")
+        for _ in 0..<ExtensionPolicy.defaultThreshold {
+            policy.recordFailure(id, because: "extension crashed")
+        }
+        let reason = try #require(policy.disabledReason(id))
+        #expect(throws: ExtensionKitHost.HostError.disabledByContainment(reason)) {
+            try ExtensionKitHost.invocationRequirement(for: id, requested: nil, policy: policy)
+        }
+    }
+
     @Test func repeatedFailuresDisableTheExtensionAndStopCallingIt() async {
         let (policy, _, cleanup) = makePolicy()
         defer { cleanup() }
