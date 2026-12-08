@@ -759,6 +759,47 @@ extension BrowserViewController {
             check(
                 "finder-shelf-trash-activity-restored",
                 settle { (try? Data(contentsOf: shelfPart)) == shelfBytes })
+            let cleanupHome = root.appendingPathComponent("activity-cleanup-home")
+            let support = cleanupHome.appendingPathComponent("Library/Caches/Sample")
+                .standardizedFileURL
+            let supportFile = support.appendingPathComponent("marker.txt")
+            let packageFile = package.appendingPathComponent("Contents/inside.txt")
+            do {
+                try fm.createDirectory(at: support, withIntermediateDirectories: true)
+                try Data("support payload".utf8).write(to: supportFile)
+            } catch {
+                check("finder-app-cleanup-activity-fixture", false, error.localizedDescription)
+                finish()
+            }
+            let priorCleanupUndo = actionHistory.undoStack.last?.id
+            confirmAppCleanup(package, home: cleanupHome, over: window)
+            guard settle(until: { window.attachedSheet != nil }),
+                let cleanupSheet = window.attachedSheet
+            else {
+                check("finder-app-cleanup-activity-sheet", false)
+                finish()
+            }
+            window.endSheet(cleanupSheet, returnCode: .alertFirstButtonReturn)
+            check(
+                "finder-app-cleanup-activity-receipt",
+                settle {
+                    guard let undo = actionHistory.undoStack.last?.id, undo != priorCleanupUndo
+                    else { return false }
+                    return !fm.fileExists(atPath: package.path)
+                        && !fm.fileExists(atPath: support.path)
+                        && log.entries(limit: 20).contains {
+                            $0.operation == "trash"
+                                && Set($0.sources) == Set([package.path, support.path])
+                                && $0.outcome == .ok && $0.undoToken == undo.uuidString
+                        }
+                })
+            if actionHistory.undoStack.last?.id != priorCleanupUndo { actionHistory.undo() }
+            check(
+                "finder-app-cleanup-activity-restored",
+                settle {
+                    (try? Data(contentsOf: packageFile)) == Data("package payload".utf8)
+                        && (try? Data(contentsOf: supportFile)) == Data("support payload".utf8)
+                })
             finish()
         }
         select(["Sample.app"], menu: menu)
