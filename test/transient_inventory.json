@@ -827,26 +827,26 @@
       ],
       "reason": "Native system UI; reviewed constructor/configuration and presentation receiver. Class C presentation/dismissal only. Cancel without selecting anything outside the owned fixture. No handler, provider, torrent-client or owner-file side effects authorized by this row."
     },
-    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:304:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:307:9:beginSheetModal": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:298:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:301:21:NSAlert"
       ],
       "reason": "Disk image name/password accessory; Create writes an encrypted image. Cancel only, no password or image creation.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:351:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:363:9:beginSheetModal": {
       "class": "A",
       "kind": "alert",
       "custom_content": false,
       "destructive": true,
       "default_destructive_intended": true,
       "builders": [
-        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:341:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+SelectionTransforms.swift:353:21:NSAlert"
       ],
       "reason": "Plain secure erase confirmation is class A because random overwrite/deletion skips Trash and cannot be undone. Runtime six-digit count.  Return confirms: intended under the explicit-action rule, applied 2026-11-16, owner informed.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample.",
