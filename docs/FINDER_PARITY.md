@@ -139,7 +139,13 @@ while the Swift method had exported `writeSelectionTo:types:`. After explicitly 
 the AppKit selector, both menus delivered the two selected filenames in the file URL and
 legacy filename representations. Clearing the selection showed “No Services Apply” in
 the application menu. The Finder UI harness checks the selector in all five views.
-Native delivery in the other views and Shortcuts Quick Actions still need verification.
+On macOS 27, the Icon view also dispatched both selected fixture files to
+the installed provider through the application Services menu. The fresh
+receipt showed two file URL objects and two legacy filenames. After clearing
+the Icon selection, the menu displayed “No Services Apply” and no new receipt
+appeared. The Icon context menu was visible briefly over VNC, but no context
+dispatch was verified. Native context dispatch beyond List, the other
+selection views, and Shortcuts Quick Actions still need verification.
 
 ## F5. Quick Actions: what is and is not possible
 
