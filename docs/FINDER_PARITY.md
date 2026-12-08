@@ -143,9 +143,10 @@ On macOS 27, the Icon view also dispatched both selected fixture files to
 the installed provider through the application Services menu. The fresh
 receipt showed two file URL objects and two legacy filenames. After clearing
 the Icon selection, the menu displayed “No Services Apply” and no new receipt
-appeared. The Icon context menu was visible briefly over VNC, but no context
-dispatch was verified. Native context dispatch beyond List, the other
-selection views, and Shortcuts Quick Actions still need verification.
+appeared. A separate native Icon context-menu dispatch produced a fresh
+receipt with both file URL objects and both legacy filenames. The VNC driver
+held the right button for 350 ms before release so the menu stayed open.
+The other selection views and Shortcuts Quick Actions still need verification.
 
 ## F5. Quick Actions: what is and is not possible
 
