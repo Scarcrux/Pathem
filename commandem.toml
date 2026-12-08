@@ -2945,6 +2945,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Expanded mutation inventory flagged Backup and encrypted disk-image creation without activity entries. Both now log outcome and output; encrypted-image failures use a localized summary without raw subprocess diagnostics. Expanded inventory, omission controls and transient inventory pass. Native activity rows remain open."
     at = "2026-12-08T00:13:58Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 encrypted-image activity sample passed 219/219 exit 0. The mounted password sheet drove image creation, produced a nonempty image and persisted the matching successful activity row. The generated fixture password was absent from serialized activity entries. Backup and encrypted-image failure cases remain open. VM stopped and lease released."
+    at = "2026-12-08T02:15:32Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
