@@ -119,10 +119,14 @@ extension BrowserViewController {
 
     /// Permanently erase everything in the (home) Trash, after a confirmation at the pointer.
     func emptyTrash(then completion: (() -> Void)? = nil) {
+        emptyTrashDirectory(homeTrashURL, then: completion)
+    }
+
+    func emptyTrashDirectory(_ directory: URL, then completion: (() -> Void)? = nil) {
         guard !fileOperationBusy else { return }
         let items =
             (try? FileManager.default.contentsOfDirectory(
-                at: homeTrashURL, includingPropertiesForKeys: nil)) ?? []
+                at: directory, includingPropertiesForKeys: nil)) ?? []
         guard !items.isEmpty, view.window != nil else {
             NSSound.beep()
             return
