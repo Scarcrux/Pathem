@@ -2965,6 +2965,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Signed macOS 27 focused Empty Trash sample passed 198/198 exit 0. Cancel preserved the two scratch files with no operation row; Confirm removed both, preserved the neighboring file, and persisted their exact directory-enumeration paths without an undo token. Earlier focused runs reached both choices but the log assertion compared paths constructed differently from the OS enumeration. The first combined run stopped at earlier selection checks before Empty Trash. No real Trash used. VM stopped and lease released."
     at = "2026-12-08T03:49:14Z"
 
+  [[mission.comment]]
+    text = "Combined signed macOS 27 activity sample passed 226/226 exit 0 after waiting for the refreshed fixture rows before selecting Merge and Put Back inputs. The earlier 216/221 run failed at those selection witnesses. The harness still asserts exact selection, outputs and persisted rows. No production change. VM stopped and lease released."
+    at = "2026-12-08T04:03:28Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
