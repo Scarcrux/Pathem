@@ -539,6 +539,11 @@ extension BrowserViewController {
                                 && $0.destination == root.path && $0.outcome == .ok
                         }
                 })
+            pane.reloadIfShowingListing()
+            guard settle(8, until: { pane.debugHasEntry(parts[0].lastPathComponent) }) else {
+                check("finder-merge-activity-listing", false)
+                finish()
+            }
             select([parts[0].lastPathComponent], menu: menu)
             check("finder-merge-activity-command", commands.perform("files.merge"))
             check(
@@ -677,6 +682,11 @@ extension BrowserViewController {
                 window.endSheet(backupAlert, returnCode: .alertFirstButtonReturn)
             }
             // Seed only our scratch entry. The real Trash is never read or written.
+            pane.reloadIfShowingListing()
+            guard settle(8, until: { pane.debugHasEntry(source.lastPathComponent) }) else {
+                check("finder-put-back-activity-listing", false)
+                finish()
+            }
             let restored = root.appendingPathComponent("ordinary/restored.txt")
             select(["source.txt"], menu: menu)
             guard pane.selectedLocalURLs().map(\.path) == [source.path] else {
