@@ -2989,6 +2989,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "The expanded mutation inventory flagged Convert Media. The command now records inputs, output folder, successful conversions, errors, and the existing undo entry. The audit and transient inventory pass. Native conversion receipt remains open."
     at = "2026-12-08T05:35:08Z"
 
+  [[mission.comment]]
+    text = "Signed macOS 27 Extract Audio activity sample proved original preservation, nonempty M4A output and exact logged source, destination and undo token. Media assertions passed both runs. First combined run 233/234 failed only finder-root-listed before later checks passed; same package reran 234/234 exit 0. VM stopped and lease released."
+    at = "2026-12-08T05:52:48Z"
+
 [[mission]]
   id = "m-768176ca"
   title = "Finder Group By and Sort By screenshot parity"
