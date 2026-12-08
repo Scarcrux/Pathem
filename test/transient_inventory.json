@@ -571,14 +571,14 @@
       "reason": "Shortcut-selection popup accessory. Shortcut actions are external and arbitrary; cancel only, no real shortcut execution.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
     },
-    "Sources/Pathem/BrowserViewController+MediaTools.swift:158:30:presentSheet": {
+    "Sources/Pathem/BrowserViewController+MediaTools.swift:163:30:presentSheet": {
       "class": "A",
       "kind": "alert",
       "custom_content": false,
       "destructive": true,
       "default_destructive_intended": true,
       "builders": [
-        "Sources/Pathem/BrowserViewController+MediaTools.swift:148:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+MediaTools.swift:153:21:NSAlert"
       ],
       "reason": "Remove GPS metadata from originals without Trash, so class A despite plain text/two buttons. Runtime six-digit count.  Return confirms: intended under the explicit-action rule, applied 2026-11-16, owner informed.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample.",
@@ -588,14 +588,14 @@
         "scope": "Return confirms an explicitly invoked destructive action; applied 2026-11-16, owner informed."
       }
     },
-    "Sources/Pathem/BrowserViewController+MediaTools.swift:369:9:beginSheetModal": {
+    "Sources/Pathem/BrowserViewController+MediaTools.swift:374:9:beginSheetModal": {
       "class": "A",
       "kind": "alert",
       "custom_content": true,
       "destructive": false,
       "default_destructive_intended": false,
       "builders": [
-        "Sources/Pathem/BrowserViewController+MediaTools.swift:363:21:NSAlert"
+        "Sources/Pathem/BrowserViewController+MediaTools.swift:368:21:NSAlert"
       ],
       "reason": "Image conversion format, size and strip-metadata accessory. No conversion is authorized by layout checks.",
       "coverage_status": "Source review only; native task 11 coverage pending. Outside the ten-alert Unit 1 structural sample."
