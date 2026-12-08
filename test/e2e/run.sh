@@ -11,6 +11,7 @@
 # Usage:
 #   test/e2e/run.sh              # fast: against the debug `swift build` binary
 #   test/e2e/run.sh --input-delivery # only the two scripted keyboard and Finder-shaped drop probes
+#   test/e2e/run.sh --activity-mutations /absolute/path/to/Pathem # VM-only, existing debug binary
 #   test/e2e/run.sh --packaged   # against the signed .app from package.sh (also checks
 #                                # the bundle is complete: catches packaging regressions
 #                                # like the missing-resource-bundle launch crash)
@@ -18,7 +19,14 @@
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 cd "$ROOT"
-"$ROOT/scripts/toolchain_preflight.sh" || exit 1
+if [[ "${1:-}" == "--activity-mutations" ]]; then
+  if [[ "$(/usr/sbin/sysctl -n kern.hv_vmm_present 2>/dev/null)" != 1 ]]; then
+    printf 'RESULT: SKIP activity mutations require a macOS VM\n'
+    exit 0
+  fi
+else
+  "$ROOT/scripts/toolchain_preflight.sh" || exit 1
+fi
 
 # Every debug scenario gets disposable application state. This keeps daemon/config checks from
 # reading or mutating the user's real Application Support data.
@@ -196,6 +204,26 @@ if [[ "${1:-}" == "--configuration-root-guards" ]]; then
   [[ -x "$BIN" ]] || { printf 'RESULT: FAIL guard probe requires a binary\n'; exit 2; }
   configuration_root_guard_probe "${@:3}"
   exit $?
+fi
+
+if [[ "${1:-}" == "--activity-mutations" ]]; then
+  BIN="${2:-}"
+  if [[ "$BIN" != /* || ! -x "$BIN" ]]; then
+    printf 'RESULT: FAIL activity mutations require an absolute DEBUG binary path\n'
+    exit 2
+  fi
+  scenario "Finder activity mutations" 'RESULT: PASS' env \
+    PATHEM_NO_ACTIVATE=1 PATHEM_FINDER_UI_TEST=1 PATHEM_FINDER_ACTIVITY_SAMPLE=1 \
+    PATHEM_EMPTY_TRASH_ACTIVITY_SAMPLE=0 PATHEM_CONFIG_DIR="$E2E_SCRATCH/finder-activity" "$BIN"
+  scenario "Scratch Empty Trash activity" 'RESULT: PASS' env \
+    PATHEM_NO_ACTIVATE=1 PATHEM_FINDER_UI_TEST=1 PATHEM_FINDER_ACTIVITY_SAMPLE=1 \
+    PATHEM_EMPTY_TRASH_ACTIVITY_SAMPLE=1 PATHEM_CONFIG_DIR="$E2E_SCRATCH/empty-trash-activity" "$BIN"
+  if [[ $pass -eq 2 && $fail -eq 0 ]]; then
+    printf 'RESULT: PASS activity mutations (2/2 scenarios)\n'
+    exit 0
+  fi
+  printf 'RESULT: FAIL activity mutations (%d/2 scenarios)\n' "$pass"
+  exit 1
 fi
 
 echo "==> Building product"
