@@ -2535,6 +2535,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Finder parity, native Icon Services: macOS 27 signed VM fixture received 2 URL objects and 2 legacy names (service-alpha.txt, service-beta.txt) from the application menu. Empty Icon selection showed No Services Apply with no new provider receipt. Icon context dispatch and other view routes remain open."
     at = "2026-12-08T13:54:58Z"
 
+  [[mission.comment]]
+    text = "Finder parity: native Icon right-click Services now dispatches both selected files on macOS 27 (2 URL objects, 2 legacy filenames) in a fresh provider receipt. The VNC driver held the right button for 350 ms before release; the quick-click attempt did not keep the menu open."
+    at = "2026-12-08T15:39:47Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
