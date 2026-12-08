@@ -601,6 +601,23 @@ extension BrowserViewController {
                     }
                         == true
             )
+            let backup = root.appendingPathComponent("activity-backup", isDirectory: true)
+            Task { await self.performBackup([source], to: backup) }
+            check(
+                "finder-backup-activity-receipt",
+                settle(20) {
+                    log.entries(limit: 20).contains {
+                        $0.operation == "backup" && $0.sources == [source.path]
+                            && $0.destination == backup.path && $0.outcome == .ok
+                    }
+                        && (try? Data(
+                            contentsOf: backup.appendingPathComponent(source.lastPathComponent)))
+                            == Data("archive payload".utf8)
+                        && (try? Data(contentsOf: source)) == Data("archive payload".utf8)
+                })
+            if let backupAlert = window.attachedSheet {
+                window.endSheet(backupAlert, returnCode: .alertFirstButtonReturn)
+            }
             // Seed only our scratch entry. The real Trash is never read or written.
             let restored = root.appendingPathComponent("ordinary/restored.txt")
             select(["source.txt"], menu: menu)
