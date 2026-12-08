@@ -103,13 +103,14 @@ extension BrowserViewController {
         activePane?.flashStatus(L("bvc.convertingMedia", "Converting media…"))
         Task { @MainActor in
             var created: [String] = []
-            var failed = 0
+            var failures: [FileOperations.Failure] = []
             for url in urls {
                 do {
                     let out = try await MediaConverter.convert(url, to: target, into: folder)
                     created.append(out.lastPathComponent)
                 } catch {
-                    failed += 1
+                    failures.append(
+                        .init(name: url.lastPathComponent, reason: error.localizedDescription))
                 }
             }
             self.activePane?.reloadIfShowingListing()
@@ -121,13 +122,17 @@ extension BrowserViewController {
                 self.activePane?.flashStatus(
                     String(format: L("bvc.convertedMedia", "Converted %d file(s)"), created.count))
             }
-            if failed > 0 {
+            Self.recordActivity(
+                "convertMedia", sources: urls, destination: folder, completed: created.count,
+                failures: failures,
+                undo: created.isEmpty ? nil : self.actionHistory.undoStack.last?.id)
+            if !failures.isEmpty {
                 self.presentInfo(
                     L("bvc.convertMediaFailedTitle", "Couldn’t convert some media"),
                     String(
                         format: L(
                             "bvc.convertMediaFailedBody", "%d file(s) couldn’t be converted."),
-                        failed))
+                        failures.count))
             }
         }
     }

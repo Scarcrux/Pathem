@@ -207,6 +207,7 @@ final class ActivityDrawerController: NSObject, NSTableViewDataSource, NSTableVi
         case "encryptDMG": return L("bvc.cmd.encryptDMG", "New Encrypted Disk Image…")
         case "split": return L("bvc.cmd.split", "Split File…")
         case "merge": return L("bvc.cmd.mergeParts", "Merge Parts")
+        case "convertMedia": return L("bvc.convertMediaAction", "Convert Media")
         case "duplicate": return L("bvc.duplicateAction", "Duplicate")
         case "create": return L("activity.op.create", "Create")
         case "link": return L("activity.op.link", "Link")
