@@ -114,3 +114,19 @@ steps. Its pre-grant fixture creation returned EPERM. The host-only Full Disk
 Access decision is recorded on the Phase 2 roadmap. The prior macOS 15
 first-party transport receipt covers that platform's transport, while
 third-party clean install and update still need their own receipts.
+
+## Clean macOS 27.2.1 isolation receipt
+
+The new third-party identifier was absent before staging and started disabled
+in the native picker. After system enablement, Pathem required separate
+signer approval. Before Full Disk Access, the host could not create the
+protected fixture and returned EPERM.
+
+With owner authorization, Full Disk Access was granted only to the signed
+Pathem host through System Settings inside the headless guest. The restarted
+host opened the protected fixture. The approved sandboxed peer read the
+selected handle in a distinct process and returned EPERM for a direct
+protected-file open. The no-selection request returned `missing_input`.
+Unapproved and revoked calls were refused, and the live wrong-team pin was
+rejected before selected-file dispatch. The signed transport probe exited 0.
+The guest was stopped and its lease released.
