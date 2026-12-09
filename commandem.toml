@@ -3877,4 +3877,27 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Review approved SDK for the release gate: 41 extension tests pass on 2c3b4485; acceptance receipts and the containment fix reviewed. Open limits: cross-publisher Developer ID replacement untested; macOS 15 install receipt inherited a prior Full Disk Access grant. Tag and publication still need the release gate and owner approval."
     at = "2026-12-08T23:53:23Z"
+
+[[mission]]
+  id = "m-049b62b5"
+  title = "Customization gallery: themes, icon sets and extensions in one place"
+  status = "next"
+  note = "Trigger: owner asked on 2026-12-08 where the gallery for themes and extensions is. Evidence: the in-app Themes window has a card grid and pathem.app/themes lists 27 catalog themes, but there is no creator submission or review path (open task in the community themes Mission), no listing for the 13 built-in icon sets, and no way to browse or discover extensions: v1 discovery is a separately installed companion app plus the macOS extension picker. Seed content: 27 themes, 13 icon sets, the Pathem Extras extension (SHA-256, Image Dimensions, Copy as Markdown Links, Open in Editor), the standalone companion template, VS Code and iTerm2 palette import, and the VS Code Reveal integration. Out of scope until designed: hosting third-party extension binaries."
+  issue = 0
+
+  [[mission.task]]
+    id = "t-a231556f"
+    title = "Design the gallery: one browsable surface (site and in-app) with categories for themes, icon sets and extensions, and what each entry shows"
+
+  [[mission.task]]
+    id = "t-a27d3504"
+    title = "Extensions directory v1: list Pathem Extras and approved third-party companions with signer, permissions and a link to the developer's signed download, not hosted binaries"
+
+  [[mission.task]]
+    id = "t-f56c1ca2"
+    title = "Icon sets: add the 13 built-in sets with previews"
+
+  [[mission.task]]
+    id = "t-145201ed"
+    title = "Creator submission path for themes and extensions: review, updates and removal (absorbs the open community-theme task)"
 # <<< commandem roadmap <<<
