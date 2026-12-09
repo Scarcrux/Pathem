@@ -3882,7 +3882,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   id = "m-049b62b5"
   title = "Extend the Themes gallery to icon sets and extensions"
   status = "next"
-  note = "Trigger: owner asked on 2026-12-08 where the gallery for themes and extensions is. Evidence: the Themes gallery already ships in every build (Settings > Appearance > Themes...): Browse with search, live Preview, Install, Update to a newer revision, Installed and Uninstall, from a hosted catalog of 27 approved themes. Creators submit through a GitHub issue form (Submit a Theme... prepares it); a maintainer reviews in a private local dashboard and publishes a catalog snapshot. Gaps: icon sets (13 built in) and extensions have no listing; extension discovery is a separately installed companion app plus the macOS extension picker; there is no one-click install link from pathem.app; publishing a snapshot to the catalog host is a manual deployment step. Correction: an earlier version of this note said no submission path existed, which was wrong."
+  note = "Trigger: owner asked on 2026-12-08 where the gallery for themes and extensions is. Evidence: the Themes gallery already ships in every build (Settings > Appearance > Themes...): Browse with search, live Preview, Install, Update to a newer revision, Installed and Uninstall, from a hosted catalog of 27 approved themes. Creators submit through a GitHub issue form (Submit a Theme... prepares it); a maintainer reviews in a private local dashboard and publishes a catalog snapshot. Gaps: file icon sets (10 built in) and extensions have no listing; extension discovery is a separately installed companion app plus the macOS extension picker; there is no one-click install link from pathem.app; publishing a snapshot to the catalog host is a manual deployment step. Correction: an earlier version of this note said no submission path existed, which was wrong."
   issue = 0
 
   [[mission.task]]
@@ -3895,7 +3895,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
 
   [[mission.task]]
     id = "t-f56c1ca2"
-    title = "Icon sets: add the 13 built-in sets with previews"
+    title = "Icon sets: add the 10 built-in file icon sets with previews (site previews done in 05b31f1a)"
 
   [[mission.task]]
     id = "t-145201ed"
