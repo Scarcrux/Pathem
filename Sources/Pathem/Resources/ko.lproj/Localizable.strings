@@ -2209,3 +2209,10 @@
 "ext.needsApproval" = "연결되지 않음: 이 타사 확장 프로그램을 사용하려면 승인하세요";
 "ext.reenable" = "다시 켜기";
 "ext.revoke" = "승인 취소";
+"cloudCombine.command" = "iCloud 폴더 합치기…";
+"cloudCombine.explanation" = "iCloud는 다른 Mac의 파일을 별도 폴더에 저장할 수 있습니다.";
+"cloudCombine.details" = "‘%@’의 내용을 ‘%@’(으)로 이동하시겠습니까? 이미 사용 중인 이름의 항목과 원래 폴더는 그대로 유지됩니다.";
+"cloudCombine.move" = "합치기";
+"cloudCombine.folderChanged" = "원본 또는 대상 폴더가 변경되었습니다.";
+"cloudCombine.empty" = "폴더가 이미 비어 있습니다.";
+"cloudCombine.title" = "%@(으)로 합치기…";

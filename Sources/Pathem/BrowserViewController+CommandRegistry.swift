@@ -357,6 +357,17 @@ extension BrowserViewController {
             "files.offload", L("bvc.cmd.offload", "Remove Download"),
             enabled: { [weak self] in self?.cloudActions().showsRemoveDownload ?? false }
         ) { [weak self] in self?.offloadSelection() }
+        add(
+            "files.combineCloudFolder", L("cloudCombine.command", "Combine iCloud Folder…"),
+            enabled: { [weak self] in
+                guard let self, !self.fileOperationBusy,
+                    let source = self.cloudFolderCombineSource()
+                else { return false }
+                return CloudFolderCombine.destination(
+                    for: source, in: CloudFolderCombine.cloudDriveRoot)
+                    != nil
+            }
+        ) { [weak self] in self?.combineCloudFolder() }
         add("files.backupTo", L("bvc.cmd.backupTo", "Back Up To…"), enabled: hasLocalSelection) {
             [weak self] in self?.backupSelection()
         }

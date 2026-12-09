@@ -2209,3 +2209,10 @@
 "ext.needsApproval" = "Non connessa: autorizza questa estensione di terze parti per usarla";
 "ext.reenable" = "Riattiva";
 "ext.revoke" = "Revoca autorizzazione";
+"cloudCombine.command" = "Unisci cartella iCloud…";
+"cloudCombine.explanation" = "iCloud può creare una cartella separata per i file di un altro Mac.";
+"cloudCombine.details" = "Spostare il contenuto di «%@» in «%@»? Gli elementi con nomi già in uso e la cartella originale resteranno al loro posto.";
+"cloudCombine.move" = "Unisci";
+"cloudCombine.folderChanged" = "La cartella di origine o di destinazione è cambiata.";
+"cloudCombine.empty" = "La cartella è già vuota.";
+"cloudCombine.title" = "Unisci in %@…";

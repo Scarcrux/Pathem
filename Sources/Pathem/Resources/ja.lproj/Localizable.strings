@@ -2209,3 +2209,10 @@
 "ext.needsApproval" = "未接続：このサードパーティの機能拡張を使用するには承認してください";
 "ext.reenable" = "再度有効にする";
 "ext.revoke" = "承認を取り消す";
+"cloudCombine.command" = "iCloudフォルダを結合…";
+"cloudCombine.explanation" = "iCloudは別のMacのファイル用に個別のフォルダを作成することがあります。";
+"cloudCombine.details" = "「%@」の内容を「%@」に移動しますか？ 同じ名前の項目と元のフォルダはそのまま残ります。";
+"cloudCombine.move" = "結合";
+"cloudCombine.folderChanged" = "移動元または移動先のフォルダが変わりました。";
+"cloudCombine.empty" = "フォルダはすでに空です。";
+"cloudCombine.title" = "%@に結合…";

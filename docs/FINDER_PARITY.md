@@ -231,3 +231,21 @@ The signed follow-up passed 8/8 at the same mount shape and wait limit.
 The menu ejected the fixture and the prefix-named sibling pane retained
 its location and marker. The original unmount timeout did not recur, so
 its cause remains unverified. No physical disk was used.
+
+## iCloud Desktop and Documents migration folders
+
+Opening a matching folder directly inside iCloud Drive displays a status hint.
+The context menu offers Combine into Desktop or Documents when the corresponding
+sibling directory exists. The name is a hint about the folder's possible origin.
+Combine requires confirmation, moves immediate children using the coordinated
+transfer path, and leaves the source directory and conflicting names in place.
+The fixture tests cover both folder names, lookalikes, symlinks, and an actual
+move with a name collision. Live iCloud and native menu delivery await validation.
+
+## Shortcuts Quick Actions
+
+Apple's Shortcuts command-line documentation limits folder filtering to custom
+folders. The generated Finder Quick Actions collection is unavailable through
+that filter. The existing shortcut picker lists installed shortcuts generally.
+Native Finder Quick Actions parity still needs a supported discovery route or
+a verified Services-based workflow for an actual configured shortcut.

@@ -2209,3 +2209,10 @@
 "ext.needsApproval" = "Sin conexión: autoriza esta extensión de terceros para usarla";
 "ext.reenable" = "Volver a activar";
 "ext.revoke" = "Revocar autorización";
+"cloudCombine.command" = "Combinar carpeta de iCloud…";
+"cloudCombine.explanation" = "iCloud puede crear una carpeta aparte para los archivos de otro Mac.";
+"cloudCombine.details" = "¿Mover el contenido de «%@» a «%@»? Los elementos con nombres ya usados y la carpeta original permanecerán en su lugar.";
+"cloudCombine.move" = "Combinar";
+"cloudCombine.folderChanged" = "La carpeta de origen o destino ha cambiado.";
+"cloudCombine.empty" = "La carpeta ya está vacía.";
+"cloudCombine.title" = "Combinar en %@…";

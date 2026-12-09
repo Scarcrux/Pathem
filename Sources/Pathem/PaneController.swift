@@ -1021,6 +1021,9 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
             return
         }
         if smartActive { return }  // a smart-result view isn't a folder to refresh
+        cloudFolderCombineHint =
+            CloudFolderCombine.destination(for: nav.current, in: CloudFolderCombine.cloudDriveRoot)
+            != nil
         // Leaving the mounted archive's subtree (sidebar jump, path-bar) drops the session.
         if let session = archiveSession,
             !nav.current.standardizedFileURL.path.hasPrefix(
@@ -2385,6 +2388,8 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
         }
     }
 
+    private var cloudFolderCombineHint = false
+
     private func updateStatus() {
         if let searchPhase {
             statusLabel.stringValue = searchPhase
@@ -2438,6 +2443,14 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
         }
         if statusOptions.freeSpace, let free = freeSpaceString() { parts.append(free) }
         var text = parts.joined(separator: " · ")
+        if cloudFolderCombineHint, remote == nil, !smartActive, selected.isEmpty,
+            !showingSearchResults
+        {
+            let hint = L(
+                "cloudCombine.explanation",
+                "iCloud may create a separate folder for files from another Mac.")
+            text = text.isEmpty ? hint : hint + " · " + text
+        }
         // Note when hidden files are on view, so the mode is legible even in a folder with
         // no hidden files (where the dimmed-row cue alone wouldn't show it).
         if hiddenShown {

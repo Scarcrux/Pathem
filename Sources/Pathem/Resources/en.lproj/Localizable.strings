@@ -2251,3 +2251,10 @@
 "ext.needsApproval" = "Not connected: approve this third-party extension to use it";
 "ext.reenable" = "Turn back on";
 "ext.revoke" = "Revoke approval";
+"cloudCombine.command" = "Combine iCloud Folder…";
+"cloudCombine.explanation" = "iCloud may create a separate folder for files from another Mac.";
+"cloudCombine.details" = "Move the contents of “%@” into “%@”? Items with names already in use and the original folder will stay in place.";
+"cloudCombine.move" = "Combine";
+"cloudCombine.folderChanged" = "The source or destination folder changed.";
+"cloudCombine.empty" = "The folder is already empty.";
+"cloudCombine.title" = "Combine into %@…";
