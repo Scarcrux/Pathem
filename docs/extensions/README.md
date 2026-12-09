@@ -1,8 +1,7 @@
 # Pathem extension developer guide
 
 The Pathem Extension SDK uses the non-UI ExtensionKit point
-`com.scarcrux.pathem.extension` on macOS 15 or later. The public SDK is a
-release candidate. Use a Developer ID-signed Pathem test build.
+`com.scarcrux.pathem.extension` on macOS 15 or later. Use the signed Pathem 0.10.0 release or later.
 
 ## Install and approve a companion
 
@@ -89,14 +88,13 @@ read the selected file through the supplied handle, and received `EPERM`
 when it opened the protected fixture directly. The host could open that
 fixture with Full Disk Access.
 
-## Command compatibility draft
+## Public command compatibility
 
-The proposed public v1 surface is **Hello** and **Command**. Hello returns stable
+The public v1 surface is **Hello** and **Command**. Hello returns stable
 command identifiers and the handlers they bind. Command returns a JSON value or
 a typed failure. Use a file handle only for the request that supplied it. The
 [signed third-party receipt](THIRD_PARTY_ACCEPTANCE.md) records initial
-approval, revocation, and selected-file isolation. Clean guest and
-replacement-signature checks remain open.
+approval, revocation, same-team updates, and selected-file isolation. It also records the scope of the replacement-signature checks.
 
 The [literal wire fixtures](../../Tests/PathemEngineTests/ExtensionKitProtocolTests.swift)
 pin the v1 request and reply independently of the SDK encoder. A command request
@@ -107,8 +105,7 @@ An unsupported version or mismatched reply is rejected.
 
 ## Troubleshooting
 
-- **Extensions Settings is missing.** Launch the packaged host with the
-  opt-in and verify that an earlier host instance has quit.
+- **Extensions Settings is missing.** Launch the packaged host and verify that an earlier host instance has quit.
 - **The companion is absent.** Open it once, confirm the nested extension's
   point identifier, and verify both signatures. Check the system approval
   browser even if PlugInKit reports an election.
