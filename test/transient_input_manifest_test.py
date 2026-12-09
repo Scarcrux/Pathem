@@ -22,6 +22,19 @@ class RuntimeInputControls(unittest.TestCase):
             p=self.root/name;p.parent.mkdir(parents=True,exist_ok=True);p.write_bytes(content)
         self.tool=patch('transient_input_manifest.subprocess.check_output',return_value='binary:\n\t@rpath/Sparkle.framework/Versions/B/Sparkle (compatibility version 1.0)\n\t/System/Library/Frameworks/AppKit.framework/AppKit (compatibility version 1.0)\n')
         self.tool.start();self.addCleanup(self.tool.stop)
+    def test_external_prebuilt_binary_and_resources_are_bound(self):
+        from shutil import copytree
+
+        with TemporaryDirectory() as directory:
+            external = Path(directory) / 'debug'
+            copytree(self.binary.parent, external)
+            binary = external / 'Pathem'
+            before = digest(self.root, binary)
+            self.binary.write_bytes(b'stale local build')
+            self.assertEqual(before, digest(self.root, binary))
+            (external / 'Pathem_Pathem.bundle/CHANGELOG.md').write_bytes(b'changed')
+            self.assertNotEqual(before, digest(self.root, binary))
+
     def test_unchanged_inputs_stable(self):self.assertEqual(digest(self.root),digest(self.root))
     def test_bundled_non_catalog_resource_is_bound(self):
         before=digest(self.root);(self.root/'.build/debug/Pathem_Pathem.bundle/CHANGELOG.md').write_text('changed')

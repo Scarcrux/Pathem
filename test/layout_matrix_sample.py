@@ -15,7 +15,7 @@ from layout_matrix_baseline import compare
 os.umask(0o077)
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-BIN = ROOT / '.build/debug/Pathem'
+BIN = pathlib.Path(os.environ.get('PATHEM_E2E_PREBUILT_BIN', ROOT / '.build/debug/Pathem'))
 parser = argparse.ArgumentParser()
 parser.add_argument('case', choices=['clean', 'terminal-collapse', 'icon-label-short', 'accessory-short'])
 parser.add_argument('--full', action='store_true', help='Approved Unit 2 covering set, below150 cells/240sec')

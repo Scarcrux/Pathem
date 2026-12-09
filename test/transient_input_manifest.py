@@ -5,7 +5,7 @@ import subprocess
 from transient_app_bundle import dependency_paths
 
 
-def paths(root):
+def paths(root, binary=None):
     root = Path(root)
     selected = set()
     for name in ['Sources', 'vendor']:
@@ -15,7 +15,7 @@ def paths(root):
     isolation_helper=root/'test/layout_matrix_support.py'
     if isolation_helper.is_file(): selected.add(isolation_helper)
     selected.update(p for p in (root/'test').glob('transient*.json') if p.name != 'transient_known_findings.json')
-    binary = root/'.build/debug/Pathem'
+    binary = Path(binary) if binary is not None else root/'.build/debug/Pathem'
     selected.add(binary)
     selected.update(p for p in (binary.parent/'Pathem_Pathem.bundle').rglob('*') if p.is_file())
     dependencies = dependency_paths(subprocess.check_output(['otool','-L',str(binary)],text=True))
@@ -34,11 +34,15 @@ def paths(root):
     return sorted(selected)
 
 
-def digest(root):
+def digest(root, binary=None):
     root = Path(root)
     digest = hashlib.sha256()
-    for path in paths(root):
-        digest.update(str(path.relative_to(root)).encode())
+    for path in paths(root, binary):
+        try:
+            label = path.relative_to(root)
+        except ValueError:
+            label = Path('prebuilt') / path.relative_to(Path(binary).parent)
+        digest.update(str(label).encode())
         with path.open('rb') as stream:
             for chunk in iter(lambda: stream.read(1024*1024),b''): digest.update(chunk)
     return digest.hexdigest()
