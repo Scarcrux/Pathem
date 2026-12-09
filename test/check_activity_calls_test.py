@@ -17,6 +17,8 @@ class ActivityInventoryTests(unittest.TestCase):
             for surface in ("GitAndApps", "MediaTools", "Rename", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger"):
                 (source / f"BrowserViewController+{surface}.swift").touch()
             drop_menu = source / "BrowserViewController+DropMenu.swift"
+            archive = source / "BrowserViewController+Archives.swift"
+            archive.touch()
             drop_menu.write_text("""extension BrowserViewController {
     func delegated() {
         dropFiles(items, move: true, into: folder)
@@ -68,6 +70,16 @@ class ActivityInventoryTests(unittest.TestCase):
             copy_red = check()
             self.assertEqual(copy_red.returncode, 1, copy_red.stdout + copy_red.stderr)
             self.assertIn("addedCommand mutates files without recording activity", copy_red.stdout)
+
+            drop_menu.write_text("")
+            for call in ("compressKeepingBoth", "extract", "extractHere", "repack"):
+                with self.subTest(archive_call=call):
+                    archive.write_text(
+                        f"    func archiveCommand() {{\n        try Archiver.{call}(input)\n    }}\n"
+                    )
+                    result = check()
+                    self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                    self.assertIn("archiveCommand mutates files without recording activity", result.stdout)
 
 
 if __name__ == "__main__":
