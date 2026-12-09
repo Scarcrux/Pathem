@@ -5,6 +5,18 @@ Pathem never forces it in front of you. Author new versions at the top,
 newest-first, as `## <version> - <date>` followed by `-` bullet lines. This file
 is bundled into the app and read by the Release Notes window.
 
+## 0.10.0 - 2026-12-09
+- Extensions: Pathem can now run extensions that add commands to its menus, the List view and the command palette. Each runs in its own sandboxed process through Apple's ExtensionKit, so it reads only the files you select and a crash cannot take Pathem down.
+- Manage extensions in Settings > Extensions. A third-party extension does nothing until you approve it, your approval is tied to the developer's signing identity, and updates from the same developer keep it. You can revoke approval at any time.
+- An extension that keeps crashing is switched off automatically, and Settings shows why. Your other extensions keep working.
+- For developers: a Swift extension SDK and a companion app template.
+- The Activity log now records nearly everything Pathem does to files, including Duplicate, rename, Put Back, permanent delete, tag and attribute changes, split and merge, backups, encrypted disk images, media conversion, remote transfers, and undo and redo.
+- Safer file operations: extracting and compressing never overwrite existing items, a drop never replaces an existing file at the destination, and remote uploads and renames refuse unsafe names and never overwrite.
+- Free-form tags: remove any tag, edit the tag list, and see mixed tags in pane Actions.
+- The Name column stays pinned when the List view scrolls sideways.
+- The Services menu works with your selection in the List and Icon views, and Quick Look stays on your local selection.
+- Long names fit in sheets, panels and the transfer progress and queue windows, and ejecting a volume leaves unrelated panes in place.
+
 ## 0.9.6 - 2026-11-26
 - Stack the two panes top and bottom (View > Stack Panes Vertically), and show an always-visible folder tree with multiple roots, pinned folders, Reveal in Folder Tree and drop targets.
 - Tabs can be locked, closed tabs can be reopened, Control-Tab switches between recent tabs, and sets of tabs can be saved as groups.
