@@ -376,6 +376,7 @@ def render(listings, stylesheet_version):
   <nav class="nav-links" aria-label="Website">
     <a href="/#features">Features</a>
     <a class="guide-link" href="/docs/">Guides</a>
+    <a href="/gallery/">Gallery</a>
     <a class="here" href="/themes/" aria-current="page">Themes</a>
     <a class="home-link" href="/">Home</a>
   </nav>
@@ -402,6 +403,7 @@ def render(listings, stylesheet_version):
     </a>
     <div class="foot-links">
       <a href="/docs/">Documentation &amp; guides</a>
+      <a href="/gallery/">Gallery</a>
       <a href="/themes/" aria-current="page">Community themes</a>
       <a href="/privacy/">Privacy</a>
       <a href="https://github.com/Scarcrux/Pathem/security/policy">Security</a>
