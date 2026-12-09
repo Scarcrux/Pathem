@@ -69,8 +69,17 @@ extension BrowserViewController {
             let out = await Task.detached { Self.buildPDF(from: urls, in: folder) }.value
             self.activePane?.reloadIfShowingListing()
             if let out {
+                Self.recordActivity(
+                    "createPDF", sources: urls, destination: out, completed: 1)
                 self.activePane?.select(name: out.lastPathComponent)
             } else {
+                Self.recordActivity(
+                    "createPDF", sources: urls, destination: folder, completed: 0,
+                    failures: [
+                        .init(
+                            name: folder.lastPathComponent,
+                            reason: L("bvc.createPDFFailedTitle", "Couldn’t create PDF"))
+                    ])
                 self.presentInfo(
                     L("bvc.createPDFFailedTitle", "Couldn’t create PDF"),
                     L(
