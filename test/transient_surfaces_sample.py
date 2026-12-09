@@ -19,6 +19,7 @@ from transient_catalogs import shipped_languages, A_LANGUAGES
 from layout_matrix_support import defaults_snapshot, verify_defaults
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+BIN = pathlib.Path(os.environ.get('PATHEM_E2E_PREBUILT_BIN', ROOT / '.build/debug/Pathem'))
 CASES = {'clean': None, 'accessory-short': ('A-rename-', 1),
          'dismiss-failure': ('A-conflict-', 7), 'leaked-window': ('A-rename-', 8),
          'cancel-commits-edit': ('A-rename-', 5)}
@@ -28,7 +29,7 @@ CONFLICT = re.compile(r'Unable to simultaneously satisfy|Unsatisfiable constrain
 
 def source_digest():
     from transient_input_manifest import digest
-    return digest(ROOT)
+    return digest(ROOT, BIN)
 
 
 def validate(log, code, case, language, pilot, expected_cancel, reference=None, full=False, category="all"):
@@ -158,7 +159,7 @@ def run_case(case, language, pilot, full=False, category="all", group=0, probe_o
     print('SAMPLE receipts', scratch, 'case', label, flush=True)
     started = time.monotonic()
     inputs_before = source_digest()
-    executable = ROOT / '.build/debug/Pathem'
+    executable = BIN
     private_domain = None
     if full:
         # AppKit panels can save frame/navigation keys even when cancelled. Give
@@ -231,7 +232,7 @@ def run_case(case, language, pilot, full=False, category="all", group=0, probe_o
         failures |= evidence_findings
         if evidence_findings:
             errors.append('lifecycle product verdict red: unsaved markup lost without a prompt')
-    built_paths = [p for p in (ROOT / '.build/debug/Pathem_Pathem.bundle').rglob('Localizable.strings')
+    built_paths = [p for p in (BIN.parent / 'Pathem_Pathem.bundle').rglob('Localizable.strings')
                    if p.parent.name.casefold() == (language + '.lproj').casefold()]
     catalog_match = False
     if len(built_paths) == 1:

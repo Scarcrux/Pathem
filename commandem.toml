@@ -2539,6 +2539,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
     text = "Finder parity: native Icon right-click Services now dispatches both selected files on macOS 27 (2 URL objects, 2 legacy filenames) in a fresh provider receipt. The VNC driver held the right button for 350 ms before release; the quick-click attempt did not keep the menu open."
     at = "2026-12-08T15:39:47Z"
 
+  [[mission.comment]]
+    text = "Host-built E2E staging keeps activating scenarios in the macOS 27 VM. Missing path and wrong package build exited 2; scenario controls 17/17. Host debug, package and capture-tool warning gates new=0. Guest verified all artifact hashes. Initial ad-hoc package: 15 passed, 3 skipped, 2 dyld failures loading Sparkle. Initial debug encountered temporary-root refusals and a WindowServer virtual GPU stall; guest driver now sets its per-user temporary directory. Signed package and final debug receipts pending."
+    at = "2026-12-09T00:59:35Z"
+
 [[mission]]
   id = "m-e1443252"
   design = "docs/design-shared-gestures.md"
