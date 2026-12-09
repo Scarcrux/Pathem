@@ -15,6 +15,11 @@
 #   test/e2e/run.sh --packaged   # against the signed .app from package.sh (also checks
 #                                # the bundle is complete: catches packaging regressions
 #                                # like the missing-resource-bundle launch crash)
+# Prebuilt debug inputs: PATHEM_E2E_PREBUILT_BIN and PATHEM_E2E_PREBUILT_CAPTURE_CHECKER.
+# Prebuilt packaged inputs: PATHEM_E2E_PREBUILT_APP and PATHEM_E2E_PREBUILT_CATALOG.
+# The VM helper moves all Swift work to the host: the SwiftPM debug build and
+# bin-path query, package.sh release build, catalog bin-path query, and swiftc
+# capture verifier. The independent bundle controls use clang from guest CLT.
 #
 set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -24,8 +29,12 @@ if [[ "${1:-}" == "--activity-mutations" ]]; then
     printf 'RESULT: SKIP activity mutations require a macOS VM\n'
     exit 0
   fi
-else
+elif [[ ! ${PATHEM_E2E_PREBUILT_BIN+x} && ! ${PATHEM_E2E_PREBUILT_APP+x} ]]; then
   "$ROOT/scripts/toolchain_preflight.sh" || exit 1
+elif [[ "${1:-}" == --packaged && ! ${PATHEM_E2E_PREBUILT_APP+x} ]] ||
+     [[ "${1:-}" != --packaged && ! ${PATHEM_E2E_PREBUILT_BIN+x} && "${1:-}" != --configuration-root-guards ]]; then
+  printf 'RESULT: FAIL prebuilt input does not match the E2E leg\n' >&2
+  exit 2
 fi
 
 # Every debug scenario gets disposable application state. This keeps daemon/config checks from
@@ -226,14 +235,50 @@ if [[ "${1:-}" == "--activity-mutations" ]]; then
   exit 1
 fi
 
-echo "==> Building product"
+e2e_summary() {
+  local result=PASS
+  if [[ $fail -ne 0 ]]; then result=FAIL; fi
+  printf '\n==> %d passed, %d skipped, %d failed\n' "$pass" "$skip" "$fail"
+  printf 'RESULT: %s (%d passed, %d skipped, %d failed)\n' "$result" "$pass" "$skip" "$fail"
+  [[ $fail -eq 0 ]]
+}
+
+prebuilt_failure() { printf 'RESULT: FAIL %s\n' "$*" >&2; exit 2; }
+prebuilt_executable() {
+  local path="$1" digest
+  [[ "$path" == /* && -f "$path" && -x "$path" ]] \
+    || prebuilt_failure "expected an absolute executable file: $path"
+  digest="$(shasum -a 256 <"$path")" || prebuilt_failure "could not hash $path"
+  printf '==> Prebuilt executable: %s (SHA-256 %s)\n' "$path" "${digest%% *}"
+}
+
 if [[ $PACKAGED == 1 ]]; then
-  PACKAGE_LOG="$E2E_SCRATCH/package-build.log"
-  INSTALL= ./scripts/package.sh >"$PACKAGE_LOG" 2>&1 \
-    || { echo "${red}package.sh failed${rst}"; tail -8 "$PACKAGE_LOG"; exit 1; }
-  cp "$PACKAGE_LOG" "$ROOT/.build/ci-release-build.log"
-  python3 scripts/check_warnings.py "$PACKAGE_LOG" || exit 1
-  APP="$ROOT/.build/Pathem.app"
+  if [[ ${PATHEM_E2E_PREBUILT_APP+x} ]]; then
+    APP="$PATHEM_E2E_PREBUILT_APP"
+    [[ "$APP" == /* && -d "$APP" ]] || prebuilt_failure "expected an absolute app directory: $APP"
+    for key in CFBundleShortVersionString CFBundleVersion; do
+      expected="$(/usr/libexec/PlistBuddy -c "Print :$key" "$ROOT/Packaging/Info.plist")" \
+        || prebuilt_failure "checkout is missing $key"
+      actual="$(/usr/libexec/PlistBuddy -c "Print :$key" "$APP/Contents/Info.plist" 2>/dev/null)" \
+        || prebuilt_failure "prebuilt app is missing $key"
+      [[ -n "$expected" && "$actual" == "$expected" ]] \
+        || prebuilt_failure "prebuilt app $key mismatch: expected $expected, got $actual"
+    done
+    printf '==> Prebuilt app: %s\n' "$APP"
+    prebuilt_executable "$APP/Contents/MacOS/Pathem"
+    catalog_tool="${PATHEM_E2E_PREBUILT_CATALOG:-}"
+    prebuilt_executable "$catalog_tool"
+    printf 'RESULT: SKIP release compiler warnings require a build log; run the host artifact gate\n'
+    skip=$((skip+1))
+  else
+    echo "==> Building product"
+    PACKAGE_LOG="$E2E_SCRATCH/package-build.log"
+    INSTALL= ./scripts/package.sh >"$PACKAGE_LOG" 2>&1 \
+      || { echo "${red}package.sh failed${rst}"; tail -8 "$PACKAGE_LOG"; exit 1; }
+    cp "$PACKAGE_LOG" "$ROOT/.build/ci-release-build.log"
+    python3 scripts/check_warnings.py "$PACKAGE_LOG" || exit 1
+    APP="$ROOT/.build/Pathem.app"
+  fi
   BIN="$APP/Contents/MacOS/Pathem"
   echo "==> Packaged app: $APP"
   # Bundle-completeness checks (a missing resource bundle is what crashed launch).
@@ -271,7 +316,12 @@ if [[ $PACKAGED == 1 ]]; then
   # codesign, architectures asserted only when ARCHS names more than one, the bundled CLI's
   # open/reveal routing, and update-metadata structure. The self-test runs each check against
   # negative fixtures that must fail first, so a checker that cannot go red is not trusted.
-  scenario "bundle checker negative controls" 'RESULT: PASS' "$ROOT/scripts/check_bundle.sh" self-test
+  if [[ ${PATHEM_E2E_PREBUILT_APP+x} ]] && ! xcrun --find clang >/dev/null 2>&1; then
+    printf 'RESULT: SKIP bundle checker negative controls require clang\n'
+    skip=$((skip+1))
+  else
+    scenario "bundle checker negative controls" 'RESULT: PASS' "$ROOT/scripts/check_bundle.sh" self-test
+  fi
   scenario "bundle architectures and signatures" 'RESULT: PASS' "$ROOT/scripts/check_bundle.sh" bundle "$APP" "${ARCHS:-}"
   scenario "bundled CLI open/reveal smoke" 'RESULT: PASS' "$ROOT/scripts/check_bundle.sh" cli "$APP"
   if [[ -r "$ROOT/dist/appcast.xml" ]]; then
@@ -281,7 +331,9 @@ if [[ $PACKAGED == 1 ]]; then
     skip=$((skip+1))
   fi
   scenario "release configuration-root guards" 'RESULT: PASS' "$ROOT/test/e2e/run.sh" --configuration-root-guards "$BIN" PATHEM_RELEASE_TEST
-  catalog_tool="$(swift build --build-system native -c release --show-bin-path)/pathem-theme-catalog"
+  if [[ ! ${PATHEM_E2E_PREBUILT_APP+x} ]]; then
+    catalog_tool="$(swift build --build-system native -c release --show-bin-path)/pathem-theme-catalog"
+  fi
   scenario "packaged Themes against loopback" 'RESULT: PASS' python3 \
     test/shared_theme_catalog_e2e.py "$catalog_tool" "$BIN"
   scenario "private theme review and publication" 'RESULT: PASS' python3 \
@@ -290,11 +342,13 @@ if [[ $PACKAGED == 1 ]]; then
   # (scripts/vm_gui_run.sh packaged) runs the launch probe and CLI smoke in the macOS VM.
   printf "  %sSKIP%s  %-34s %swindow-opening probe; run scripts/vm_gui_run.sh packaged <outdir> (VM only)%s\n" "$yellow" "$rst" "release app launches (VM leg)" "$dim" "$rst"
   skip=$((skip+1))
-  echo
-  echo "==> ${pass} passed, ${skip} skipped, ${fail} failed"
-  [[ $fail -eq 0 ]]
-  exit
+  e2e_summary
+  exit $?
+elif [[ ${PATHEM_E2E_PREBUILT_BIN+x} ]]; then
+  BIN="$PATHEM_E2E_PREBUILT_BIN"
+  prebuilt_executable "$BIN"
 else
+  echo "==> Building product"
   swift build --build-system native --jobs "${COMMANDEM_SWIFT_JOBS:-2}" >"$E2E_SCRATCH/build.log" 2>&1 \
     || { echo "${red}swift build failed${rst}"; tail -8 "$E2E_SCRATCH/build.log"; exit 1; }
   BIN="$(swift build --build-system native --jobs "${COMMANDEM_SWIFT_JOBS:-2}" --show-bin-path)/Pathem"
@@ -312,11 +366,16 @@ if [[ "${1:-}" == "--input-delivery" ]]; then
 fi
 
 echo "==> Scenarios"
-CAPTURE_CHECKER="$E2E_SCRATCH/capture-quality"
-xcrun --toolchain XcodeDefault swiftc -swift-version 6 test/e2e/capture_quality.swift \
-  -o "$CAPTURE_CHECKER" >"$E2E_SCRATCH/capture-build.log" 2>&1 \
-  || { tail -30 "$E2E_SCRATCH/capture-build.log"; exit 1; }
-python3 scripts/check_warnings.py "$E2E_SCRATCH/capture-build.log" || exit 1
+if [[ ${PATHEM_E2E_PREBUILT_BIN+x} ]]; then
+  CAPTURE_CHECKER="${PATHEM_E2E_PREBUILT_CAPTURE_CHECKER:-}"
+  prebuilt_executable "$CAPTURE_CHECKER"
+else
+  CAPTURE_CHECKER="$E2E_SCRATCH/capture-quality"
+  xcrun --toolchain XcodeDefault swiftc -swift-version 6 test/e2e/capture_quality.swift \
+    -o "$CAPTURE_CHECKER" >"$E2E_SCRATCH/capture-build.log" 2>&1 \
+    || { tail -30 "$E2E_SCRATCH/capture-build.log"; exit 1; }
+  python3 scripts/check_warnings.py "$E2E_SCRATCH/capture-build.log" || exit 1
+fi
 scenario "capture discrimination controls" 'RESULT: PASS' "$CAPTURE_CHECKER" --self-test
 scenario "E2E completion controls" 'RESULT: PASS' "$ROOT/test/e2e/run.sh" --scenario-self-test
 scenario "Tree refresh after child-only edit" 'RESULT: PASS' env PATHEM_TREE_STAT_TEST=1 "$BIN"
@@ -467,6 +526,4 @@ invalid_status=$?
 assert "unsupported appearance refused" test "$invalid_status" -eq 64
 assert "unsupported appearance writes no PNG" test ! -e "$invalid_dir/conflict.png"
 
-echo
-echo "==> ${pass} passed, ${skip} skipped, ${fail} failed"
-[[ $fail -eq 0 ]]
+e2e_summary
