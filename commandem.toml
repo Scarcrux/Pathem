@@ -1502,7 +1502,7 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.task]]
     id = "t-9ff277ae"
     title = "Approve Developer ID signing and Apple notarization for Pathem 0.10.0 VM qualification"
-    state = "ask"
+    done = true
     note = "The ad hoc package completed 15 checks but failed the two app launches because dyld rejected the Sparkle signature. Approval authorizes signing the 0.10.0 candidate and submitting it to Apple notarization, then running the signed package in the macOS 27 VM. No Git tag, GitHub release, or deployment is included. You can also supply an existing signed package for testing.\n\n```options\nApprove signing and Apple notarization\nSupply an existing signed package\nDefer signing and the packaged VM check\n```"
     asked = "2026-12-09T02:12:02Z"
     chat_session = "codex@70312d5c-380d-4414-9d36-b3679f06faef"
@@ -2557,6 +2557,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Prebuilt macOS 27 debug finished: 71 passed, 2 skipped, 1 failed. The layout matrix passed on retry. The focused sidebar rerun reproduced 798/802: the unscrolled click control, pinned click, header sort click and header resize drag failed with window key=false. Pin geometry and file-transfer assertions passed. This identifies missing key-window delivery in this VM fixture; a native frozen-column behavior regression is not established."
     at = "2026-12-09T02:13:57Z"
+
+  [[mission.comment]]
+    text = "Owner approved Developer ID signing and Apple notarization for Pathem 0.10.0 VM qualification, relayed by the Admiral. The scope is local candidate qualification only. Public tagging and release remain separate decisions."
+    at = "2026-12-09T02:47:39Z"
 
 [[mission]]
   id = "m-e1443252"
