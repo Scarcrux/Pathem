@@ -3880,14 +3880,14 @@ missions = ["m-1331afb7", "m-b2532fac"]
 
 [[mission]]
   id = "m-049b62b5"
-  title = "Customization gallery: themes, icon sets and extensions in one place"
+  title = "Extend the Themes gallery to icon sets and extensions"
   status = "next"
-  note = "Trigger: owner asked on 2026-12-08 where the gallery for themes and extensions is. Evidence: the in-app Themes window has a card grid and pathem.app/themes lists 27 catalog themes, but there is no creator submission or review path (open task in the community themes Mission), no listing for the 13 built-in icon sets, and no way to browse or discover extensions: v1 discovery is a separately installed companion app plus the macOS extension picker. Seed content: 27 themes, 13 icon sets, the Pathem Extras extension (SHA-256, Image Dimensions, Copy as Markdown Links, Open in Editor), the standalone companion template, VS Code and iTerm2 palette import, and the VS Code Reveal integration. Out of scope until designed: hosting third-party extension binaries."
+  note = "Trigger: owner asked on 2026-12-08 where the gallery for themes and extensions is. Evidence: the Themes gallery already ships in every build (Settings > Appearance > Themes...): Browse with search, live Preview, Install, Update to a newer revision, Installed and Uninstall, from a hosted catalog of 27 approved themes. Creators submit through a GitHub issue form (Submit a Theme... prepares it); a maintainer reviews in a private local dashboard and publishes a catalog snapshot. Gaps: icon sets (13 built in) and extensions have no listing; extension discovery is a separately installed companion app plus the macOS extension picker; there is no one-click install link from pathem.app; publishing a snapshot to the catalog host is a manual deployment step. Correction: an earlier version of this note said no submission path existed, which was wrong."
   issue = 0
 
   [[mission.task]]
     id = "t-a231556f"
-    title = "Design the gallery: one browsable surface (site and in-app) with categories for themes, icon sets and extensions, and what each entry shows"
+    title = "Add Icon Sets and Extensions categories to the existing Themes gallery, and a one-click \"Open in Pathem\" install link from pathem.app"
 
   [[mission.task]]
     id = "t-a27d3504"
@@ -3899,5 +3899,5 @@ missions = ["m-1331afb7", "m-b2532fac"]
 
   [[mission.task]]
     id = "t-145201ed"
-    title = "Creator submission path for themes and extensions: review, updates and removal (absorbs the open community-theme task)"
+    title = "Extend the existing theme submission path (GitHub issue form, review dashboard, snapshot publish) to icon sets and extension listings"
 # <<< commandem roadmap <<<
