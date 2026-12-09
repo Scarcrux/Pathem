@@ -15,7 +15,7 @@ MUTATION = re.compile(
     r"\b(?:FileOperations\.(?:makeFolder|makeFile|copy|move|makeLinks|duplicate|rename|undo|redo|trash|untrash)"
     r"|BatchCreate\.create|BulkAttributes\.apply|Backup\.(?:backup|offload)|DiskImage\.createEncrypted|MediaConverter\.convert|FileSplitter\.(?:split|merge)|template\.instantiate"
     r"|Archiver\.(?:compressItems|compressKeepingBoth|extract|extractHere|repack)"
-    r"|(?:fm|FileManager\.default)\.(?:trashItem|moveItem|removeItem))\("
+    r"|(?:fm|FileManager\s*\.\s*default)\s*\.\s*(?:copyItem|trashItem|moveItem|removeItem))\s*\("
 )
 DECLARATION = re.compile(r"^    (?:@objc )?(?:private )?func (\w+)\(", re.MULTILINE)
 
