@@ -61,6 +61,14 @@ class ActivityInventoryTests(unittest.TestCase):
             green = check()
             self.assertEqual(green.returncode, 0, green.stdout + green.stderr)
 
+            drop_menu.write_text(original.replace(
+                "FileOperations.makeFolder(in: folder)",
+                "FileOperations.copy(urls: items, into: folder)",
+            ))
+            copy_red = check()
+            self.assertEqual(copy_red.returncode, 1, copy_red.stdout + copy_red.stderr)
+            self.assertIn("addedCommand mutates files without recording activity", copy_red.stdout)
+
 
 if __name__ == "__main__":
     unittest.main()
