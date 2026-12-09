@@ -247,6 +247,11 @@ extension BrowserViewController {
                 view.layoutSubtreeIfNeeded()
             }
             select(["source.txt"], menu: menu)
+            check(
+                "finder-shortcut-selection-\(mode.rawValue)",
+                visible("tools.runShortcut", in: menu)
+                    && item("tools.runShortcut", in: menu)?.isEnabled == ShortcutsRunner.isAvailable
+            )
             // An ordinary local file is not an iCloud item: neither cloud entry is offered. (Real
             // iCloud items are environmental and not created here.)
             check(

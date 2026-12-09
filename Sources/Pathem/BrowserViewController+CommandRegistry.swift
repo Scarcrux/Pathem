@@ -289,7 +289,10 @@ extension BrowserViewController {
         add("tools.externalCommands", L("bvc.cmd.externalCommands", "External Commands…")) {
             [weak self] in self?.showExternalCommandsManager()
         }
-        add("tools.runShortcut", L("bvc.cmd.runShortcut", "Run Shortcut on Selection…")) {
+        add(
+            "tools.runShortcut", L("bvc.cmd.runShortcut", "Run Shortcut on Selection…"),
+            enabled: { [weak self] in self?.shortcutSelection() != nil }
+        ) {
             [weak self] in self?.showShortcutPicker()
         }
         add(

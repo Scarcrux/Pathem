@@ -276,9 +276,15 @@ extension BrowserViewController {
 
     // MARK: - macOS Shortcuts (run a Shortcut on the selection)
 
+    func shortcutSelection() -> [URL]? {
+        guard ShortcutsRunner.isAvailable, let pane = activePane, !pane.isRemote else { return nil }
+        let files = pane.selectedLocalURLs()
+        return files.isEmpty ? nil : files
+    }
+
     /// List installed shortcuts (off-main), then pick one and run it on the selection.
     func showShortcutPicker() {
-        guard view.window != nil else { return }
+        guard view.window != nil, let files = shortcutSelection() else { return }
         Task { @MainActor in
             let names = await Task.detached { ShortcutsRunner.list() }.value
             guard !names.isEmpty else {
@@ -291,13 +297,15 @@ extension BrowserViewController {
                 return
             }
             let (alert, popup) = Self.makeShortcutDialog(names: names)
-            guard await self.presentSheet(alert) == .alertFirstButtonReturn else { return }
-            self.runShortcut(names[popup.indexOfSelectedItem])
+            guard await self.presentSheet(alert) == .alertFirstButtonReturn,
+                names.indices.contains(popup.indexOfSelectedItem),
+                self.shortcutSelection() == files
+            else { return }
+            self.runShortcut(names[popup.indexOfSelectedItem], files: files)
         }
     }
 
-    private func runShortcut(_ name: String) {
-        let files = activePane?.selectedLocalURLs() ?? []
+    private func runShortcut(_ name: String, files: [URL]) {
         externalOutput.run(title: String(format: L("shortcut.title", "Shortcut: %@"), name)) {
             ShortcutsRunner.runOnFiles(name: name, files: files)
         }

@@ -59,7 +59,7 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         "files.extract", "files.extractHere", "files.extractTo",
         "files.createTorrent", "files.addToTorrents", "files.copyMagnetLink",
         "@view", "@arrange", "@sort", "view.options",
-        "@services",
+        "tools.runShortcut", "@services",
     ]
 
     private static let viewCommands: [(id: String, title: String)] = [
@@ -87,7 +87,7 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         "files.rename", "@tags", "files.newFolderWithSelection", "files.duplicate",
         "files.makeAlias", "files.copy", "files.cut", "files.compress", "files.compress7z",
         "files.extract", "files.extractHere", "files.extractTo", "files.createTorrent",
-        "files.addToTorrents", "files.copyMagnetLink",
+        "files.addToTorrents", "files.copyMagnetLink", "tools.runShortcut",
     ]
 
     /// The group an entry belongs to. A separator is auto-inserted wherever the group changes
@@ -98,7 +98,8 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         case "files.trash", "files.putBack", "files.deleteImmediately", "files.emptyTrash":
             return 5  // set apart, like Finder
         case "@tags": return 1
-        case "@view", "@arrange", "@sort", "view.options", "@services": return 7
+        case "@view", "@arrange", "@sort", "view.options", "tools.runShortcut", "@services":
+            return 7
         case "files.newFolder", "files.newFolderWithSelection", "files.newFile": return 2
         case "files.duplicate", "files.makeAlias", "files.copy", "files.copyPath", "files.copyName",
             "files.cut", "files.paste":
@@ -182,6 +183,7 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         ("files.offload", L("bvc.cmd.offload", "Remove Download")),
         ("files.combineCloudFolder", L("cloudCombine.command", "Combine iCloud Folder…")),
         ("files.share", L("list.share", "Share…")),
+        ("tools.runShortcut", L("bvc.cmd.runShortcut", "Run Shortcut on Selection…")),
         ("files.reveal", L("list.revealInFinder", "Reveal in Finder")),
         ("files.revealInPathem", L("list.revealInPathem", "Reveal in Pathem")),
         ("files.pinToFolderTree", L("bvc.cmd.pinFolderTree", "Pin to Folder Tree")),
