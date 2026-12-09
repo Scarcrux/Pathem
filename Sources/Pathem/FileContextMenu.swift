@@ -47,6 +47,7 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         "files.showPackageContents", "view.quickLook", "files.showOriginal",
         "files.trash", "files.putBack", "files.deleteImmediately", "files.emptyTrash",  // near the top, set apart, like Finder
         "files.getInfo", "files.calculateSize", "files.share", "files.download", "files.offload",
+        "files.combineCloudFolder",
         "files.reveal",
         "files.revealInPathem", "files.pinToFolderTree", "files.ejectVolume",
         "files.setDesktopPicture", "files.rename",
@@ -179,6 +180,7 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
         ("files.calculateSize", L("bvc.cmd.calculateSize", "Calculate Size")),
         ("files.download", L("list.download", "Download Now")),
         ("files.offload", L("bvc.cmd.offload", "Remove Download")),
+        ("files.combineCloudFolder", L("cloudCombine.command", "Combine iCloud Folder…")),
         ("files.share", L("list.share", "Share…")),
         ("files.reveal", L("list.revealInFinder", "Reveal in Finder")),
         ("files.revealInPathem", L("list.revealInPathem", "Reveal in Pathem")),
@@ -431,6 +433,17 @@ final class FileContextMenuController: NSObject, NSMenuDelegate {
                     item.isHidden =
                         id == "files.download"
                         ? !cloud.showsDownloadNow : !cloud.showsRemoveDownload
+                case "files.combineCloudFolder":
+                    let source = count == 1 ? urls.first : (count == 0 ? currentFolder() : nil)
+                    let destination = source.flatMap {
+                        CloudFolderCombine.destination(
+                            for: $0, in: CloudFolderCombine.cloudDriveRoot)
+                    }
+                    item.isHidden = destination == nil
+                    if let destination {
+                        item.title = BrowserViewController.cloudFolderCombineTitle(
+                            destination: destination)
+                    }
                 case "files.showPackageContents":
                     item.isHidden = !(count == 1 && Self.isPackage(urls[0]))
                 case "files.showOriginal":

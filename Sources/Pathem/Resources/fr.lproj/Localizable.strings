@@ -2209,3 +2209,10 @@
 "ext.needsApproval" = "Non connectée : autorisez cette extension tierce pour l’utiliser";
 "ext.reenable" = "Réactiver";
 "ext.revoke" = "Révoquer l’autorisation";
+"cloudCombine.command" = "Combiner le dossier iCloud…";
+"cloudCombine.explanation" = "iCloud peut créer un dossier distinct pour les fichiers d’un autre Mac.";
+"cloudCombine.details" = "Déplacer le contenu de « %@ » vers « %@ » ? Les éléments dont le nom est déjà utilisé et le dossier d’origine resteront en place.";
+"cloudCombine.move" = "Combiner";
+"cloudCombine.folderChanged" = "Le dossier source ou de destination a changé.";
+"cloudCombine.empty" = "Le dossier est déjà vide.";
+"cloudCombine.title" = "Combiner dans %@…";

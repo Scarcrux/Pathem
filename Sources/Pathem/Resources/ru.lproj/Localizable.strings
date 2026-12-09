@@ -2209,3 +2209,10 @@
 "ext.needsApproval" = "Нет подключения: разрешите это стороннее расширение, чтобы использовать его";
 "ext.reenable" = "Включить снова";
 "ext.revoke" = "Отозвать разрешение";
+"cloudCombine.command" = "Объединить папку iCloud…";
+"cloudCombine.explanation" = "iCloud может создать отдельную папку для файлов с другого Mac.";
+"cloudCombine.details" = "Переместить содержимое «%@» в «%@»? Объекты с уже занятыми именами и исходная папка останутся на месте.";
+"cloudCombine.move" = "Объединить";
+"cloudCombine.folderChanged" = "Исходная или целевая папка изменилась.";
+"cloudCombine.empty" = "Папка уже пуста.";
+"cloudCombine.title" = "Объединить в %@…";

@@ -2209,3 +2209,10 @@
 "ext.needsApproval" = "Niet verbonden: keur deze extensie van derden goed om deze te gebruiken";
 "ext.reenable" = "Weer inschakelen";
 "ext.revoke" = "Goedkeuring intrekken";
+"cloudCombine.command" = "iCloud-map samenvoegen…";
+"cloudCombine.explanation" = "iCloud kan een aparte map maken voor bestanden van een andere Mac.";
+"cloudCombine.details" = "De inhoud van ‘%@’ naar ‘%@’ verplaatsen? Onderdelen met namen die al in gebruik zijn en de oorspronkelijke map blijven staan.";
+"cloudCombine.move" = "Samenvoegen";
+"cloudCombine.folderChanged" = "De bron- of doelmap is gewijzigd.";
+"cloudCombine.empty" = "De map is al leeg.";
+"cloudCombine.title" = "Samenvoegen in %@…";

@@ -2209,3 +2209,10 @@
 "ext.needsApproval" = "未连接：批准此第三方扩展后即可使用";
 "ext.reenable" = "重新开启";
 "ext.revoke" = "撤销批准";
+"cloudCombine.command" = "合并 iCloud 文件夹…";
+"cloudCombine.explanation" = "iCloud 可能会为另一台 Mac 的文件创建单独的文件夹。";
+"cloudCombine.details" = "将“%@”的内容移动到“%@”吗？名称已被占用的项目和原文件夹将留在原处。";
+"cloudCombine.move" = "合并";
+"cloudCombine.folderChanged" = "源文件夹或目标文件夹已更改。";
+"cloudCombine.empty" = "此文件夹已为空。";
+"cloudCombine.title" = "合并到 %@…";
