@@ -1,0 +1,40 @@
+/* /gallery/: themes, icon sets and extensions. Builds on /assets/themes.css. */
+.gsec { padding: clamp(1.4rem, 3vw, 2.4rem) 0; border-top: 1px solid var(--line); }
+.gsec > header { max-width: 70ch; margin-bottom: 1.2rem; }
+.gsec h2 { font-size: clamp(1.4rem, 1.1rem + 1.2vw, 1.9rem); letter-spacing: -.01em; margin: .4rem 0 .6rem; }
+.gsec header p { color: var(--muted); margin: .5rem 0; }
+.gsec .count { color: var(--muted); font-weight: 500; font-size: .95rem; }
+.tiles { list-style: none; padding: 0; margin: 0; display: grid; gap: 1rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.tiles li { border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.tiles a { color: var(--text); }
+.tiles a:hover { text-decoration: none; }
+.tiles li:hover { border-color: var(--accent); }
+.tiles img { display: block; width: 100%; height: auto; }
+.tiles .cap { display: block; padding: .6rem .8rem; font-weight: 600; font-size: .95rem; }
+.sets { list-style: none; padding: 0; margin: 0; display: grid; gap: .8rem;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 26rem), 1fr)); }
+.sets li { border: 1px solid var(--line); border-radius: 12px; padding: .7rem .9rem .5rem; }
+.sets h3 { font-size: 1rem; margin: 0 0 .3rem; }
+.sets p { color: var(--muted); font-size: .88rem; margin: .1rem 0 .4rem; }
+.sets img { display: block; width: 100%; max-width: 448px; height: auto; }
+.ext { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  list-style: none; padding: 0; margin: 0; }
+.ext > li { border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.1rem; }
+.ext h3 { font-size: 1.05rem; margin: 0 0 .4rem; }
+.ext p, .ext li li { color: var(--muted); font-size: .93rem; }
+.ext ul { margin: .4rem 0; padding-left: 1.1rem; }
+.badge { display: inline-block; font-size: .72rem; font-weight: 650; letter-spacing: .04em; text-transform: uppercase;
+  border: 1px solid var(--line); border-radius: 999px; padding: .1rem .55rem; margin-left: .4rem;
+  color: var(--muted); vertical-align: middle; }
+.gsec .links { display: flex; flex-wrap: wrap; gap: .7rem; }
+.gsec .links a {
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
+  padding: .5rem .95rem;
+  border-radius: 8px;
+  font-size: .92rem;
+}
+.gsec .links a:hover { border-color: var(--accent); background: var(--glow); text-decoration: none; }
+.more { margin-top: 1.2rem; }
