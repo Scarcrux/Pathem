@@ -132,7 +132,10 @@ extension BrowserViewController {
 
             pane.debugClickViewSwitcher(.list)
             pane.navigate(to: root)
-            guard settle { pane.currentURL.path == root.path && pane.debugHasEntry("source.txt") },
+            guard
+                settle(until: {
+                    pane.currentURL.path == root.path && pane.debugHasEntry("source.txt")
+                }),
                 let menu = fileMenu(in: pane.containerView)
             else {
                 check("finder-eject-list-mounted", false)
