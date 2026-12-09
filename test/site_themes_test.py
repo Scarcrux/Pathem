@@ -218,7 +218,7 @@ class BuildTests(unittest.TestCase):
         # The only links and sources are the fixed ones and the generated image names.
         for tag, key, value in page.attributes:
             if key in ("href", "src", "content") and (key != "content" or value.startswith("http")):
-                self.assertRegex(value, r"^(#main-content|/[a-z0-9/._#?=-]*|https://(pathem\.app|github\.com/Scarcrux/Pathem)[a-z0-9/.?=-]*)$", (tag, key))
+                self.assertRegex(value, r"^(#main-content|https://scarcrux\.com/|/[a-z0-9/._#?=-]*|https://(pathem\.app|github\.com/Scarcrux/Pathem)[a-z0-9/.?=-]*)$", (tag, key))
         self.assertEqual(page.tags.count("img"), 3)  # two logos and one screenshot, none injected
         # The text survives as text: what the reader sees is exactly what was submitted.
         shown = "".join(page.text)
