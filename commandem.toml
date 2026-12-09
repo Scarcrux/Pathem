@@ -1499,6 +1499,17 @@ missions = ["m-1331afb7", "m-b2532fac"]
     title = "Flaky under host load: DirectorySizeTests.concurrentWalksShareOneThreadCap failed pool.peak <= cap in two commit hooks; the shared walker pool also counts sibling tests' walks and helpers still leaving from the uncapped phase"
     done = true
 
+  [[mission.task]]
+    id = "t-9ff277ae"
+    title = "Approve Developer ID signing and Apple notarization for Pathem 0.10.0 VM qualification"
+    state = "ask"
+    note = "The ad hoc package completed 15 checks but failed the two app launches because dyld rejected the Sparkle signature. Approval authorizes signing the 0.10.0 candidate and submitting it to Apple notarization, then running the signed package in the macOS 27 VM. No Git tag, GitHub release, or deployment is included. You can also supply an existing signed package for testing.\n\n```options\nApprove signing and Apple notarization\nSupply an existing signed package\nDefer signing and the packaged VM check\n```"
+    asked = "2026-12-09T02:12:02Z"
+    chat_session = "codex@70312d5c-380d-4414-9d36-b3679f06faef"
+    anchor_note = "unsupported_agent"
+    step_kind = "decision"
+    chat_session_id = "01a0db56-78d4-7b91-aa10-51de8c919fe1"
+
   [[mission.comment]]
     text = "Finder parity audit 2026-10-03: files.compress and files.compress7z are implemented, tested, and available in File > Transform/toolbar, but absent from FileContextMenuController.defaultEntries and hideableCommands, so neither right-click nor Settings can expose them. PaneController treats packages as launchable and explicitly says entry is via Show Package Contents, but no command/handler exists. Other surface gaps include Finder Quick Actions/Services, context Quick Look/Make Alias/Show Original, complete iCloud Keep Downloaded/Remove Download semantics, volume Eject, named tag management, and background View/Sort/Group controls. Cause is independent hand-authored surface allowlists rather than a capability-driven menu model."
     at = "2026-10-03T06:41:14Z"
@@ -2542,6 +2553,10 @@ missions = ["m-1331afb7", "m-b2532fac"]
   [[mission.comment]]
     text = "Host-built E2E staging keeps activating scenarios in the macOS 27 VM. Missing path and wrong package build exited 2; scenario controls 17/17. Host debug, package and capture-tool warning gates new=0. Guest verified all artifact hashes. Initial ad-hoc package: 15 passed, 3 skipped, 2 dyld failures loading Sparkle. Initial debug encountered temporary-root refusals and a WindowServer virtual GPU stall; guest driver now sets its per-user temporary directory. Signed package and final debug receipts pending."
     at = "2026-12-09T00:59:35Z"
+
+  [[mission.comment]]
+    text = "Prebuilt macOS 27 debug finished: 71 passed, 2 skipped, 1 failed. The layout matrix passed on retry. The focused sidebar rerun reproduced 798/802: the unscrolled click control, pinned click, header sort click and header resize drag failed with window key=false. Pin geometry and file-transfer assertions passed. This identifies missing key-window delivery in this VM fixture; a native frozen-column behavior regression is not established."
+    at = "2026-12-09T02:13:57Z"
 
 [[mission]]
   id = "m-e1443252"
