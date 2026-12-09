@@ -71,7 +71,12 @@ class ActivityInventoryTests(unittest.TestCase):
             self.assertEqual(copy_red.returncode, 1, copy_red.stdout + copy_red.stderr)
             self.assertIn("addedCommand mutates files without recording activity", copy_red.stdout)
 
-            for call in ("fm.copyItem", "FileManager.default.copyItem", "fm\n            .moveItem"):
+            for call in (
+                "fm.copyItem",
+                "FileManager.default.copyItem",
+                "fm\n            .moveItem",
+                "FileManager.default.createDirectory",
+            ):
                 with self.subTest(file_manager_call=call):
                     drop_menu.write_text(original.replace(
                         "FileOperations.makeFolder(in: folder)",
