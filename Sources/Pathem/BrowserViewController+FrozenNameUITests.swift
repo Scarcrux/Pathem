@@ -183,9 +183,20 @@ extension BrowserViewController {
             table.keyDown(with: down)
         }
         check("frozen-name-arrow-moves-selection", settle { table.selectedRow == 5 })
-        check(
-            "frozen-name-pin-kept-after-navigation",
-            cellX("name", row: 5).map { abs($0 - (pinned ?? 0)) < 1 } ?? false)
+        let navigatedNameX = cellX("name", row: 5)
+        print(
+            "FROZENNAME navigation selectedRow=\(table.selectedRow) expectedNameX=\(String(describing: pinned)) "
+                + "actualNameX=\(String(describing: navigatedNameX)) tableClipX=\(scroll.contentView.bounds.origin.x) "
+                + "headerClipX=\(headerClipX()) key=\(window.isKeyWindow)")
+        // Selection can update before AppKit lays out the newly selected row.
+        let pinSettled = settle {
+            guard let pinned, let currentNameX = cellX("name", row: 5) else { return false }
+            return abs(currentNameX - pinned) < 1
+        }
+        print(
+            "FROZENNAME navigation settledNameX=\(String(describing: cellX("name", row: 5))) "
+                + "tableClipX=\(scroll.contentView.bounds.origin.x)")
+        check("frozen-name-pin-kept-after-navigation", pinSettled)
 
         // Inline rename keeps its editor in the pinned cell, also while scrolling further.
         table.selectRowIndexes([3], byExtendingSelection: false)
@@ -216,6 +227,9 @@ extension BrowserViewController {
                     after?.key == "name"
                         && (before?.key != "name" || before?.ascending != after?.ascending)
                 }())
+            let resizeRect = header.headerRect(ofColumn: nameIndex)
+            let beforeResizeTableX = scroll.contentView.bounds.origin.x
+            let beforeResizeHeaderX = headerClipX()
             let column = table.tableColumns[nameIndex]
             let startWidth = column.width
             let edge = NSPoint(x: titleRect.maxX - 2, y: titleRect.midY)
@@ -241,6 +255,11 @@ extension BrowserViewController {
                 NSApp.postEvent(up, atStart: false)
                 header.mouseDown(with: down)
             }
+            print(
+                "FROZENNAME resize edge=\(edge) titleRect=\(titleRect) currentRect=\(resizeRect) "
+                    + "tableClipX=\(beforeResizeTableX) headerClipX=\(beforeResizeHeaderX) "
+                    + "startWidth=\(startWidth) widest=\(widest) finalWidth=\(column.width) key=\(window.isKeyWindow)"
+            )
             check(
                 "frozen-name-header-edge-drag-resizes",
                 abs(widest - startWidth - 20) < 2)
