@@ -146,7 +146,12 @@ the Icon selection, the menu displayed “No Services Apply” and no new receip
 appeared. A separate native Icon context-menu dispatch produced a fresh
 receipt with both file URL objects and both legacy filenames. The VNC driver
 held the right button for 350 ms before release so the menu stayed open.
-The other selection views and Shortcuts Quick Actions still need verification.
+Columns, Tree, and Gallery also passed on macOS 27. In each view, the
+right-click menu and the application Services menu independently delivered
+both selected fixture files, with two file URL objects and two legacy
+filenames in each fresh receipt. With selection cleared in each view,
+the application menu displayed “No Services Apply” and the provider wrote
+no new receipt. Shortcuts Quick Actions still need verification.
 
 ## F5. Quick Actions: what is and is not possible
 
