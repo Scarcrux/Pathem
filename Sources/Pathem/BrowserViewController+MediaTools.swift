@@ -42,6 +42,9 @@ extension BrowserViewController {
         }
         Task { @MainActor in
             let result = await ImageConverter.rotate(urls, clockwiseDegrees: clockwiseDegrees)
+            Self.recordActivity(
+                "rotateImage", sources: urls, completed: result.outputs.count,
+                failures: result.failures)
             self.activePane?.reloadIfShowingListing()
             self.invalidateThumbnails(urls)  // the on-disk pixels changed; drop stale thumbnails
             if !result.failures.isEmpty {
