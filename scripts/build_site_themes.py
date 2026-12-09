@@ -402,7 +402,7 @@ def render(listings, stylesheet_version):
       <b class="wm">Path<i>em</i></b>
     </a>
     <div class="foot-links">
-      <a href="/docs/">Documentation &amp; guides</a>
+      <a href="/docs/">Docs</a>
       <a href="/gallery/">Gallery</a>
       <a href="/themes/" aria-current="page">Community themes</a>
       <a href="/privacy/">Privacy</a>
