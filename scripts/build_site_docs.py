@@ -111,7 +111,7 @@ def shell(data, title, description, path, content, active=None):
 </head><body>
 <a class="skip-link" href="#main-content">Skip to content</a>
 <header class="topbar"><a class="brand" href="/"><img src="/assets/logo-64.png" width="28" height="28" alt="">Path<span>em</span></a>
-<nav aria-label="Website"><a href="/">Overview</a><a href="/docs/" aria-current="{ 'true' if active else 'page' }">Guides</a></nav></header>
+<nav aria-label="Website"><a href="/">Overview</a><a href="/docs/" aria-current="{ 'true' if active else 'page' }">Docs</a></nav></header>
 <div class="doc-layout"><aside class="sidebar">{nav}</aside>
 <div class="reading"><details class="mobile-nav"><summary>Browse all guides</summary>{nav}</details>
 <main id="main-content" tabindex="-1">{content}</main>

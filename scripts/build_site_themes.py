@@ -375,7 +375,7 @@ def render(listings, stylesheet_version):
   </a>
   <nav class="nav-links" aria-label="Website">
     <a href="/#features">Features</a>
-    <a class="guide-link" href="/docs/">Guides</a>
+    <a class="guide-link" href="/docs/">Docs</a>
     <a href="/gallery/">Gallery</a>
     <a class="here" href="/themes/" aria-current="page">Themes</a>
     <a class="home-link" href="/">Home</a>
@@ -410,7 +410,7 @@ def render(listings, stylesheet_version):
       <a href="https://github.com/Scarcrux/Pathem">GitHub</a>
     </div>
   </div>
-  <p class="foot-note">&copy; 2026 Scarcrux LLC &middot; pathem.app &middot; Themes belong to their creators and are shared under the licenses shown.</p>
+  <p class="foot-note">&copy; 2026 <a href="https://scarcrux.com/">Scarcrux LLC</a> &middot; pathem.app &middot; Themes belong to their creators and are shared under the licenses shown.</p>
 </footer>
 </body>
 </html>
