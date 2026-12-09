@@ -7,15 +7,23 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 scratch="$(mktemp -d "${TMPDIR:-/tmp}/pathem-extras.XXXXXXXX")"
 trap 'rm -rf "$scratch"' EXIT
 swift="$(xcrun --toolchain XcodeDefault --find swift)"
-"$swift" build --package-path "$root" --build-system native --jobs 4 --product pathem-extras-extension
-binaries="$("$swift" build --package-path "$root" --build-system native --show-bin-path)"
 companion="$scratch/Pathem Extras.app"
 extension="$companion/Contents/Extensions/FileTools.appex"
 mkdir -p "$companion/Contents/MacOS" "$extension/Contents/MacOS"
-xcrun --toolchain XcodeDefault swiftc -target "$(uname -m)-apple-macos15.0" \
-    "$root/extras/main.swift" \
-    -o "$companion/Contents/MacOS/Companion"
-cp "$binaries/pathem-extras-extension" "$extension/Contents/MacOS/FileTools"
+read -r -a archs <<<"${ARCHS:-$(uname -m)}"
+companion_slices=()
+extension_slices=()
+for arch in "${archs[@]}"; do
+    case "$arch" in arm64|x86_64) ;; *) echo "Unsupported Extras architecture: $arch" >&2; exit 2 ;; esac
+    "$swift" build --package-path "$root" --build-system native --arch "$arch" --jobs "${COMMANDEM_SWIFT_JOBS:-4}" --product pathem-extras-extension
+    binaries="$("$swift" build --package-path "$root" --build-system native --arch "$arch" --show-bin-path)"
+    xcrun --toolchain XcodeDefault swiftc -target "$arch-apple-macos15.0" \
+        "$root/extras/main.swift" -o "$scratch/Companion-$arch"
+    companion_slices+=("$scratch/Companion-$arch")
+    extension_slices+=("$binaries/pathem-extras-extension")
+done
+lipo -create "${companion_slices[@]}" -output "$companion/Contents/MacOS/Companion"
+lipo -create "${extension_slices[@]}" -output "$extension/Contents/MacOS/FileTools"
 python3 - "$companion" "$extension" "$scratch/sandbox.plist" <<'PY'
 import pathlib
 import plistlib
@@ -47,5 +55,13 @@ codesign --verify --strict --deep "$companion"
 codesign -d --xml --entitlements - "$extension" 2>/dev/null |
     plutil -extract 'com\.apple\.security\.app-sandbox' raw - | grep -x true
 ditto -c -k --keepParent "$companion" "$archive"
+if [[ -n "${NOTARY_PROFILE:-}" ]]; then
+    xcrun notarytool submit "$archive" --keychain-profile "$NOTARY_PROFILE" --wait
+    xcrun stapler staple "$companion"
+    xcrun stapler validate "$companion"
+    spctl --assess --type execute -vv "$companion"
+    ditto -c -k --keepParent "$companion" "$scratch/stapled.zip"
+    mv "$scratch/stapled.zip" "$archive"
+fi
 unzip -tq "$archive"
 shasum -a 256 "$archive"

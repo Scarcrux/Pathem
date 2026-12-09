@@ -23,13 +23,15 @@ TEMPLATE_UPDATED = "2026-11-17"
 
 
 def inline(value):
-    """The authoring format supports only escaped prose, `code`, and local [links]."""
-    tokens = re.split(r"(`[^`]+`|\[[^\]]+\]\(/(?:docs|themes)/[^\s)]*\))", value)
+    """Render escaped prose, code, and links to site docs or the official repository."""
+    destination = r"(?:/(?:docs|themes)/|https://github\.com/Scarcrux/Pathem/)[^\s)]*"
+    link = rf"\[([^\]]+)\]\(({destination})\)"
+    tokens = re.split(rf"(`[^`]+`|\[[^\]]+\]\({destination}\))", value)
     output = []
     for token in tokens:
         if token.startswith("`") and token.endswith("`"):
             output.append(f"<code>{html.escape(token[1:-1])}</code>")
-        elif match := re.fullmatch(r"\[([^\]]+)\]\((/(?:docs|themes)/[^\s)]*)\)", token):
+        elif match := re.fullmatch(link, token):
             output.append(f'<a href="{html.escape(match[2], quote=True)}">{html.escape(match[1])}</a>')
         else:
             output.append(html.escape(token))

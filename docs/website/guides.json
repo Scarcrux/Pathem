@@ -1,5 +1,5 @@
 {
-    "updated": "2026-11-25",
+    "updated": "2026-12-09",
     "categories": [
         {
             "id": "start",
@@ -27,6 +27,80 @@
         }
     ],
     "guides": [
+        {
+            "id": "extension-sdk",
+            "title": "Build a Pathem extension",
+            "category": "connect",
+            "description": "Build, sign, and test a sandboxed Swift companion using the Pathem Extension SDK v1.",
+            "keywords": [
+                "ExtensionKit",
+                "SwiftPM",
+                "XPC",
+                "SDK",
+                "entitlements",
+                "Developer ID",
+                "notarization"
+            ],
+            "sources": [
+                {
+                    "path": "docs/extensions/README.md",
+                    "needles": [
+                        "com.scarcrux.pathem.extension",
+                        "128 files",
+                        "exchange(_:files:reply:)"
+                    ]
+                },
+                {
+                    "path": "docs/extensions/companion-template/README.md",
+                    "needles": [
+                        "package.sh"
+                    ]
+                }
+            ],
+            "sections": [
+                {
+                    "id": "quick-start",
+                    "title": "Build a companion app",
+                    "steps": [
+                        "Install Pathem 0.10.0 or later on macOS 15 or later. Use Xcode’s Swift toolchain and a Developer ID Application signing identity.",
+                        "Copy the [SwiftPM companion template](https://github.com/Scarcrux/Pathem/tree/v0.10.0/docs/extensions/companion-template) into your project. Use bundle identifiers under a domain you control for the companion and nested extension.",
+                        "Implement a command with a stable identifier and handler. Keep the template’s ExtensionKit entry point, XPC interface, and sandbox entitlement.",
+                        "Run the template’s `package.sh` with your Developer ID identity and an output ZIP path. For distribution, notarize the ZIP, staple the app, then archive the stapled app."
+                    ]
+                },
+                {
+                    "id": "approval",
+                    "title": "Install and approve the extension",
+                    "steps": [
+                        "Move the companion app to Applications and open it once.",
+                        "In Pathem, open Settings > Extensions > Manage System Extensions and enable the extension in the macOS picker.",
+                        "Back in Pathem Settings, verify the signing team and choose Approve third-party extension. Open the Command Palette to try the command on a disposable file.",
+                        "To stop future calls, choose Revoke approval. Updates signed by the same team keep approval."
+                    ]
+                },
+                {
+                    "id": "protocol",
+                    "title": "Use the v1 command protocol",
+                    "paragraphs": [
+                        "The extension point is `com.scarcrux.pathem.extension`. The v1 contract supports Hello to advertise commands and Command to run a handler. Return a JSON value or a typed failure and echo the request UUID.",
+                        "The host passes up to 128 selected local regular files as read-only handles. Use those handles only for the current request. Envelopes are limited to 1 MiB and 32 nested containers.",
+                        "Extensions run in a separate sandboxed process. Pathem’s Full Disk Access is scoped to the host. Menu placements, keybindings, and columns are outside public v1."
+                    ]
+                },
+                {
+                    "id": "troubleshooting",
+                    "title": "Troubleshoot discovery and replies",
+                    "paragraphs": [
+                        "If the companion does not appear, open it once from Applications and check the nested extension point, signatures, and system picker. If a command fails to connect, check the handshake version and reply UUID.",
+                        "See the [full SDK reference](https://github.com/Scarcrux/Pathem/blob/main/docs/extensions/README.md) for the exact wire fields, links to protocol fixtures, and packaging requirements."
+                    ]
+                }
+            ],
+            "related": [
+                "install",
+                "customization"
+            ]
+        },
         {
             "id": "install",
             "title": "Installation and permissions",

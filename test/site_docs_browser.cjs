@@ -192,7 +192,7 @@ async function run() {
   }
   // Sample/control criteria are documented before the full page matrix. Stop on any failed control.
   await viewport(1280, true); await navigate("/docs/");
-  await waitFor("document.getElementById('search-status').textContent.includes('21 guides')");
+  await waitFor(`document.getElementById('search-status').textContent.includes('${content.guides.length} guides')`);
   await layout("desktop sample");
   await evaluate("document.body.style.minWidth='2000px'");
   check("instrument rejects synthetic clipping", await evaluate("document.documentElement.scrollWidth > innerWidth + 1"));
@@ -227,7 +227,7 @@ async function run() {
   }
   await viewport(1280, false); await navigate("/docs/views-dates/"); await capture("dates-desktop-light");
   await viewport(390, true); await navigate("/docs/");
-  await waitFor("document.getElementById('search-status').textContent.includes('21 guides')");
+  await waitFor(`document.getElementById('search-status').textContent.includes('${content.guides.length} guides')`);
   await capture("index-mobile-dark");
   for (const [query, wanted] of [["relative dates", "/docs/views-dates/"], ["Android", "/docs/cloud-devices/"], ["clipboard", "/docs/copy-move/"]]) {
     await evaluate(`document.getElementById('guide-query').value=${JSON.stringify(query)}; document.getElementById('guide-query').dispatchEvent(new Event('input',{bubbles:true}))`);
@@ -247,7 +247,7 @@ async function run() {
   check("shareable search URL", await evaluate("!!document.querySelector('#search-results a[href=\"/docs/views-dates/\"]')"));
   await send("Network.setBlockedURLs", {urls: ["*/docs/search-index.json*"]}, sessionId);
   await navigate("/docs/"); await waitFor("document.getElementById('search-status').textContent.includes('unavailable')");
-  check("failed search keeps guides browsable", await evaluate("!document.getElementById('guide-directory').hidden && document.querySelectorAll('#guide-directory .guide-card').length===21"));
+  check("failed search keeps guides browsable", await evaluate(`!document.getElementById('guide-directory').hidden && document.querySelectorAll('#guide-directory .guide-card').length===${content.guides.length}`));
   await send("Network.setBlockedURLs", {urls: []}, sessionId);
   await send("Emulation.setScriptExecutionDisabled", {value: true}, sessionId);
   await navigate("/docs/");
