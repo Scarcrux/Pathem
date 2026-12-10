@@ -1,0 +1,6 @@
+# commandem project manifest - see SPEC.md for the full contract.
+# Minimal public stub. The roadmap (Missions, campaigns) is private: it lives
+# in the untracked, gitignored .commandem/roadmap/ directory on the owner's
+# machine, which Commandem reads locally.
+
+name = "pathem"

@@ -50,3 +50,6 @@ docs/demo/*.mov
 CLAUDE.md
 AGENTS.md
 GEMINI.md
+
+# Private roadmap (split layout): read locally by Commandem, never published.
+.commandem/
