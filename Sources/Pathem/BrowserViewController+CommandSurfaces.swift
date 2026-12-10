@@ -46,7 +46,9 @@ extension BrowserViewController {
         }
     }
 
-    private func registerBatchRenameUndo(_ performed: [RenamePair], in directory: URL) {
+    private func registerBatchRenameUndo(
+        _ performed: [RenamePair], in directory: URL, isRedo: Bool = false
+    ) {
         guard !performed.isEmpty else { return }
         let inverse = performed.map { RenamePair(original: $0.renamed, renamed: $0.original) }
         let paths = Set(
@@ -61,8 +63,13 @@ extension BrowserViewController {
         ) { [weak self] in
             guard let self else { return }
             let outcome = BatchRename.perform(in: directory, pairs: inverse)
+            Self.recordActivity(
+                isRedo ? "redo" : "undo",
+                sources: inverse.map { directory.appendingPathComponent($0.original) },
+                destination: directory, completed: outcome.performed.count,
+                failures: outcome.failures.map { .init(name: "", reason: $0) })
             self.reloadBothSides()
-            self.registerBatchRenameUndo(outcome.performed, in: directory)
+            self.registerBatchRenameUndo(outcome.performed, in: directory, isRedo: !isRedo)
             if !outcome.failures.isEmpty {
                 self.presentInfo(
                     L("rename.panelTitle", "Batch Rename"),
