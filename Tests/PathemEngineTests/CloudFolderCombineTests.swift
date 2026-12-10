@@ -47,11 +47,16 @@ import Testing
         #expect(CloudFolderCombine.destination(for: source, in: root) == nil)
     }
 
-    @Test func combineMoveKeepsConflictsAndOriginalFolder() throws {
-        let root = try makeRoot()
-        defer { try? fm.removeItem(at: root) }
-        let source = try makeDirectory("Desktop - Old Mac", in: root)
-        let destination = try makeDirectory("Desktop", in: root)
+    @Test(arguments: ["Desktop", "Documents"])
+    func combineMoveThroughHomeLinkKeepsConflictsAndOriginalFolder(_ name: String) throws {
+        let fixture = try makeRoot()
+        defer { try? fm.removeItem(at: fixture) }
+        let home = try makeDirectory("Home", in: fixture)
+        let root = try makeDirectory("Cloud", in: home)
+        let source = try makeDirectory("\(name) - Old Mac", in: root)
+        let destination = try makeDirectory(name, in: home)
+        let link = root.appendingPathComponent(name, isDirectory: true)
+        try fm.createSymbolicLink(at: link, withDestinationURL: destination)
         let sourceConflict = source.appendingPathComponent("same.txt")
         let destinationConflict = destination.appendingPathComponent("same.txt")
         let other = source.appendingPathComponent(".notes")
@@ -61,7 +66,8 @@ import Testing
         try existing.write(to: destinationConflict)
         try original.write(to: other)
 
-        let target = try #require(CloudFolderCombine.destination(for: source, in: root))
+        let target = try #require(CloudFolderCombine.destination(for: source, in: root, home: home))
+        #expect(target.path == destination.resolvingSymlinksInPath().path)
         let children = try fm.contentsOfDirectory(at: source, includingPropertiesForKeys: nil)
         let result = FileOperations.move(urls: children, into: target, onConflict: .skip)
         #expect(result.performed.count == 1)
