@@ -10,10 +10,10 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "test"))
 from transient_inventory import mask
 
-SOURCES = ("Archives", "DropMenu", "GitAndApps", "MediaTools", "Rename", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger")
+SOURCES = ("Archives", "CommandSurfaces", "DropMenu", "GitAndApps", "MediaTools", "Rename", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger")
 MUTATION = re.compile(
     r"\b(?:FileOperations\.(?:makeFolder|makeFile|copy|move|makeLinks|duplicate|rename|undo|redo|trash|untrash)"
-    r"|BatchCreate\.create|BulkAttributes\.apply|Backup\.(?:backup|offload)|DiskImage\.createEncrypted|MediaConverter\.convert|FileSplitter\.(?:split|merge)|template\.instantiate"
+    r"|BatchRename\.perform|BatchCreate\.create|BulkAttributes\.apply|Backup\.(?:backup|offload)|DiskImage\.createEncrypted|MediaConverter\.convert|FileSplitter\.(?:split|merge)|template\.instantiate"
     r"|Archiver\.(?:compressItems|compressKeepingBoth|extract|extractHere|repack)"
     r"|Self\.buildPDF|ImageConverter\.rotate"
     r"|(?:fm|FileManager\s*\.\s*default)\s*\.\s*(?:copyItem|createDirectory|trashItem|moveItem|removeItem))\s*\("
@@ -44,7 +44,7 @@ def main():
     for problem in problems:
         print(problem)
     if not problems:
-        print("Activity inventory PASS (archives, drag menu, apps, selection transforms, shelf, item creation, transfers, and Trash)")
+        print("Activity inventory PASS (archives, commands, drag menu, apps, selection transforms, shelf, item creation, transfers, and Trash)")
     return bool(problems)
 
 
