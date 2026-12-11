@@ -36,7 +36,7 @@ extension BrowserViewController {
         let move = alert.addButton(withTitle: L("cloudCombine.move", "Combine"))
         move.keyEquivalent = ""
         fileConfirmationPending = true
-        Task { @MainActor in
+        Task { @MainActor [self] in
             defer { fileConfirmationPending = false }
             guard await presentSheet(alert) == .alertSecondButtonReturn,
                 !transferInFlight
