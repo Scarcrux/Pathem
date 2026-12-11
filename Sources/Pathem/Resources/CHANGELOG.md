@@ -5,6 +5,12 @@ Pathem never forces it in front of you. Author new versions at the top,
 newest-first, as `## <version> - <date>` followed by `-` bullet lines. This file
 is bundled into the app and read by the Release Notes window.
 
+## 0.10.1 - 2026-12-10
+- The Pathem app icon is sharper at small sizes.
+- Combine migrated iCloud Desktop or Documents folders into the current folder, including when iCloud Drive links to your home Desktop or Documents.
+- Run a shortcut from the file context menu using the selected items.
+- Activity now records Combine PDF, image rotation, and Batch Rename undo and redo.
+
 ## 0.10.0 - 2026-12-09
 - Extensions: Pathem can now run extensions that add commands to its menus, the List view and the command palette. Each runs in its own sandboxed process through Apple's ExtensionKit, so it reads only the files you select and a crash cannot take Pathem down.
 - Manage extensions in Settings > Extensions. A third-party extension does nothing until you approve it, your approval is tied to the developer's signing identity, and updates from the same developer keep it. You can revoke approval at any time.
