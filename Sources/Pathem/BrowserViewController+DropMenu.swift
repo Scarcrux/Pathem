@@ -129,7 +129,7 @@ extension BrowserViewController {
     /// registers an undo that restores both files.
     @objc private func dropReplace() {
         guard let (dragged, target) = pendingDropContext, let source = dragged.first else { return }
-        guard !transferInFlight else {
+        guard !localOperationBlocked, !localTransfers.conflicts(with: [source, target]) else {
             NSSound.beep()
             return
         }

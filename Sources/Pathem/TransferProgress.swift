@@ -31,10 +31,10 @@ final class TransferState: @unchecked Sendable {
     }
 }
 
-/// A progress sheet for copy/move: a determinate byte bar, the current file, a
+/// A progress row for copy/move: a determinate byte bar, the current file, a
 /// "42 MB of 380 MB", the live transfer speed, and an ETA, plus Cancel. Shown only
 /// when a transfer runs long enough to matter (the browser defers it), so quick
-/// operations never flash a sheet.
+/// operations never flash a row.
 @MainActor
 final class TransferProgress: NSObject {
     private let panel: NSPanel
@@ -44,7 +44,8 @@ final class TransferProgress: NSObject {
     private let cancelButton = NSButton(
         title: L("common.cancel", "Cancel"), target: nil, action: nil)
 
-    private weak var host: NSWindow?
+    private weak var tray: TransferTray?
+    private let row = NSVisualEffectView()
     private var showing = false
     private var verb = ""
 
@@ -91,7 +92,14 @@ final class TransferProgress: NSObject {
         cancelButton.keyEquivalent = "\u{1b}"  // Esc
         cancelButton.translatesAutoresizingMaskIntoConstraints = false
 
-        let content = panel.contentView!
+        let content = row
+        content.material = .popover
+        content.blendingMode = .withinWindow
+        content.wantsLayer = true
+        content.layer?.cornerRadius = 10
+        content.frame = panel.contentView!.bounds
+        content.autoresizingMask = [.width, .height]
+        panel.contentView = content
         [titleLabel, bar, detailLabel, cancelButton].forEach(content.addSubview)
         NSLayoutConstraint.activate([
             titleLabel.topAnchor.constraint(equalTo: content.topAnchor, constant: 18),
@@ -110,7 +118,7 @@ final class TransferProgress: NSObject {
 
     func begin(verb: String, over window: NSWindow?, onCancel: @escaping () -> Void) {
         self.verb = verb
-        self.host = window
+        if showing { end() }
         self.onCancel = onCancel
         cancelButton.isEnabled = true
         bar.minValue = 0
@@ -119,9 +127,19 @@ final class TransferProgress: NSObject {
         titleLabel.stringValue = verb
         detailLabel.stringValue = ""
         showing = true
-        if let window {
-            window.beginSheet(panel)
+        if let content = window?.contentView {
+            cancelButton.keyEquivalent = ""
+            panel.contentView = nil
+            let tray =
+                content.subviews.compactMap { $0 as? TransferTray }.first
+                ?? TransferTray(host: content)
+            self.tray = tray
+            tray.add(row)
         } else {
+            cancelButton.keyEquivalent = "\u{1b}"
+            row.translatesAutoresizingMaskIntoConstraints = true
+            row.frame = NSRect(x: 0, y: 0, width: 460, height: 148)
+            panel.contentView = row
             panel.makeKeyAndOrderFront(nil)
         }
     }
@@ -131,7 +149,7 @@ final class TransferProgress: NSObject {
     /// Update from the latest snapshot. `bytesPerSecond` is the smoothed transfer rate
     /// (0 if not yet known), used for the speed readout and ETA.
     func update(_ progress: FileOperations.Progress, bytesPerSecond: Double) {
-        guard showing else { return }
+        guard showing, cancelButton.isEnabled else { return }
         let total = max(progress.totalBytes, 1)
         bar.doubleValue = min(1, Double(progress.completedBytes) / Double(total))
 
@@ -154,8 +172,9 @@ final class TransferProgress: NSObject {
     func end() {
         guard showing else { return }
         showing = false
-        if let host {
-            host.endSheet(panel)
+        if let tray {
+            tray.remove(row)
+            self.tray = nil
         } else {
             panel.orderOut(nil)
         }
@@ -169,9 +188,68 @@ final class TransferProgress: NSObject {
     }
 
     #if DEBUG
+    var debugRow: NSView { row }
     var debugPanel: NSPanel { panel }
     var debugCancel: NSButton { cancelButton }
     var debugBar: NSProgressIndicator { bar }
     var debugControls: [NSView] { [titleLabel, bar, detailLabel, cancelButton] }
     #endif
+}
+
+/// One scrollable overlay per browser. Leave the rest of the pane available to input.
+@MainActor
+private final class TransferTray: NSScrollView {
+    private let rows = NSStackView()
+    private var preferredHeight: NSLayoutConstraint!
+
+    init(host: NSView) {
+        super.init(frame: .zero)
+        drawsBackground = false
+        hasVerticalScroller = true
+        autohidesScrollers = true
+        translatesAutoresizingMaskIntoConstraints = false
+        host.addSubview(self)
+        rows.orientation = .vertical
+        rows.spacing = 6
+        rows.translatesAutoresizingMaskIntoConstraints = false
+        documentView = rows
+        preferredHeight = heightAnchor.constraint(equalToConstant: 148)
+        preferredHeight.priority = .defaultHigh
+        let width = widthAnchor.constraint(equalToConstant: 460)
+        width.priority = .defaultHigh
+        NSLayoutConstraint.activate([
+            trailingAnchor.constraint(equalTo: host.trailingAnchor, constant: -12),
+            bottomAnchor.constraint(equalTo: host.bottomAnchor, constant: -12),
+            widthAnchor.constraint(lessThanOrEqualTo: host.widthAnchor, constant: -24),
+            heightAnchor.constraint(lessThanOrEqualTo: host.heightAnchor, multiplier: 0.5),
+            preferredHeight, width,
+            rows.leadingAnchor.constraint(equalTo: contentView.leadingAnchor),
+            rows.topAnchor.constraint(equalTo: contentView.topAnchor),
+            rows.widthAnchor.constraint(equalTo: contentView.widthAnchor),
+        ])
+    }
+
+    required init?(coder: NSCoder) { fatalError() }
+
+    func add(_ row: NSView) {
+        row.translatesAutoresizingMaskIntoConstraints = false
+        if !row.constraints.contains(where: { $0.firstAttribute == .height }) {
+            row.heightAnchor.constraint(equalToConstant: 148).isActive = true
+        }
+        rows.addArrangedSubview(row)
+        row.widthAnchor.constraint(equalTo: rows.widthAnchor).isActive = true
+        preferredHeight.constant = CGFloat(rows.arrangedSubviews.count) * 154 - 6
+        superview?.layoutSubtreeIfNeeded()
+        row.scrollToVisible(row.bounds)
+    }
+
+    func remove(_ row: NSView) {
+        rows.removeArrangedSubview(row)
+        row.removeFromSuperview()
+        if rows.arrangedSubviews.isEmpty {
+            removeFromSuperview()
+        } else {
+            preferredHeight.constant = CGFloat(rows.arrangedSubviews.count) * 154 - 6
+        }
+    }
 }

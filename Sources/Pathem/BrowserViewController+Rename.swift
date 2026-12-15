@@ -111,6 +111,10 @@ extension BrowserViewController {
     ) {
         let source = directory.appendingPathComponent(entry.name)
         let destination = directory.appendingPathComponent(trimmed)
+        guard !localTransfers.conflicts(with: [source, destination]) else {
+            NSSound.beep()
+            return
+        }
         do {
             try FileOperations.rename(entry.name, to: trimmed, in: directory)
             registerRenameUndo(from: trimmed, to: entry.name, in: directory)

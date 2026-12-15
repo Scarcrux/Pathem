@@ -3,12 +3,20 @@ import PathemEngine
 
 extension BrowserViewController {
     func configureActivityDrawer() {
+        actionHistory.canApply = { [weak self] action in
+            guard let self, !self.localOperationBlocked else { return false }
+            if self.localTransfers.isEmpty { return true }
+            let paths = action.footprint.union(action.undoFootprint)
+            return !paths.isEmpty
+                && !self.localTransfers.conflicts(
+                    with: paths.map { URL(fileURLWithPath: $0) })
+        }
         activityDrawer.canUndo = { [weak self] token in
             guard let self, let index = self.activityUndoIndex(token) else { return false }
-            return !self.fileOperationBusy && self.actionHistory.isIndependentlyUndoable(at: index)
+            return self.actionHistory.isIndependentlyUndoable(at: index)
         }
         activityDrawer.onUndo = { [weak self] token in
-            guard let self, !self.fileOperationBusy, let index = self.activityUndoIndex(token)
+            guard let self, let index = self.activityUndoIndex(token)
             else { return }
             self.actionHistory.undo(at: index)
             self.activityDrawer.refreshUndoState()

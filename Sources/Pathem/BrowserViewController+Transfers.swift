@@ -12,18 +12,16 @@ extension BrowserViewController {
             : L("bvc.conflictCopyHint", "Choose how to handle the copy.")
     }
 
-    /// Run a copy/move off the main thread with a deferred progress sheet (so the
-    /// window never freezes and quick ops never flash a sheet), then hand the
-    /// outcome back on the main actor. One transfer at a time.
+    /// Reserve the affected paths synchronously before dispatching the worker.
     func runTransfer(
         urls: [URL], into destination: URL, move: Bool,
         resolution: FileOperations.ConflictResolution,
         completion: @escaping (FileOperations.Outcome) -> Void
     ) {
-        guard !fileOperationBusy else {
+        guard !localOperationBlocked else {
             NSSound.beep()
             return
-        }  // one transfer at a time
+        }
         // Central backstop: never copy/move a folder into itself or its own subtree. Every entry
         // point funnels through here (drop, F5/F6, clipboard paste, shelf), so guarding once
         // covers them all -- a folder dropped into its own descendant would otherwise recurse and
@@ -38,10 +36,15 @@ extension BrowserViewController {
                     "A folder can’t be copied or moved into itself or one of its own subfolders."))
             return
         }
-        transferInFlight = true  // so Quit warns mid-transfer
+        guard let reservation = localTransfers.reserve(urls + [destination]) else {
+            NSSound.beep()
+            return
+        }
+        activityDrawer.refreshUndoState()
         let verify = !move && prefs.verifyCopies
         func finish(_ outcome: FileOperations.Outcome, _ bytes: Int64?, _ canceled: Bool) {
-            transferInFlight = false
+            localTransfers.release(reservation)
+            activityDrawer.refreshUndoState()
             // Surface skipped items centrally (every transfer path funnels through here), so a
             // Skip resolution or a name clash never silently drops files with no feedback.
             if !outcome.skipped.isEmpty {
@@ -153,7 +156,10 @@ extension BrowserViewController {
         urls: [URL], into destination: URL, move: Bool, conflictCount: Int,
         completion: @escaping (FileOperations.Outcome) -> Void
     ) {
-        guard !fileOperationBusy else { return }
+        guard canTransfer(urls, into: destination) else {
+            NSSound.beep()
+            return
+        }
         func run(_ resolution: FileOperations.ConflictResolution) {
             runTransfer(
                 urls: urls, into: destination, move: move, resolution: resolution,

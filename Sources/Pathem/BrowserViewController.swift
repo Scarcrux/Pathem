@@ -245,9 +245,18 @@ final class BrowserViewController: NSViewController, NSMenuDelegate, QLPreviewPa
     var prefs = Preferences.default {
         didSet { if prefs.tagList != oldValue.tagList { TagListStore.list = prefs.tagList } }
     }
-    /// Runs a local copy/move with a progress sheet; one transfer at a time.
+    /// Local transfers reserve their paths until the worker and any elevated retries finish.
     let transferRunner = TransferRunner()  // driven by runTransfer (BrowserViewController+Transfers)
-    var transferInFlight = false
+    var localTransfers = TransferReservations()
+    private var exclusiveTransfer = false
+    var transferInFlight: Bool {
+        get { exclusiveTransfer || !localTransfers.isEmpty }
+        set { exclusiveTransfer = newValue }
+    }
+    var localOperationBlocked: Bool { exclusiveTransfer || fileConfirmationPending }
+    func canTransfer(_ sources: [URL], into destination: URL) -> Bool {
+        !localOperationBlocked && !localTransfers.conflicts(with: sources + [destination])
+    }
     /// Acquire synchronously before scheduling a file-operation confirmation.
     /// Pending decisions are not replaceable or implicitly queued approvals.
     var fileConfirmationPending = false

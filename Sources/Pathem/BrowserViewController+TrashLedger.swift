@@ -44,6 +44,10 @@ extension BrowserViewController {
                 continue
             }
             let destination = uniqueLocalURL(URL(fileURLWithPath: originalPath))
+            guard !localTransfers.conflicts(with: [url, destination]) else {
+                NSSound.beep()
+                continue
+            }
             do {
                 try FileManager.default.createDirectory(
                     at: destination.deletingLastPathComponent(), withIntermediateDirectories: true)
@@ -65,13 +69,13 @@ extension BrowserViewController {
 
     /// Permanently delete the selection, bypassing the Trash (Finder's Delete Immediately).
     func deleteImmediatelySelection() {
-        guard !fileOperationBusy else { return }
+        guard !localOperationBlocked else { return }
         guard let pane = activePane, !pane.isRemote, !pane.isShowingSmartResults else {
             NSSound.beep()
             return
         }
         let urls = pane.selectedLocalURLs()
-        guard !urls.isEmpty, view.window != nil else {
+        guard !urls.isEmpty, !localTransfers.conflicts(with: urls), view.window != nil else {
             NSSound.beep()
             return
         }
@@ -209,9 +213,10 @@ extension BrowserViewController {
     // MARK: - Trash the selection
 
     func trashSelection() {
-        guard !fileOperationBusy else { return }
+        guard !localOperationBlocked else { return }
         guard let pane = activePane else { return }
         if pane.isRemote {
+            guard !transferInFlight else { return }
             let entries = pane.selectedEntries
             guard !entries.isEmpty else {
                 NSSound.beep()
@@ -267,7 +272,7 @@ extension BrowserViewController {
             return
         }
         let urls = pane.selectedLocalURLs()  // location-aware: trashes the real files in smart views
-        guard !urls.isEmpty else {
+        guard !urls.isEmpty, !localTransfers.conflicts(with: urls) else {
             NSSound.beep()
             return
         }
@@ -296,6 +301,7 @@ extension BrowserViewController {
     }
 
     func performLocalTrash(_ urls: [URL]) {
+        guard !localTransfers.conflicts(with: urls) else { return }
         #if DEBUG
         if let debugTrashHandler {
             debugTrashHandler(urls)

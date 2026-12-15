@@ -2,14 +2,25 @@ import Foundation
 
 /// Recognizes possible migration folders directly under iCloud Drive.
 public enum CloudFolderCombine {
+    #if DEBUG
+    @TaskLocal public static var fixtureHome: URL?
+    #endif
+
+    private static var homeDirectory: URL {
+        #if DEBUG
+        if let fixtureHome { return fixtureHome }
+        #endif
+        return FileManager.default.homeDirectoryForCurrentUser
+    }
+
     public static var cloudDriveRoot: URL {
-        FileManager.default.homeDirectoryForCurrentUser
+        homeDirectory
             .appendingPathComponent(
                 "Library/Mobile Documents/com~apple~CloudDocs", isDirectory: true)
     }
 
     public static func destination(for source: URL, in root: URL) -> URL? {
-        destination(for: source, in: root, home: FileManager.default.homeDirectoryForCurrentUser)
+        destination(for: source, in: root, home: homeDirectory)
     }
 
     static func destination(for source: URL, in root: URL, home: URL) -> URL? {

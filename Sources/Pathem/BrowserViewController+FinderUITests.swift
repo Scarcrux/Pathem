@@ -114,6 +114,67 @@ extension BrowserViewController {
                 "enabled=\(enabled) routed=\(routed) key=\(window.isKeyWindow) focus=\(String(describing: window.firstResponder)) active=\(activePane === pane)"
             )
         }
+        // Route the installed menu through the real confirmation and coordinated move.
+        // Both ends of the home link are private to this VM test fixture.
+        let home = root.appendingPathComponent("fixture-home", isDirectory: true)
+        CloudFolderCombine.$fixtureHome.withValue(home) {
+            do {
+                let drive = CloudFolderCombine.cloudDriveRoot
+                let desktop = home.appendingPathComponent("Desktop", isDirectory: true)
+                let migration = drive.appendingPathComponent(
+                    "Desktop - Test Mac", isDirectory: true)
+                try fm.createDirectory(at: desktop, withIntermediateDirectories: true)
+                try fm.createDirectory(at: migration, withIntermediateDirectories: true)
+                try fm.createSymbolicLink(
+                    at: drive.appendingPathComponent("Desktop"), withDestinationURL: desktop)
+                let conflict = migration.appendingPathComponent("shared.txt")
+                let existing = desktop.appendingPathComponent("shared.txt")
+                let fresh = migration.appendingPathComponent("fresh.txt")
+                try Data("incoming".utf8).write(to: conflict)
+                try Data("original".utf8).write(to: existing)
+                try Data("fresh".utf8).write(to: fresh)
+                pane.debugClickViewSwitcher(.list)
+                pane.navigate(to: drive)
+                guard settle(until: { pane.debugHasEntry(migration.lastPathComponent) }),
+                    let menu = fileMenu(in: pane.containerView)
+                else {
+                    check("combine-list", false)
+                    return
+                }
+                let id = "files.combineCloudFolder"
+                select(["Desktop"], menu: menu)
+                check("combine-hidden-on-destination", !visible(id, in: menu))
+                select([migration.lastPathComponent], menu: menu)
+                check(
+                    "combine-home-link-menu",
+                    visible(id, in: menu)
+                        && item(id, in: menu)?.title
+                            == Self.cloudFolderCombineTitle(destination: desktop)
+                )
+                dispatch(id, menu: menu)
+                guard settle(until: { window.attachedSheet != nil }),
+                    let sheet = window.attachedSheet
+                else {
+                    check("combine-confirmation", false)
+                    return
+                }
+                window.endSheet(sheet, returnCode: .alertSecondButtonReturn)
+                check(
+                    "combine-completed",
+                    settle(10) {
+                        !self.fileOperationBusy && !fm.fileExists(atPath: fresh.path)
+                    })
+                check(
+                    "combine-preserves-conflicts",
+                    (try? Data(contentsOf: conflict)) == Data("incoming".utf8)
+                        && (try? Data(contentsOf: existing)) == Data("original".utf8)
+                        && (try? Data(contentsOf: desktop.appendingPathComponent("fresh.txt")))
+                            == Data("fresh".utf8)
+                )
+            } catch {
+                check("combine-fixture", false, error.localizedDescription)
+            }
+        }
         if let mountedPath = ProcessInfo.processInfo.environment["PATHEM_FINDER_EJECT_FIXTURE"] {
             let mounted = URL(fileURLWithPath: mountedPath).resolvingSymlinksInPath()
             let sibling = mounted.deletingLastPathComponent()

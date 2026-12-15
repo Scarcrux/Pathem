@@ -14,7 +14,7 @@ extension BrowserViewController {
     /// whole folder) and run `action` on what matches.
     func showFilteredTransfer(_ action: FilteredTransferSheet.Action) {
         if blockedByRemote() { return }
-        guard !fileOperationBusy, let window = view.window, let pane = activePane else {
+        guard !localOperationBlocked, let window = view.window, let pane = activePane else {
             NSSound.beep()
             return
         }
@@ -30,7 +30,8 @@ extension BrowserViewController {
         if sources.isEmpty {
             sources = pane.entries.map { pane.currentURL.appendingPathComponent($0.name) }
         }
-        guard !sources.isEmpty else {
+        let affected = sources + (destination.map { [$0.currentURL] } ?? [])
+        guard !sources.isEmpty, !localTransfers.conflicts(with: affected) else {
             NSSound.beep()
             return
         }
@@ -53,7 +54,7 @@ extension BrowserViewController {
     }
 
     /// Run the placement groups one after another (each is a normal off-main transfer with its
-    /// own progress sheet), resolving name clashes once up front, then register one undo.
+    /// own progress row), resolving name clashes once up front, then register one undo.
     private func runFilteredTransfer(
         _ matches: [FileFilterEnumerator.Match], spec: FileFilterSpec, move: Bool,
         from source: PaneController, to destination: PaneController
@@ -85,6 +86,11 @@ extension BrowserViewController {
                     return
                 }
                 let group = groups[index]
+                guard self.canTransfer(group.urls, into: group.directory) else {
+                    NSSound.beep()
+                    next(groups.count)
+                    return
+                }
                 // Folders are made only now, for groups that have a matched file to put in them.
                 try? FileManager.default.createDirectory(
                     at: group.directory, withIntermediateDirectories: true)

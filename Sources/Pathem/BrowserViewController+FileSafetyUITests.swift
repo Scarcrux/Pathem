@@ -69,6 +69,31 @@ extension BrowserViewController {
                 history.undo(at: 0) == allowed && executed == allowed)
         }
         do {
+            // Start both workers in one main-actor turn so neither can release its reservation first.
+            let inputs = try folder("parallel-inputs")
+            let left = try folder("parallel-left")
+            let right = try folder("parallel-right")
+            let alpha = inputs.appendingPathComponent("alpha")
+            let beta = inputs.appendingPathComponent("beta")
+            try write("one", to: alpha)
+            try write("two", to: beta)
+            var completed = 0
+            runTransfer(urls: [alpha], into: left, move: true, resolution: .skip) { outcome in
+                completed += outcome.performed.count
+            }
+            check("parallel-refuse-source", !canTransfer([alpha], into: right))
+            check("parallel-refuse-destination", !canTransfer([beta], into: left))
+            check("parallel-independent", canTransfer([beta], into: right))
+            runTransfer(urls: [beta], into: right, move: false, resolution: .skip) { outcome in
+                completed += outcome.performed.count
+            }
+            check("parallel-quit-guard", isTransferring && window.attachedSheet == nil)
+            check("parallel-completed", settle { completed == 2 && !self.isTransferring })
+            check(
+                "parallel-preserve-data",
+                bytes(left.appendingPathComponent("alpha")) == "one"
+                    && bytes(right.appendingPathComponent("beta")) == "two"
+                    && !fm.fileExists(atPath: alpha.path) && bytes(beta) == "two")
             // Both the batch-created and the real New File registration paths.
             for single in [false, true] {
                 let directory = try folder("created-\(single)")

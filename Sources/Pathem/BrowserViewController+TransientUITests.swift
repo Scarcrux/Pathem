@@ -231,6 +231,25 @@ extension BrowserViewController {
             "first=\(String(describing: firstAnswer)) second=\(String(describing: secondAnswer)) secondDone=\(secondDone) clickedSecond=\(secondButton != nil) closes=\(closeLog())"
         )
 
+        let first = TransferProgress()
+        let second = TransferProgress()
+        var canceledRows: [Int] = []
+        let responder = window.firstResponder
+        first.begin(verb: "Moving", over: window) { canceledRows.append(1) }
+        second.begin(verb: "Copying", over: window) { canceledRows.append(2) }
+        check(
+            "progress-browser-interactive",
+            window.attachedSheet == nil
+                && window.firstResponder === responder && first.debugRow.window === window
+                && second.debugRow.window === window && first.debugCancel.keyEquivalent.isEmpty)
+        second.debugCancel.performClick(nil)
+        second.end()
+        check(
+            "progress-independent-cancel",
+            canceledRows == [2]
+                && first.debugRow.window === window && second.debugRow.window == nil)
+        first.end()
+        check("progress-tray-removed", first.debugRow.window == nil)
         let progress = TransferProgress()
         for appearance in [NSAppearance.Name.aqua, .darkAqua] {
             var cancellations = 0

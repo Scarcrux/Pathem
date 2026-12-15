@@ -32,6 +32,10 @@ extension BrowserViewController {
             NSSound.beep()
             return
         }
+        guard !localTransfers.conflicts(with: [pane.currentURL]) else {
+            NSSound.beep()
+            return
+        }
         let existing = Set(pane.entries.map(\.name))
         let directory = pane.currentURL
         batchRename.present(names: names, in: directory, existing: existing, over: window) {

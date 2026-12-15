@@ -24,8 +24,9 @@ final class ActionHistory {
     private enum Phase { case idle, undoing, redoing }
     private var phase: Phase = .idle
 
-    var canUndo: Bool { !undoStack.isEmpty }
-    var canRedo: Bool { !redoStack.isEmpty }
+    var canApply: (Action) -> Bool = { _ in true }
+    var canUndo: Bool { undoStack.last.map(canApply) ?? false }
+    var canRedo: Bool { redoStack.last.map(canApply) ?? false }
     var undoActionName: String? { undoStack.last?.name }
     var redoActionName: String? { redoStack.last?.name }
 
@@ -51,8 +52,14 @@ final class ActionHistory {
         onChange?()
     }
 
-    func undo() { run(&undoStack, phase: .undoing) }
-    func redo() { run(&redoStack, phase: .redoing) }
+    func undo() {
+        guard canUndo else { return }
+        run(&undoStack, phase: .undoing)
+    }
+    func redo() {
+        guard canRedo else { return }
+        run(&redoStack, phase: .redoing)
+    }
 
     /// Selectively undo the action at `index` (from a recent-actions panel) when it's independent
     /// of everything newer. Removes it from the undo stack and runs its reverse, which records the
@@ -82,6 +89,7 @@ final class ActionHistory {
     func isIndependentlyUndoable(at index: Int) -> Bool {
         guard undoStack.indices.contains(index) else { return false }
         let target = undoStack[index]
+        guard canApply(target) else { return false }
         for newer in undoStack[(index + 1)...] {
             if Self.overlap(newer.footprint, target.undoFootprint) { return false }
             if Self.overlap(newer.undoFootprint, target.footprint) { return false }

@@ -12,7 +12,7 @@ extension BrowserViewController {
     /// for whatever was performed (DESIGN.md §6.5).
     func transfer(move: Bool) {
         if blockedByRemote() { return }
-        guard !transferInFlight else {
+        guard !localOperationBlocked else {
             NSSound.beep()
             return
         }  // don't prompt for a refused op
@@ -57,7 +57,7 @@ extension BrowserViewController {
     /// Copy or move files dropped onto a pane into `destination`, reusing the same off-main progress
     /// + undo path as the transfer commands. Refuses to nest a folder inside itself or a descendant.
     func dropFiles(_ allURLs: [URL], move: Bool, into destination: URL) {
-        guard !transferInFlight else {
+        guard !localOperationBlocked else {
             NSSound.beep()
             return
         }

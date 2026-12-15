@@ -5,7 +5,8 @@ Pathem never forces it in front of you. Author new versions at the top,
 newest-first, as `## <version> - <date>` followed by `-` bullet lines. This file
 is bundled into the app and read by the Release Notes window.
 
-## 0.10.1 - 2026-12-10
+## 0.10.1 - 2026-12-15
+- Keep browsing while files copy or move. Each transfer has its own progress and Cancel button, and transfers using separate source items and destination folders can run together.
 - The Pathem app icon is sharper at small sizes.
 - Combine migrated iCloud Desktop or Documents folders into the current folder, including when iCloud Drive links to your home Desktop or Documents.
 - Run a shortcut from the file context menu using the selected items.

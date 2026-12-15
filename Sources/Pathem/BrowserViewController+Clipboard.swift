@@ -64,8 +64,12 @@ extension BrowserViewController {
     }
 
     func canPasteFiles(into destination: URL) -> Bool {
-        destination.isFileURL && SidebarController.isDirectory(destination)
-            && !fileOperationBusy && FileDrag.hasFileURLs(filePasteboard)
+        guard destination.isFileURL, SidebarController.isDirectory(destination),
+            !localOperationBlocked, FileDrag.hasFileURLs(filePasteboard)
+        else { return false }
+        if localTransfers.isEmpty { return true }
+        guard let urls = FileDrag.readFileURLs(from: filePasteboard) else { return false }
+        return canTransfer(urls, into: destination)
     }
 
     /// Sidebar menu targets are explicit folders, not the active pane or selected row.

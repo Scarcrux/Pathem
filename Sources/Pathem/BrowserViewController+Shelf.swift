@@ -47,7 +47,7 @@ extension BrowserViewController {
     /// Copy or move shelved items into the active pane's folder, reusing the same
     /// conflict-aware, undoable transfer path as F5/F6.
     func shelfTransfer(_ urls: [URL], move: Bool) {
-        guard !transferInFlight else {
+        guard !localOperationBlocked else {
             NSSound.beep()
             return
         }
