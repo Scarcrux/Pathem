@@ -81,6 +81,21 @@ unreachable.runModal()
             self.assertEqual((len(builders), len(sites)), (1, 2))
             self.assertEqual(ignored, {'Sources/Pathem/Harness.swift': 2})
 
+    def test_inline_transfer_row_is_separate_from_standalone_panel(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            sources = root / 'Sources/Pathem'
+            sources.mkdir(parents=True)
+            transfer = sources / 'TransferProgress.swift'
+            transfer.write_text('let row = NSVisualEffectView()\ntray.add(row)\npanel.makeKeyAndOrderFront(nil)\n')
+            (sources / 'Other.swift').write_text('tray.add(row)\n')
+            builders, sites, _ = scan(root, {})
+            self.assertEqual([b['method'] for b in builders.values()], ['NSVisualEffectView'])
+            self.assertCountEqual([s['method'] for s in sites.values()], ['add', 'makeKeyAndOrderFront'])
+            transfer.write_text('tray.remove(row)\npanel.makeKeyAndOrderFront(nil)\n')
+            _, sites, _ = scan(root, {})
+            self.assertEqual([s['method'] for s in sites.values()], ['makeKeyAndOrderFront'])
+
     def test_custom_window_subclasses_and_system_sharing_picker(self):
         with tempfile.TemporaryDirectory() as folder:
             root = pathlib.Path(folder)

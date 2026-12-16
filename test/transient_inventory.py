@@ -217,6 +217,12 @@ def scan(root, exclusions):
         local_build_pattern = re.compile('(?:' + build_pattern.pattern + '|\\b(' +
                                          '|'.join(map(re.escape, factories)) + ')\\s*\\()')
         patterns = [('build', local_build_pattern), ('present', PRESENT)]
+        # Browser transfers insert an inline row. The standalone panel is a separate site.
+        if path.name == 'TransferProgress.swift':
+            patterns.extend([
+                ('build', re.compile(r'\b(NSVisualEffectView)\s*\(')),
+                ('present', re.compile(r'(?P<receiver>tray)\s*\.\s*(?P<method>add)\s*\(\s*row\s*\)')),
+            ])
         async_panel_aliases = re.findall(
             r'\b(?:let|var)\s+(\w+)\s*(?::\s*(?:NSOpenPanel|NSSavePanel))?\s*=\s*(?:NSOpenPanel|NSSavePanel)\s*\(', code)
         if async_panel_aliases:
