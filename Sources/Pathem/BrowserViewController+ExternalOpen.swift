@@ -66,12 +66,30 @@ extension BrowserViewController {
     /// its parent folder. Unlike openExternalFolder, this selects a *folder* in its parent rather
     /// than navigating into it, so `reveal` and `open` stay distinct verbs.
     func revealExternalItem(_ url: URL) {
-        guard FileManager.default.fileExists(atPath: url.path) else {
+        revealExternalItems([url])
+    }
+
+    func revealExternalItems(_ urls: [URL]) {
+        let groups = RevealPlan.groups(urls).map { group in
+            group.filter { FileManager.default.fileExists(atPath: $0.path) }
+        }.filter { !$0.isEmpty }
+        guard let first = groups.first, let side = activeSide else {
             presentInfo("Couldn’t reveal item", "The file or folder no longer exists.")
             return
         }
         view.window?.makeKeyAndOrderFront(nil)
         AutomationActivation.activate()
-        activePane?.reveal(url)  // navigate to the parent and select the item (file or folder)
+        if side.activePane?.isTabLocked == true || side.activePane?.isRemote == true {
+            side.openTab(at: first[0].deletingLastPathComponent())
+        }
+        guard let primary = side.activePane else { return }
+        primary.revealGroup(first)
+        for group in groups.dropFirst() {
+            side.openTab(at: group[0].deletingLastPathComponent())
+            side.activePane?.revealGroup(group)
+        }
+        if groups.count > 1, let index = side.tabs.firstIndex(where: { $0 === primary }) {
+            side.selectTab(index)
+        }
     }
 }

@@ -367,6 +367,18 @@ extension BrowserViewController {
                     asURL.0 && asURL.1 == ["source.txt"] && asNames.0
                         && asNames.2 == ["source.txt"],
                     "fileURL=\(asURL) filenames=\(asNames)")
+                // A folder plus a file must survive each Services representation.
+                select(["source.txt", "ordinary"], menu: menu)
+                let expected: Set<String> = ["source.txt", "ordinary"]
+                let modern = written([.fileURL])
+                let legacy = written([filenames])
+                check(
+                    "finder-services-multiple-urls-\(mode.rawValue)",
+                    modern.0 && modern.1.count == 2 && Set(modern.1) == expected)
+                check(
+                    "finder-services-multiple-paths-\(mode.rawValue)",
+                    legacy.0 && legacy.2.count == 2 && Set(legacy.2) == expected)
+                select(["source.txt"], menu: menu)
                 pane.setHiddenContextItems(["@services"])
                 let hiddenAnswer = answers(.fileURL, nil)
                 pane.setHiddenContextItems([])
@@ -466,6 +478,13 @@ extension BrowserViewController {
                 "finder-mixed-negative-\(mode.rawValue)",
                 !visible("files.showPackageContents", in: menu)
                     && !visible("files.showOriginal", in: menu))
+            select(["target-link", "Sample.app"], menu: menu)
+            check(
+                "finder-package-and-link-commands-disabled-\(mode.rawValue)",
+                !visible("files.showOriginal", in: menu)
+                    && !visible("files.showPackageContents", in: menu)
+                    && commands.command("files.showOriginal")?.isEnabled() == false
+                    && commands.command("files.showPackageContents")?.isEnabled() == false)
             select(["target-link"], menu: menu)
             check(
                 "finder-link-positive-\(mode.rawValue)",
@@ -1117,6 +1136,34 @@ extension BrowserViewController {
             "finder-hide-tags-also-hides-labels",
             !customized.menu.items.compactMap(\.submenu).contains {
                 $0.items.contains { $0.representedObject is FileLabel }
+            })
+        // Distinct parents need independent listings. Verify actual selections after both land.
+        let board = NSPasteboard.withUniqueName()
+        let lead = root.appendingPathComponent("reveal-lead.txt")
+        check("finder-reveal-fixture", fm.createFile(atPath: lead.path, contents: Data()))
+        let revealURLs = [lead, target, package]
+        board.writeObjects(revealURLs.map { $0 as NSURL })
+        let received = FileServices.incomingFiles(board)
+        check("finder-modern-services-input", received.map(\.path) == revealURLs.map(\.path))
+        board.declareTypes([FileServices.filenamesType], owner: nil)
+        board.setPropertyList(revealURLs.map(\.path), forType: FileServices.filenamesType)
+        check(
+            "finder-legacy-services-input",
+            FileServices.incomingFiles(board).map(\.path) == revealURLs.map(\.path))
+        board.releaseGlobally()
+        let side = pane === leftTabs.activePane ? leftTabs : rightTabs
+        setActiveSide(side, pane: pane)
+        let previous = side.tabs
+        revealExternalItems(received)
+        check(
+            "finder-multiple-reveal",
+            settle {
+                side.activePane === pane && side.tabCount == previous.count + 1
+                    && Set(pane.selectedEntries.map(\.name)) == ["reveal-lead.txt", "Sample.app"]
+                    && side.tabs.contains { candidate in
+                        !previous.contains(where: { $0 === candidate })
+                            && candidate.selectedEntries.map(\.name) == ["target.txt"]
+                    }
             })
         // exit() does not run defer blocks; dispose the known fixture before exiting.
         try? fm.removeItem(at: root)

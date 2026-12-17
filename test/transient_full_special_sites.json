@@ -21,7 +21,7 @@
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },
     {
-      "site": "Sources/Pathem/BrowserViewController+ExternalOpen.swift:73:9:makeKeyAndOrderFront",
+      "site": "Sources/Pathem/BrowserViewController+ExternalOpen.swift:80:9:makeKeyAndOrderFront",
       "coverage": "task2",
       "reason": "Brings an existing primary/secondary browser forward; covered by task 2, not a new transient surface."
     },

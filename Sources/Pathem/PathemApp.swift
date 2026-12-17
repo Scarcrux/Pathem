@@ -2537,7 +2537,7 @@ final class PathemAppDelegate: NSObject, NSApplicationDelegate {
         _ pboard: NSPasteboard, userData: String?,
         error: AutoreleasingUnsafeMutablePointer<NSString>?
     ) {
-        let urls = (pboard.readObjects(forClasses: [NSURL.self]) as? [URL]) ?? []
+        let urls = FileServices.incomingFiles(pboard)
         openInPrimaryBrowser(urls)
     }
 
@@ -2547,7 +2547,7 @@ final class PathemAppDelegate: NSObject, NSApplicationDelegate {
         _ pboard: NSPasteboard, userData: String?,
         error: AutoreleasingUnsafeMutablePointer<NSString>?
     ) {
-        let urls = (pboard.readObjects(forClasses: [NSURL.self]) as? [URL]) ?? []
+        let urls = FileServices.incomingFiles(pboard)
         previewInPrimaryBrowser(urls)
     }
 
@@ -2557,7 +2557,7 @@ final class PathemAppDelegate: NSObject, NSApplicationDelegate {
         _ pboard: NSPasteboard, userData: String?,
         error: AutoreleasingUnsafeMutablePointer<NSString>?
     ) {
-        let urls = (pboard.readObjects(forClasses: [NSURL.self]) as? [URL]) ?? []
+        let urls = FileServices.incomingFiles(pboard)
         revealInPrimaryBrowser(urls)
     }
 
@@ -2565,9 +2565,9 @@ final class PathemAppDelegate: NSObject, NSApplicationDelegate {
     /// ~4s at 100ms each, then give up rather than respin the main thread forever.
     private static let primaryBrowserMaxRetries = 40
 
-    /// Reveal the first sent item in the primary window, waiting briefly for it during a launch race.
+    /// Reveal the sent items in the primary window, waiting briefly for it during a launch race.
     private func revealInPrimaryBrowser(_ urls: [URL], attempt: Int = 0) {
-        guard let url = urls.first else { return }
+        guard !urls.isEmpty else { return }
         guard let browser = WindowManager.shared.primaryBrowser else {
             guard attempt < Self.primaryBrowserMaxRetries else { return }
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) { [weak self] in
@@ -2575,7 +2575,7 @@ final class PathemAppDelegate: NSObject, NSApplicationDelegate {
             }
             return
         }
-        browser.revealExternalItem(url)
+        browser.revealExternalItems(urls)
     }
 
     private func previewInPrimaryBrowser(_ urls: [URL], attempt: Int = 0) {

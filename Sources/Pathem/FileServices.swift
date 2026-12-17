@@ -12,6 +12,17 @@ enum FileServices {
     /// The pasteboard types the views can write for a selection of files.
     static let sendTypes: [NSPasteboard.PasteboardType] = [.fileURL, filenamesType]
 
+    /// Prefer the full legacy list when a sender also publishes only its first URL.
+    static func incomingFiles(_ board: NSPasteboard) -> [URL] {
+        if let paths = board.propertyList(forType: filenamesType) as? [String],
+            !paths.isEmpty, paths.allSatisfy({ $0.hasPrefix("/") })
+        {
+            return paths.map { URL(fileURLWithPath: $0) }
+        }
+        let options: [NSPasteboard.ReadingOptionKey: Any] = [.urlReadingFileURLsOnly: true]
+        return board.readObjects(forClasses: [NSURL.self], options: options) as? [URL] ?? []
+    }
+
     /// False when the user hid the "Services" entry in the right-click menu settings: the views
     /// then decline every requestor query, so AppKit adds no Services submenu.
     static var enabledInContextMenus = true

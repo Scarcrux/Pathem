@@ -183,6 +183,7 @@
 			<string>openInPathem</string>
 			<key>NSSendTypes</key>
 			<array>
+				<string>public.file-url</string>
 				<string>NSFilenamesPboardType</string>
 			</array>
 		</dict>
@@ -196,6 +197,7 @@
 			<string>revealInPathem</string>
 			<key>NSSendTypes</key>
 			<array>
+				<string>public.file-url</string>
 				<string>NSFilenamesPboardType</string>
 			</array>
 		</dict>
@@ -209,6 +211,7 @@
 			<string>previewInPathem</string>
 			<key>NSSendTypes</key>
 			<array>
+				<string>public.file-url</string>
 				<string>NSFilenamesPboardType</string>
 			</array>
 		</dict>

@@ -3317,15 +3317,25 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
     /// so the file ends up selected and scrolled into view in the fresh folder. Useful from
     /// search and smart-result views, where the file lives outside the folder on screen.
     func reveal(_ url: URL) {
+        revealGroup([url])
+    }
+
+    func revealGroup(_ urls: [URL]) {
+        guard let url = urls.first else { return }
         let name = url.lastPathComponent
+        let names = Set(urls.map(\.lastPathComponent))
         // Navigation cancels old queued actions. Arm this explicit destination-owned
         // selection afterward, before MainActor can deliver its asynchronous listing.
         navigate(to: url.deletingLastPathComponent())
-        pendingSelection = [name]
+        pendingSelection = names
         // Generic selection restoration deliberately does not scroll (view swaps
         // and in-place reloads must preserve the viewport). An explicit Reveal
         // instead promises to show this item after the fresh listing arrives.
-        pendingAfterListing = { [weak self] in self?.content.select(name: name) }
+        pendingAfterListing = { [weak self] in
+            self?.content.select(name: name)
+            // Scrolling to the lead item collapses selection in several views.
+            if names.count > 1 { self?.content.selectNames(names) }
+        }
         pendingListingDirectory = url.deletingLastPathComponent().standardizedFileURL.path
     }
 
