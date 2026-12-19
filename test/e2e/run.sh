@@ -153,6 +153,15 @@ scenario() {
   else
     printf "  %sFAIL%s  %-34s\n" "$red" "$rst" "$name"; fail=$((fail+1))
     printf '        exit status: %s\n' "$command_status"
+    # Name the failing checks even when they scrolled out of the tail: a harness that
+    # prints one "FAIL <check> (detail)" line per check can fail far above the last 12.
+    local failed_checks; failed_checks="$(grep -E '^FAIL ' <<<"$out")"
+    if [[ -n "$failed_checks" ]]; then
+      printf '        failing checks:\n'
+      sed 's/^/          /' <<<"$failed_checks"
+    elif [[ -z "$result" ]]; then
+      printf '        no RESULT line and no FAIL check line: the run ended early (crash, exit or timeout)\n'
+    fi
     sed 's/^/        /' <<<"$out" | tail -12
   fi
 }
