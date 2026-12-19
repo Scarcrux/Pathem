@@ -1809,12 +1809,10 @@ enum PathemApp {
             results.append(("new-file-created", created != nil, created ?? "none"))
             if let created { browser.debugCommitRename(created, to: fileName) }
         }
-        step(5.3) {
-            let ok = fm.fileExists(atPath: workspace.appendingPathComponent(fileName).path)
-            results.append(("file-renamed-on-disk", ok, fileName))
-            browser.debugRender(to: Self.capturePath("pathem-e2e.png"))  // cached capture; not native visual approval
-        }
-        step(6.0) {
+        // Poll for the renamed file instead of one fixed-delay look: under host load the
+        // commit can land after a single 1 s wait. On failure, name what IS on disk so a real
+        // rename bug (wrong name, extension handling) reads differently from a slow one.
+        func finish() {
             print("=== PATHEM_E2E: create -> rename flow ===")
             let ok = results.allSatisfy(\.ok)
             for r in results { print("\(r.ok ? "ok  " : "FAIL") \(r.name) (\(r.detail))") }
@@ -1822,6 +1820,32 @@ enum PathemApp {
             try? fm.removeItem(at: workspace)
             exit(ok ? 0 : 1)
         }
+        let renameStarted = Date().addingTimeInterval(4.3)
+        func awaitRenamedFile() {
+            let waited = Date().timeIntervalSince(renameStarted)
+            if fm.fileExists(atPath: workspace.appendingPathComponent(fileName).path) {
+                results.append(
+                    (
+                        "file-renamed-on-disk", true,
+                        String(format: "%@ after %.1f s", fileName, waited)
+                    ))
+            } else if waited < 8 {
+                step(0.2, awaitRenamedFile)
+                return
+            } else {
+                let found = others([folderName]).sorted().joined(separator: ", ")
+                results.append(
+                    (
+                        "file-renamed-on-disk", false,
+                        String(
+                            format: "%@ missing after %.1f s; folder has [%@]", fileName, waited,
+                            found)
+                    ))
+            }
+            browser.debugRender(to: Self.capturePath("pathem-e2e.png"))  // cached capture; not native visual approval
+            step(0.7, finish)
+        }
+        step(5.3, awaitRenamedFile)
     }
     #endif
 
