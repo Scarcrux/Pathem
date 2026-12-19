@@ -28,11 +28,13 @@ import Testing
     }
 
     private func setWhereFrom(_ urls: [String], on file: URL) {
-        guard let data = try? PropertyListSerialization.data(
-            fromPropertyList: urls, format: .binary, options: 0)
+        guard
+            let data = try? PropertyListSerialization.data(
+                fromPropertyList: urls, format: .binary, options: 0)
         else { return }
         _ = data.withUnsafeBytes {
-            setxattr(file.path, "com.apple.metadata:kMDItemWhereFroms", $0.baseAddress, data.count, 0, 0)
+            setxattr(
+                file.path, "com.apple.metadata:kMDItemWhereFroms", $0.baseAddress, data.count, 0, 0)
         }
     }
 
@@ -128,7 +130,8 @@ import Testing
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let shots = dir.appendingPathComponent("Shots")
-        let destinations = FilingDestinations(destinations: [.init(name: "Screenshots", url: shots)])
+        let destinations = FilingDestinations(destinations: [.init(name: "Screenshots", url: shots)]
+        )
         try makeFile("Screenshot 2024-01-01 at 10.00.00.png", in: dir)
 
         let plan = OrganizePlanner.suggestions(for: dir, destinations: destinations)
@@ -170,9 +173,11 @@ import Testing
         var memory = OrganizeFeedback()
         // The user has kept installer suggestions before; learn to pre-check them.
         memory.entries = Array(
-            repeating: .init(ruleID: "installer", destination: nil, ext: "dmg", verdict: .good), count: 4)
+            repeating: .init(ruleID: "installer", destination: nil, ext: "dmg", verdict: .good),
+            count: 4)
 
-        let plan = OrganizePlanner.suggestions(for: dir, destinations: FilingDestinations(), memory: memory)
+        let plan = OrganizePlanner.suggestions(
+            for: dir, destinations: FilingDestinations(), memory: memory)
         let installer = try #require(suggestion(for: "Some App.dmg", in: plan))
         #expect(installer.accepted)
         #expect(installer.rationale.contains("keep"))
@@ -185,9 +190,11 @@ import Testing
         var memory = OrganizeFeedback()
         // The user keeps skipping PDF filing; learn to stop pre-checking it.
         memory.entries = Array(
-            repeating: .init(ruleID: "by-kind", destination: "PDFs", ext: "pdf", verdict: .skipped), count: 3)
+            repeating: .init(ruleID: "by-kind", destination: "PDFs", ext: "pdf", verdict: .skipped),
+            count: 3)
 
-        let plan = OrganizePlanner.suggestions(for: dir, destinations: FilingDestinations(), memory: memory)
+        let plan = OrganizePlanner.suggestions(
+            for: dir, destinations: FilingDestinations(), memory: memory)
         let pdf = try #require(suggestion(for: "report.pdf", in: plan))
         #expect(!pdf.accepted)
         #expect(pdf.rationale.contains("skip"))
@@ -206,7 +213,8 @@ import Testing
                 destinationPath: finance.path)
         ]
 
-        let plan = OrganizePlanner.suggestions(for: dir, destinations: FilingDestinations(), memory: memory)
+        let plan = OrganizePlanner.suggestions(
+            for: dir, destinations: FilingDestinations(), memory: memory)
         let pdf = try #require(suggestion(for: "invoice.pdf", in: plan))
         #expect(pdf.destination?.path == finance.path)  // not the default PDFs subfolder
         #expect(pdf.rationale.contains("file these in Finance"))
@@ -254,13 +262,14 @@ import Testing
                 destinationPath: finance.path)
         ]
         let suggestion = try #require(
-            OrganizePlanner.suggestion(for: pdf, destinations: FilingDestinations(), memory: memory))
+            OrganizePlanner.suggestion(for: pdf, destinations: FilingDestinations(), memory: memory)
+        )
         #expect(suggestion.destination?.path == finance.path)
     }
 
     // MARK: Apply
 
-    @Test func applyMovesTrashesAndIsUndoable() throws {
+    @Test(OuterSandbox.blocks("the Trash")) func applyMovesTrashesAndIsUndoable() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let photo = try makeFile("photo.png", in: dir)
@@ -293,6 +302,8 @@ import Testing
         _ = OrganizePlanner.apply(plan)
 
         #expect(FileManager.default.fileExists(atPath: installer.path))  // untouched
-        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("Images/photo.png").path))
+        #expect(
+            FileManager.default.fileExists(
+                atPath: dir.appendingPathComponent("Images/photo.png").path))
     }
 }

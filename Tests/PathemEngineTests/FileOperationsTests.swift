@@ -133,7 +133,7 @@ import Testing
         }
     }
 
-    @Test func replaceOverwritesDestination() throws {
+    @Test(OuterSandbox.blocks("the Trash")) func replaceOverwritesDestination() throws {
         try withTwoDirs { src, dst in
             try Data("new".utf8).write(to: src.appendingPathComponent("c.txt"))
             try Data("old".utf8).write(to: dst.appendingPathComponent("c.txt"))
@@ -184,7 +184,7 @@ import Testing
         }
     }
 
-    @Test func undoCopyTrashesTheCopy() throws {
+    @Test(OuterSandbox.blocks("the Trash")) func undoCopyTrashesTheCopy() throws {
         try withTwoDirs { src, dst in
             try Data("x".utf8).write(to: src.appendingPathComponent("c.txt"))
             let outcome = FileOperations.copy(["c.txt"], from: src, to: dst)
@@ -197,7 +197,7 @@ import Testing
         }
     }
 
-    @Test func undoReplaceRestoresOverwrittenCopy() throws {
+    @Test(OuterSandbox.blocks("the Trash")) func undoReplaceRestoresOverwrittenCopy() throws {
         try withTwoDirs { src, dst in
             try Data("new".utf8).write(to: src.appendingPathComponent("c.txt"))
             try Data("old".utf8).write(to: dst.appendingPathComponent("c.txt"))
@@ -303,7 +303,8 @@ import Testing
         }
     }
 
-    @Test func redoOfReplaceReappliesAndUndoStillRestoresTheOriginal() throws {
+    @Test(OuterSandbox.blocks("the Trash"))
+    func redoOfReplaceReappliesAndUndoStillRestoresTheOriginal() throws {
         try withTwoDirs { src, dst in
             try Data("new".utf8).write(to: src.appendingPathComponent("c.txt"))
             try Data("old".utf8).write(to: dst.appendingPathComponent("c.txt"))
@@ -353,7 +354,7 @@ import Testing
         }
     }
 
-    @Test func redoCopyReappliesAfterUndo() throws {
+    @Test(OuterSandbox.blocks("the Trash")) func redoCopyReappliesAfterUndo() throws {
         try withTwoDirs { src, dst in
             try Data("x".utf8).write(to: src.appendingPathComponent("c.txt"))
             let outcome = FileOperations.copy(["c.txt"], from: src, to: dst)
@@ -367,7 +368,9 @@ import Testing
         }
     }
 
-    @Test func untrashRestoresUnderNewNameWhenOriginalReoccupied() throws {
+    @Test(OuterSandbox.blocks("the Trash")) func untrashRestoresUnderNewNameWhenOriginalReoccupied()
+        throws
+    {
         try withTwoDirs { dir, _ in
             let original = dir.appendingPathComponent("c.txt")
             try Data("old".utf8).write(to: original)

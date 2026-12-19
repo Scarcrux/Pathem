@@ -24,7 +24,7 @@ import Testing
         #expect(procs[1].name == "My App")
     }
 
-    @Test func snapshotReturnsThisProcess() async {
+    @Test(OuterSandbox.blocks("process listing")) func snapshotReturnsThisProcess() async {
         let procs = await ProcessList.snapshot()
         #expect(!procs.isEmpty)
         // Our own pid must be in the list.

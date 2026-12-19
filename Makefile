@@ -132,6 +132,13 @@ release-safety-controls:
 
 # The same checks the (now manual-only) GitHub Actions workflow runs.
 ci: preflight
+	@# The release gate must run every host test. Inside an outer (agent chat) sandbox the
+	@# Trash, ps and hdiutil tests are skipped (see Tests/PathemEngineTests/OuterSandbox.swift),
+	@# so refuse to qualify a build there; run it in the VM or an owner-granted unsandboxed run.
+	@if [ -n "$$(bash scripts/swiftpm_sandbox_flag.sh 2>/dev/null)" ]; then \
+		echo "error: make ci is running inside an outer sandbox, where the Trash, ps and hdiutil tests are skipped; the release gate must run unsandboxed" >&2; \
+		exit 1; \
+	fi
 	python3 scripts/l10n_lint.py
 	python3 test/check_commit_identity_test.py
 	python3 scripts/check_commit_identity.py --range "$$(git rev-list --max-parents=0 HEAD | tail -1)..HEAD"

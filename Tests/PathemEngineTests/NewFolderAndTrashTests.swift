@@ -22,7 +22,9 @@ import Testing
         let third = try FileOperations.makeFolder(in: dir)
         #expect(third == "untitled folder 3")
         var isDir: ObjCBool = false
-        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("untitled folder 2").path, isDirectory: &isDir))
+        #expect(
+            FileManager.default.fileExists(
+                atPath: dir.appendingPathComponent("untitled folder 2").path, isDirectory: &isDir))
         #expect(isDir.boolValue)
     }
 
@@ -59,7 +61,7 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("sub").path))
     }
 
-    @Test func trashThenUntrashRestores() throws {
+    @Test(OuterSandbox.blocks("the Trash")) func trashThenUntrashRestores() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let file = dir.appendingPathComponent("doomed.txt")

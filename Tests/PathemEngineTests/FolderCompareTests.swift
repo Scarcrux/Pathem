@@ -5,15 +5,18 @@ import Testing
 
 @Suite struct FolderCompareTests {
     private func dir() throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("pathem-cmp-\(UUID().uuidString)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "pathem-cmp-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
     private func write(_ text: String, _ url: URL) throws {
-        try FileManager.default.createDirectory(at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(
+            at: url.deletingLastPathComponent(), withIntermediateDirectories: true)
         try Data(text.utf8).write(to: url)
     }
-    private func kind(_ diffs: [FolderCompare.Difference], _ rel: String) -> FolderCompare.DiffKind? {
+    private func kind(_ diffs: [FolderCompare.Difference], _ rel: String) -> FolderCompare.DiffKind?
+    {
         diffs.first { $0.relativePath == rel }?.kind
     }
 
@@ -35,8 +38,12 @@ import Testing
     }
 
     @Test func classifiesByRelativePath() throws {
-        let left = try dir(), right = try dir()
-        defer { try? FileManager.default.removeItem(at: left); try? FileManager.default.removeItem(at: right) }
+        let left = try dir()
+        let right = try dir()
+        defer {
+            try? FileManager.default.removeItem(at: left)
+            try? FileManager.default.removeItem(at: right)
+        }
         try write("x", left.appendingPathComponent("same.txt"))
         try write("x", right.appendingPathComponent("same.txt"))
         try write("aaa", left.appendingPathComponent("sub/diff.txt"))
@@ -51,48 +58,67 @@ import Testing
         #expect(kind(diffs, "rightonly.txt") == .onlyRight)
     }
 
-    @Test func mirrorCopiesMissingAndDiffering() throws {
-        let left = try dir(), right = try dir()
-        defer { try? FileManager.default.removeItem(at: left); try? FileManager.default.removeItem(at: right) }
+    @Test(OuterSandbox.blocks("the Trash")) func mirrorCopiesMissingAndDiffering() throws {
+        let left = try dir()
+        let right = try dir()
+        defer {
+            try? FileManager.default.removeItem(at: left)
+            try? FileManager.default.removeItem(at: right)
+        }
         try write("new", left.appendingPathComponent("a/new.txt"))
         try write("v2", left.appendingPathComponent("changed.txt"))
         try write("v1-longer", right.appendingPathComponent("changed.txt"))
 
         let diffs = FolderCompare.compare(left: left, right: right)
-        let result = FolderCompare.mirror(from: left, to: right, differences: diffs, deleteExtras: false)
+        let result = FolderCompare.mirror(
+            from: left, to: right, differences: diffs, deleteExtras: false)
         #expect(result.failures.isEmpty)
         #expect(result.copied == 2)
         #expect(
-            try String(contentsOf: right.appendingPathComponent("a/new.txt"), encoding: .utf8) == "new")
+            try String(contentsOf: right.appendingPathComponent("a/new.txt"), encoding: .utf8)
+                == "new")
         #expect(
-            try String(contentsOf: right.appendingPathComponent("changed.txt"), encoding: .utf8) == "v2")
+            try String(contentsOf: right.appendingPathComponent("changed.txt"), encoding: .utf8)
+                == "v2")
     }
 
     @Test func mirrorRefusesToDeleteADirectoryForAFile() throws {
-        let left = try dir(), right = try dir()
-        defer { try? FileManager.default.removeItem(at: left); try? FileManager.default.removeItem(at: right) }
+        let left = try dir()
+        let right = try dir()
+        defer {
+            try? FileManager.default.removeItem(at: left)
+            try? FileManager.default.removeItem(at: right)
+        }
         try write("i am a file", left.appendingPathComponent("report"))  // left: FILE named report
         try write("precious", right.appendingPathComponent("report/important.txt"))  // right: DIR named report
 
         let diffs = FolderCompare.compare(left: left, right: right)
-        let result = FolderCompare.mirror(from: left, to: right, differences: diffs, deleteExtras: false)
+        let result = FolderCompare.mirror(
+            from: left, to: right, differences: diffs, deleteExtras: false)
         // The clashing item is reported, and the right-side directory is NOT destroyed.
         #expect(result.failures.contains("report"))
         #expect(
-            try String(contentsOf: right.appendingPathComponent("report/important.txt"), encoding: .utf8)
+            try String(
+                contentsOf: right.appendingPathComponent("report/important.txt"), encoding: .utf8)
                 == "precious")
     }
 
-    @Test func mirrorDeleteExtrasTrashesRightOnly() throws {
-        let left = try dir(), right = try dir()
-        defer { try? FileManager.default.removeItem(at: left); try? FileManager.default.removeItem(at: right) }
+    @Test(OuterSandbox.blocks("the Trash")) func mirrorDeleteExtrasTrashesRightOnly() throws {
+        let left = try dir()
+        let right = try dir()
+        defer {
+            try? FileManager.default.removeItem(at: left)
+            try? FileManager.default.removeItem(at: right)
+        }
         try write("keep", left.appendingPathComponent("keep.txt"))
         try write("keep", right.appendingPathComponent("keep.txt"))
         try write("extra", right.appendingPathComponent("extra.txt"))
 
         let diffs = FolderCompare.compare(left: left, right: right)
-        let result = FolderCompare.mirror(from: left, to: right, differences: diffs, deleteExtras: true)
+        let result = FolderCompare.mirror(
+            from: left, to: right, differences: diffs, deleteExtras: true)
         #expect(result.deleted == 1)
-        #expect(!FileManager.default.fileExists(atPath: right.appendingPathComponent("extra.txt").path))
+        #expect(
+            !FileManager.default.fileExists(atPath: right.appendingPathComponent("extra.txt").path))
     }
 }

@@ -5,12 +5,13 @@ import Testing
 
 @Suite struct OrganizePlanTests {
     private func tempDir() throws -> URL {
-        let url = FileManager.default.temporaryDirectory.appendingPathComponent("pathem-org-\(UUID().uuidString)")
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent(
+            "pathem-org-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: url, withIntermediateDirectories: true)
         return url
     }
 
-    @Test func executesMoveTrashAndLabel() throws {
+    @Test(OuterSandbox.blocks("the Trash")) func executesMoveTrashAndLabel() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         try Data("a".utf8).write(to: dir.appendingPathComponent("a.txt"))
@@ -27,9 +28,13 @@ import Testing
         #expect(result.trashed == 1)
         #expect(result.labeled == 1)
         #expect(result.failures.isEmpty)
-        #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("Text/a.txt").path))
+        #expect(
+            FileManager.default.fileExists(atPath: dir.appendingPathComponent("Text/a.txt").path))
         #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("b.txt").path))
-        #expect(FileTags.tags(of: dir.appendingPathComponent("c.txt")).contains { $0.name == "Important" })
+        #expect(
+            FileTags.tags(of: dir.appendingPathComponent("c.txt")).contains {
+                $0.name == "Important"
+            })
     }
 
     @Test func rejectsPathTraversalAndMissingFiles() throws {
@@ -68,7 +73,9 @@ import Testing
         _ = plan.execute(in: dir)
         _ = plan.execute(in: dir)  // running twice must NOT remove the label
         #expect(
-            FileTags.tags(of: dir.appendingPathComponent("f.txt")).contains { $0.name == "Important" })
+            FileTags.tags(of: dir.appendingPathComponent("f.txt")).contains {
+                $0.name == "Important"
+            })
     }
 
     @Test func nameCollisionMoveCountsAsFailureNotSuccess() throws {

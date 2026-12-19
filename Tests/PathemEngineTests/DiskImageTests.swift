@@ -44,7 +44,9 @@ import Testing
         #expect(DiskImage.parseMountPoint(Data(xml.utf8)) == nil)
     }
 
-    @Test(.timeLimit(.minutes(1))) func createsEncryptedImage() async throws {
+    @Test(.timeLimit(.minutes(1)), OuterSandbox.blocks("hdiutil")) func createsEncryptedImage()
+        async throws
+    {
         let dir = FileManager.default.temporaryDirectory.appendingPathComponent(
             "pathem-dmg-\(UUID().uuidString)")
         try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
