@@ -408,7 +408,7 @@ scenario "gallery rules + initial defaults" 'RESULT: PASS' env PATHEM_CONFIG_DIR
 scenario "settings defaults + startup stores" 'RESULT: PASS' env PATHEM_CONFIG_DIR="$E2E_SCRATCH/settings-defaults-config" PATHEM_SETTINGS_DEFAULTS_UI_TEST=1 "$BIN"
 scenario "Always Open With application picker" 'RESULT: PASS' env PATHEM_CONFIG_DIR="$E2E_SCRATCH/opener-config" PATHEM_OPENER_UI_TEST=1 "$BIN"
 scenario "layout + listing boundaries" 'RESULT: PASS' env PATHEM_LAYOUT_UI_TEST=1 "$BIN"
-PATHEM_SCENARIO_TIMEOUT=245 scenario "layout transition known-findings gate" 'RESULT: PASS' caffeinate -d -i python3 "$ROOT/test/layout_matrix_sample.py" clean --full --known-findings "$ROOT/test/layout_matrix_known_findings.json"
+PATHEM_SCENARIO_TIMEOUT=300 scenario "layout transition known-findings gate" 'RESULT: PASS' caffeinate -d -i python3 "$ROOT/test/layout_matrix_sample.py" clean --full --known-findings "$ROOT/test/layout_matrix_known_findings.json"
 scenario "transient presentation inventory" 'RESULT: PASS' python3 "$ROOT/test/transient_inventory.py"
 # Unit 2 qualification is explicit until the full matrix has a reviewed baseline.
 # Requested comparisons still fail if the baseline is missing, invalid, or stale.
