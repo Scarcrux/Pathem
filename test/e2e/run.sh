@@ -155,7 +155,7 @@ scenario() {
     printf '        exit status: %s\n' "$command_status"
     # Name the failing checks even when they scrolled out of the tail: a harness that
     # prints one "FAIL <check> (detail)" line per check can fail far above the last 12.
-    local failed_checks; failed_checks="$(grep -E '^FAIL ' <<<"$out")"
+    local failed_checks; failed_checks="$(grep -E '(^|: )FAIL ' <<<"$out")"
     if [[ -n "$failed_checks" ]]; then
       printf '        failing checks:\n'
       sed 's/^/          /' <<<"$failed_checks"
