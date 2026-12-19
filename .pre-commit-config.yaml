@@ -49,10 +49,16 @@ repos:
         files: ^vendor/GestureSupport/
       - id: swift-test
         name: swift test (host-safe targets only; app-linked tests are VM-only)
-        entry: bash -c 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_PREFIX; python3 scripts/check_host_test_targets.py || exit 1; python3 test/check_host_test_targets_test.py || exit 1; exec xcrun --toolchain XcodeDefault swift test --build-system native --jobs 2 $(python3 scripts/check_host_test_targets.py --print-skip-args)'
+        entry: bash -c 'unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_OBJECT_DIRECTORY GIT_COMMON_DIR GIT_PREFIX; python3 scripts/check_host_test_targets.py || exit 1; python3 test/check_host_test_targets_test.py || exit 1; python3 test/swiftpm_sandbox_flag_test.py >/dev/null 2>&1 || { echo "swiftpm_sandbox_flag_test failed" >&2; exit 1; }; sbx=$(bash scripts/swiftpm_sandbox_flag.sh); exec xcrun --toolchain XcodeDefault swift test $sbx --build-system native --jobs 2 $(python3 scripts/check_host_test_targets.py --print-skip-args)'
         language: system
         pass_filenames: false
         files: (\.swift$|^test/host_test_policy\.json$|^scripts/check_host_test_targets\.py$)
+      - id: swiftpm-sandbox-flag
+        name: swiftpm sandbox flag (adds --disable-sandbox only inside an outer sandbox)
+        entry: python3 test/swiftpm_sandbox_flag_test.py
+        language: system
+        pass_filenames: false
+        files: ^(scripts/swiftpm_sandbox_flag\.sh|test/swiftpm_sandbox_flag_test\.py|\.pre-commit-config\.yaml)$
       - id: l10n-lint
         name: localization coverage + plutil lint
         entry: python3 scripts/l10n_lint.py
