@@ -258,21 +258,19 @@ public enum FileOperations {
     /// smart-result selection). Returns the trashed items (for undo) and failures.
     public static func trash(urls: [URL]) -> (trashed: [Trashed], failures: [Failure]) {
         let fm = FileManager.default
+        let provider = TrashProvider.current
         var trashed: [Trashed] = []
         var failures: [Failure] = []
         for source in urls {
-            var resulting: NSURL?
             do {
-                try fm.trashItem(at: source, resultingItemURL: &resulting)
-                if let landed = resulting as URL? {
+                if let landed = try provider.trashItem(source) {
                     trashed.append(Trashed(original: source, trashed: landed))
                 } else {
                     // macOS almost always returns the landing URL; if it didn't, locate the item in
                     // the home Trash by name so undo / Put Back still work (else it's trashed but
                     // un-restorable). Skipped only if even that isn't found.
-                    let guess = fm.homeDirectoryForCurrentUser
-                        .appendingPathComponent(".Trash").appendingPathComponent(
-                            source.lastPathComponent)
+                    let guess = provider.fallbackFolder.appendingPathComponent(
+                        source.lastPathComponent)
                     if fm.fileExists(atPath: guess.path) {
                         trashed.append(Trashed(original: source, trashed: guess))
                     }
@@ -597,7 +595,7 @@ public enum FileOperations {
                     }
                     try fm.moveItem(at: op.destination, to: op.source)
                 case .copied:
-                    try fm.trashItem(at: op.destination, resultingItemURL: nil)
+                    _ = try TrashProvider.current.trashItem(op.destination)
                 }
                 // Restore a file that a Replace conflict overwrote, so undo doesn't
                 // leave it stranded in the Trash (and report failure if it can't).
@@ -645,9 +643,7 @@ public enum FileOperations {
                 // displace it again (to a fresh trash location), or the copy/move below fails
                 // "file exists" and a later undo would trash the restored original by mistake.
                 if op.replacedOriginalTrashed != nil, itemExists(at: original) {
-                    var landed: NSURL?
-                    try fm.trashItem(at: original, resultingItemURL: &landed)
-                    replacedTrash = landed as URL?
+                    replacedTrash = try TrashProvider.current.trashItem(original)
                 }
                 switch op.action {
                 case .moved: try fm.moveItem(at: op.source, to: op.destination)
@@ -696,6 +692,7 @@ public enum FileOperations {
         _ op: (URL, URL, _ onItemBytes: @escaping (Int64) -> Void, PublishMove) throws -> Void
     ) -> Outcome {
         let fm = FileManager.default
+        let trashProvider = TrashProvider.current  // captured: the publish closure may run off-task
         var outcome = Outcome()
         let totalBytes = totalBytes(of: sources)
         var progress = Progress(totalBytes: totalBytes, totalItems: sources.count)
@@ -763,10 +760,8 @@ public enum FileOperations {
                                     current.st_dev == destinationInfo.st_dev,
                                     current.st_ino == destinationInfo.st_ino
                                 else { throw removalError(EBUSY, at: final) }
-                                var landed: NSURL?
-                                try fm.trashItem(
-                                    at: replacedOriginal ?? final, resultingItemURL: &landed)
-                                replacedTrash = landed as URL?
+                                replacedTrash = try trashProvider.trashItem(
+                                    replacedOriginal ?? final)
                             }
                             try fm.moveItem(at: ready, to: final)
                             published = true

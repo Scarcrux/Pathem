@@ -58,7 +58,7 @@ import Testing
         #expect(kind(diffs, "rightonly.txt") == .onlyRight)
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func mirrorCopiesMissingAndDiffering() throws {
+    @Test(.tempTrash) func mirrorCopiesMissingAndDiffering() throws {
         let left = try dir()
         let right = try dir()
         defer {
@@ -103,7 +103,7 @@ import Testing
                 == "precious")
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func mirrorDeleteExtrasTrashesRightOnly() throws {
+    @Test(.tempTrash) func mirrorDeleteExtrasTrashesRightOnly() throws {
         let left = try dir()
         let right = try dir()
         defer {

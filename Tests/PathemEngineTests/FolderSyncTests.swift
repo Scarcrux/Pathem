@@ -20,8 +20,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func additivelyCopiesBothWaysAndResolvesByNewer() throws
-    {
+    @Test(.tempTrash) func additivelyCopiesBothWaysAndResolvesByNewer() throws {
         let left = try tempDir()
         let right = try tempDir()
         defer {

@@ -133,7 +133,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func replaceOverwritesDestination() throws {
+    @Test(.tempTrash) func replaceOverwritesDestination() throws {
         try withTwoDirs { src, dst in
             try Data("new".utf8).write(to: src.appendingPathComponent("c.txt"))
             try Data("old".utf8).write(to: dst.appendingPathComponent("c.txt"))
@@ -184,7 +184,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func undoCopyTrashesTheCopy() throws {
+    @Test(.tempTrash) func undoCopyTrashesTheCopy() throws {
         try withTwoDirs { src, dst in
             try Data("x".utf8).write(to: src.appendingPathComponent("c.txt"))
             let outcome = FileOperations.copy(["c.txt"], from: src, to: dst)
@@ -197,7 +197,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func undoReplaceRestoresOverwrittenCopy() throws {
+    @Test(.tempTrash) func undoReplaceRestoresOverwrittenCopy() throws {
         try withTwoDirs { src, dst in
             try Data("new".utf8).write(to: src.appendingPathComponent("c.txt"))
             try Data("old".utf8).write(to: dst.appendingPathComponent("c.txt"))
@@ -303,7 +303,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash"))
+    @Test(.tempTrash)
     func redoOfReplaceReappliesAndUndoStillRestoresTheOriginal() throws {
         try withTwoDirs { src, dst in
             try Data("new".utf8).write(to: src.appendingPathComponent("c.txt"))
@@ -354,7 +354,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func redoCopyReappliesAfterUndo() throws {
+    @Test(.tempTrash) func redoCopyReappliesAfterUndo() throws {
         try withTwoDirs { src, dst in
             try Data("x".utf8).write(to: src.appendingPathComponent("c.txt"))
             let outcome = FileOperations.copy(["c.txt"], from: src, to: dst)
@@ -368,7 +368,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func untrashRestoresUnderNewNameWhenOriginalReoccupied()
+    @Test(.tempTrash) func untrashRestoresUnderNewNameWhenOriginalReoccupied()
         throws
     {
         try withTwoDirs { dir, _ in

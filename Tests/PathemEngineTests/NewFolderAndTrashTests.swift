@@ -61,7 +61,7 @@ import Testing
         #expect(!FileManager.default.fileExists(atPath: dir.appendingPathComponent("sub").path))
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func trashThenUntrashRestores() throws {
+    @Test(.tempTrash) func trashThenUntrashRestores() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let file = dir.appendingPathComponent("doomed.txt")
@@ -75,5 +75,27 @@ import Testing
         let undoFailures = FileOperations.untrash(trashed).failures
         #expect(undoFailures.isEmpty)
         #expect(FileManager.default.fileExists(atPath: file.path))
+    }
+
+    @Test(.tempTrash) func trashSeamLandsInTheTempTrashNotTheHomeTrash() throws {
+        let dir = try tempDir()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let temp = try #require(TempTrash.folder)
+        try "a".write(to: dir.appendingPathComponent("same.txt"), atomically: true, encoding: .utf8)
+        let first = FileOperations.trash(["same.txt"], in: dir)
+        try "b".write(to: dir.appendingPathComponent("same.txt"), atomically: true, encoding: .utf8)
+        let second = FileOperations.trash(["same.txt"], in: dir)
+
+        let landed = (first.trashed + second.trashed).map(\.trashed)
+        #expect(landed.count == 2)
+        #expect(Set(landed).count == 2)  // collision got a unique name
+        let tempPath = temp.resolvingSymlinksInPath().path
+        let home = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
+            .resolvingSymlinksInPath().path
+        for url in landed {
+            #expect(url.resolvingSymlinksInPath().path.hasPrefix(tempPath + "/"))
+            #expect(!url.resolvingSymlinksInPath().path.hasPrefix(home))
+            #expect(FileManager.default.fileExists(atPath: url.path))
+        }
     }
 }

@@ -30,12 +30,22 @@ public struct RunningProcess: Sendable, Equatable, Identifiable {
 /// A snapshot of running processes, plus terminate, by shelling out to `ps`/`kill`
 /// (out-of-process, like the rest of the engine). The parser is pure and tested.
 public enum ProcessList {
-    public static func snapshot() async -> [RunningProcess] {
+    /// Produces the raw `ps` output (nil when it can't be read). Injectable so the
+    /// snapshot logic is testable from a fixture where `ps` is unavailable.
+    public typealias OutputSource = @Sendable () async -> String?
+
+    /// The real `/bin/ps`.
+    public static let psOutput: OutputSource = {
         guard
             let (data, _, _) = try? await RemoteRunner.run(
                 "/bin/ps", ["-axo", "pid=,ppid=,user=,%cpu=,%mem=,rss=,comm="])
-        else { return [] }
-        return parse(String(decoding: data, as: UTF8.self))
+        else { return nil }
+        return String(decoding: data, as: UTF8.self)
+    }
+
+    public static func snapshot(source: OutputSource = psOutput) async -> [RunningProcess] {
+        guard let output = await source() else { return [] }
+        return parse(output)
     }
 
     // Immutable compiled regex shared read-only. Preserve the older CI SDK fallback.

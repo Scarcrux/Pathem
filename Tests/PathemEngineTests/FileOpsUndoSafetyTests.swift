@@ -17,7 +17,7 @@ import Testing
         try body(a, b, dest, "safety-\(UUID()).txt")
     }
 
-    @Test(OuterSandbox.blocks("the Trash"), arguments: [FileOperations.Action.copied, .moved])
+    @Test(.tempTrash, arguments: [FileOperations.Action.copied, .moved])
     func dependentReplaceUndoPreservesIdentityAndRedoOrder(action: FileOperations.Action) throws {
         try fixture { a, b, dest, name in
             let first = a.appendingPathComponent(name)
@@ -49,7 +49,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash"), arguments: [FileOperations.Action.copied, .moved])
+    @Test(.tempTrash, arguments: [FileOperations.Action.copied, .moved])
     func failedReplaceRedoRestoresDestination(action: FileOperations.Action) throws {
         try fixture { a, _, dest, name in
             let source = a.appendingPathComponent(name)
@@ -69,7 +69,7 @@ import Testing
         }
     }
 
-    @Test(OuterSandbox.blocks("the Trash"))
+    @Test(.tempTrash)
     func failedNewerUndoDoesNotUndoAnOlderReplaceAtTheSameDestination() throws {
         try fixture { a, b, dest, name in
             let first = a.appendingPathComponent(name)

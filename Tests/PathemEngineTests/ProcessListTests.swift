@@ -24,7 +24,20 @@ import Testing
         #expect(procs[1].name == "My App")
     }
 
-    @Test(OuterSandbox.blocks("process listing")) func snapshotReturnsThisProcess() async {
+    @Test func snapshotParsesTheInjectedSource() async {
+        let me = ProcessInfo.processInfo.processIdentifier
+        let fixture =
+            "    1     0 root  0.0  0.1  100 /sbin/launchd\n  \(me)     1 me  1.5  0.2  200 /x/pathem\n"
+        let procs = await ProcessList.snapshot(source: { fixture })
+        #expect(procs.map(\.pid) == [1, me])
+        #expect(procs.contains { $0.pid == me && $0.name == "pathem" })
+    }
+
+    @Test func snapshotIsEmptyWhenTheSourceFails() async {
+        #expect(await ProcessList.snapshot(source: { nil }).isEmpty)
+    }
+
+    @Test(OuterSandbox.blocks("process listing")) func realPsListsThisProcess() async {
         let procs = await ProcessList.snapshot()
         #expect(!procs.isEmpty)
         // Our own pid must be in the list.

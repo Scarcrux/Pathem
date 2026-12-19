@@ -269,7 +269,7 @@ import Testing
 
     // MARK: Apply
 
-    @Test(OuterSandbox.blocks("the Trash")) func applyMovesTrashesAndIsUndoable() throws {
+    @Test(.tempTrash) func applyMovesTrashesAndIsUndoable() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         let photo = try makeFile("photo.png", in: dir)

@@ -11,7 +11,7 @@ import Testing
         return url
     }
 
-    @Test(OuterSandbox.blocks("the Trash")) func executesMoveTrashAndLabel() throws {
+    @Test(.tempTrash) func executesMoveTrashAndLabel() throws {
         let dir = try tempDir()
         defer { try? FileManager.default.removeItem(at: dir) }
         try Data("a".utf8).write(to: dir.appendingPathComponent("a.txt"))
