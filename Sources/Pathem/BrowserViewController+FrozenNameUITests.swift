@@ -123,15 +123,22 @@ extension BrowserViewController {
         }
         /// A mouse-down only runs its tracking loop in a key window; without activation the table
         /// returns at once (observed: the posted mouse-up stays queued). Those checks are vm-only.
+        /// A runner that cannot activate the app (the VM runner launches it over SSH through
+        /// launchctl asuser, so the window never becomes key) skips them with the key state shown.
+        func mouseSkipReason() -> String? {
+            if AutomationActivation.isNoActivate { return AutomationActivation.vmOnlyReason }
+            if !window.isKeyWindow { return "window not key (runner cannot activate)" }
+            return nil
+        }
         func vmOnly(_ name: String, _ body: () -> Bool) {
-            if AutomationActivation.isNoActivate {
-                print("FROZENNAME SKIP \(name) (\(AutomationActivation.vmOnlyReason))")
+            if let reason = mouseSkipReason() {
+                print("FROZENNAME SKIP \(name) (\(reason)) key=\(window.isKeyWindow)")
             } else {
                 check(name, body())
             }
         }
         // Control: the same click delivery selects a row when nothing is scrolled.
-        if !AutomationActivation.isNoActivate {
+        if mouseSkipReason() == nil {
             click(NSPoint(x: 60, y: table.rect(ofRow: 2).midY), in: table)
         }
         vmOnly("frozen-name-click-delivery-control-unscrolled") { table.selectedRow == 2 }
@@ -161,7 +168,7 @@ extension BrowserViewController {
         // A click on the pinned Name cell must select its row (not whatever column lies under it).
         let rowRect = table.rect(ofRow: 4)
         let pinnedPoint = NSPoint(x: scroll.contentView.bounds.origin.x + 60, y: rowRect.midY)
-        if !AutomationActivation.isNoActivate { click(pinnedPoint, in: table) }
+        if mouseSkipReason() == nil { click(pinnedPoint, in: table) }
         print(
             "FROZENNAME click selectedRow=\(table.selectedRow) key=\(window.isKeyWindow) rowRect=\(rowRect) clip=\(scroll.contentView.bounds)"
         )
@@ -219,14 +226,15 @@ extension BrowserViewController {
         if let header = table.headerView, nameIndex >= 0 {
             let titleRect = header.headerRect(ofColumn: nameIndex)
             let before = table.sortDescriptors.first
-            click(NSPoint(x: titleRect.minX + 30, y: titleRect.midY), in: header)
+            let headerSkip = mouseSkipReason()
+            if headerSkip == nil {
+                click(NSPoint(x: titleRect.minX + 30, y: titleRect.midY), in: header)
+            }
             let after = table.sortDescriptors.first
-            check(
-                "frozen-name-header-click-sorts-by-name",
-                {
-                    after?.key == "name"
-                        && (before?.key != "name" || before?.ascending != after?.ascending)
-                }())
+            vmOnly("frozen-name-header-click-sorts-by-name") {
+                after?.key == "name"
+                    && (before?.key != "name" || before?.ascending != after?.ascending)
+            }
             let resizeRect = header.headerRect(ofColumn: nameIndex)
             let beforeResizeTableX = scroll.contentView.bounds.origin.x
             let beforeResizeHeaderX = headerClipX()
@@ -247,7 +255,7 @@ extension BrowserViewController {
                 forName: NSTableView.columnDidResizeNotification, object: table, queue: nil
             ) { _ in MainActor.assumeIsolated { widest = max(widest, column.width) } }
             defer { NotificationCenter.default.removeObserver(observer) }
-            if let down = drag(.leftMouseDown, edge),
+            if headerSkip == nil, let down = drag(.leftMouseDown, edge),
                 let move = drag(.leftMouseDragged, NSPoint(x: edge.x + 20, y: edge.y)),
                 let up = drag(.leftMouseUp, NSPoint(x: edge.x + 20, y: edge.y))
             {
@@ -260,9 +268,7 @@ extension BrowserViewController {
                     + "tableClipX=\(beforeResizeTableX) headerClipX=\(beforeResizeHeaderX) "
                     + "startWidth=\(startWidth) widest=\(widest) finalWidth=\(column.width) key=\(window.isKeyWindow)"
             )
-            check(
-                "frozen-name-header-edge-drag-resizes",
-                abs(widest - startWidth - 20) < 2)
+            vmOnly("frozen-name-header-edge-drag-resizes") { abs(widest - startWidth - 20) < 2 }
         }
 
         // Reordering another column keeps the pin.
