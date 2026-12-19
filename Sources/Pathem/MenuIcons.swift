@@ -48,6 +48,8 @@ enum MenuIcons {
         case "files.copyMagnetLink": return "link.badge.plus"
         case "files.ejectVolume": return "eject"
         case "view.options": return "slider.horizontal.3"
+        case "files.combineCloudFolder": return "icloud.and.arrow.down"
+        case "tools.runShortcut": return "square.2.layers.3d"
         default: return nil
         }
     }
