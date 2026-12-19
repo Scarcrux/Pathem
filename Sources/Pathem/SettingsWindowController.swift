@@ -517,6 +517,16 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
                         "Adds “Reveal in Pathem” to the editor’s menus. Everything goes in a Pathem-owned folder, so Remove deletes only that. Preview shows the exact files."
                     )))
         }
+        let backupSection = IPhoneBackupLocationSection()
+        iphoneBackupSection = backupSection
+        rows.append(
+            labeled(L("settings.iphoneBackups.label", "iPhone backups"), backupSection.view))
+        rows.append(
+            hint(
+                L(
+                    "settings.iphoneBackups.hint",
+                    "Finder always writes iPhone backups to a folder in your Library. Pathem can move them to another drive and leave a link in their place. It copies and verifies everything first and removes the originals only after the link works."
+                )))
         rows.append(
             hint(
                 L(
@@ -526,6 +536,7 @@ final class SettingsWindowController: NSObject, NSTableViewDataSource, NSTableVi
         return form(rows)
     }
 
+    private var iphoneBackupSection: IPhoneBackupLocationSection?  // retained for its actions
     private var builtEditors: [EditorIntegration] = []
     private var editorButtons: [NSButton] = []
     private var editorStatusLabels: [NSTextField] = []

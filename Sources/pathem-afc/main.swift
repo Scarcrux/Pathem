@@ -10,6 +10,7 @@ import PathemEngine
 //   pathem-afc mkdir <udid> <path>
 //   pathem-afc rm    <udid> <path>
 //   pathem-afc mv    <udid> <from>   <to>
+//   pathem-afc info  <udid>                   -> JSON device details (lockdown, no AFC session)
 
 struct JSONEntry: Encodable {
     let name: String
@@ -38,6 +39,13 @@ let udid = args[1]
 // `name` is a lightweight lockdown query (no AFC session); handle it before opening AFC.
 if command == "name" {
     FileHandle.standardOutput.write(Data((IOSDevice.name(udid: udid) ?? "").utf8))
+    exit(0)
+}
+
+// `info` reads lockdown values (name, model, version, storage, battery); no AFC session.
+if command == "info" {
+    guard let info = IOSDevice.info(udid: udid) else { fail("device details unavailable") }
+    FileHandle.standardOutput.write(try JSONEncoder().encode(info))
     exit(0)
 }
 

@@ -314,7 +314,18 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
     // A sheet can resume after leaving and reopening an identical connection and path.
     private(set) var remoteSessionRevision = 0
     private var remote: RemoteSession? {
-        didSet { remoteSessionRevision += 1 }
+        didSet {
+            remoteSessionRevision += 1
+            updateDeviceStrip()
+        }
+    }
+    /// The iPhone details header, shown above the status row while browsing a paired iPhone.
+    private let deviceStrip = DeviceInfoStrip()
+    private func updateDeviceStrip() {
+        let connection = remote?.connection
+        deviceStrip.show(
+            udid: connection?.proto == .afc ? connection?.host : nil,
+            fallbackName: connection?.name ?? "")
     }
     var isRemote: Bool { remote != nil }
 
@@ -2008,6 +2019,8 @@ final class PaneController: NSObject, NSSearchFieldDelegate, NSMenuDelegate {
         statusRow.setHuggingPriority(.required, for: .vertical)
         statusRow.setContentHuggingPriority(.required, for: .vertical)
         statusRow.setClippingResistancePriority(.required, for: .vertical)
+        bottomStack.addArrangedSubview(deviceStrip)
+        deviceStrip.widthAnchor.constraint(equalTo: bottomStack.widthAnchor).isActive = true
         bottomStack.addArrangedSubview(typeAhead.bar)
         bottomStack.addArrangedSubview(filterField)
         bottomStack.addArrangedSubview(statusRow)

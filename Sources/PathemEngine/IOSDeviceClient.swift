@@ -332,6 +332,55 @@ public enum IOSDevice {
     }
 }
 
+extension IOSDevice {
+    /// Name, model, iOS version, storage and battery via lockdown GetValue. The disk and battery
+    /// domains need a paired session (and an unlocked phone), so this does the same pairing and
+    /// StartSession handshake as `AFCSession.open`, but never starts a service. Nil if the device
+    /// can't be reached; fields the device withholds come back nil. Blocking: run it in the helper.
+    public static func info(udid: String) -> IOSDeviceInfo? {
+        guard let device = (try? USBMux.listDevices())?.first(where: { $0.udid == udid }),
+            let channel = try? DeviceChannel(USBMux.connect(deviceID: device.deviceID, port: 62078))
+        else { return nil }
+        defer { channel.close() }
+        do {
+            try lockdownSend(channel, ["Request": "QueryType"])
+            _ = try lockdownReceive(channel)
+            // Pre-session values need no pairing, so a locked or not-yet-trusting phone still
+            // yields its name, model and version.
+            var root = try getValues(channel, domain: nil)
+            var disk: [String: Any] = [:]
+            var battery: [String: Any] = [:]
+            if let record = try? USBMux.readPairRecord(udid: udid),
+                let hostID = record["HostID"] as? String,
+                let certPEM = record["HostCertificate"] as? Data,
+                let keyPEM = record["HostPrivateKey"] as? Data
+            {
+                var start: [String: Any] = ["Request": "StartSession", "HostID": hostID]
+                if let buid = record["SystemBUID"] as? String { start["SystemBUID"] = buid }
+                try lockdownSend(channel, start)
+                let session = try lockdownReceive(channel)
+                if LockdownFraming.isTrue(session["EnableSessionSSL"]) {
+                    try channel.startTLS(
+                        identity: DeviceIdentity.make(certPEM: certPEM, keyPEM: keyPEM))
+                }
+                if let full = try? getValues(channel, domain: nil), !full.isEmpty { root = full }
+                disk = (try? getValues(channel, domain: "com.apple.disk_usage")) ?? [:]
+                battery = (try? getValues(channel, domain: "com.apple.mobile.battery")) ?? [:]
+            }
+            let info = IOSDeviceInfo.parse(root: root, disk: disk, battery: battery)
+            return info == IOSDeviceInfo() ? nil : info
+        } catch { return nil }
+    }
+
+    private static func getValues(_ channel: DeviceChannel, domain: String?) throws -> [String: Any]
+    {
+        var request: [String: Any] = ["Request": "GetValue"]
+        if let domain { request["Domain"] = domain }
+        try lockdownSend(channel, request)
+        return try lockdownReceive(channel)["Value"] as? [String: Any] ?? [:]
+    }
+}
+
 /// An open AFC session over a paired iOS device's media filesystem. One persistent
 /// connection, so typed listings (name + dir + size) are cheap. Synchronous + blocking;
 /// intended to run in the out-of-process helper.

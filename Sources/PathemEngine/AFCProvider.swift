@@ -19,8 +19,17 @@ public struct AFCProvider: RemoteProvider {
         guard let helper = helperPath(),
             let (data, status, _) = try? await RemoteRunner.run(helper, ["name", udid]), status == 0
         else { return nil }
-        let name = String(decoding: data, as: UTF8.self).trimmingCharacters(in: .whitespacesAndNewlines)
+        let name = String(decoding: data, as: UTF8.self).trimmingCharacters(
+            in: .whitespacesAndNewlines)
         return name.isEmpty ? nil : name
+    }
+
+    /// The device's details for the page header, read out-of-process. nil if unavailable.
+    public static func deviceInfo(udid: String) async -> IOSDeviceInfo? {
+        guard let helper = helperPath(),
+            let (data, status, _) = try? await RemoteRunner.run(helper, ["info", udid]), status == 0
+        else { return nil }
+        return try? JSONDecoder().decode(IOSDeviceInfo.self, from: data)
     }
 
     /// Locate the bundled helper (next to the app executable) or the dev build product.
@@ -42,7 +51,9 @@ public struct AFCProvider: RemoteProvider {
         let (data, _) = try await run(["ls", connection.host, dir])
         let entries = try JSONDecoder().decode([Entry].self, from: data)
         return entries.map {
-            FileEntry(name: $0.name, isDirectory: $0.dir, size: $0.size, modificationDate: nil, location: dir)
+            FileEntry(
+                name: $0.name, isDirectory: $0.dir, size: $0.size, modificationDate: nil,
+                location: dir)
         }
     }
 
@@ -58,7 +69,9 @@ public struct AFCProvider: RemoteProvider {
         _ = try await run(["push", connection.host, localFile.path, remotePath])
     }
 
-    public func makeDirectory(_ connection: RemoteConnection, path: String, password: String) async throws {
+    public func makeDirectory(_ connection: RemoteConnection, path: String, password: String)
+        async throws
+    {
         _ = try await run(["mkdir", connection.host, path])
     }
 
@@ -68,18 +81,22 @@ public struct AFCProvider: RemoteProvider {
         _ = try await run(["rm", connection.host, path])
     }
 
-    public func rename(_ connection: RemoteConnection, from: String, to: String, password: String) async throws {
+    public func rename(_ connection: RemoteConnection, from: String, to: String, password: String)
+        async throws
+    {
         _ = try await run(["mv", connection.host, from, to])
     }
 
     @discardableResult
     private func run(_ args: [String]) async throws -> (Data, String) {
         guard let helper = Self.helperPath() else {
-            throw RemoteError.device(code: -1, message: "The iOS helper (pathem-afc) is missing from the app bundle.")
+            throw RemoteError.device(
+                code: -1, message: "The iOS helper (pathem-afc) is missing from the app bundle.")
         }
         let (data, status, err) = try await RemoteRunner.run(helper, args)
         guard status == 0 else {
-            throw RemoteError.device(code: status, message: err.trimmingCharacters(in: .whitespacesAndNewlines))
+            throw RemoteError.device(
+                code: status, message: err.trimmingCharacters(in: .whitespacesAndNewlines))
         }
         return (data, err)
     }
