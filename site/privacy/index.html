@@ -203,23 +203,33 @@
   <div class="prose">
     <span class="eyebrow">~/privacy</span>
     <h1>Privacy</h1>
-    <p class="lede">Pathem does not collect data about you or your files. There is no analytics, telemetry, crash reporting, or advertising in the app, and Pathem does not upload your files or file names anywhere.</p>
-    <p class="updated">Last updated 2026-11-24</p>
+    <p class="lede">Pathem does not collect data about you or your files. There is no analytics, telemetry, crash reporting, or advertising in the app. Your files go only where you send them.</p>
+    <p class="updated">Last updated 2026-12-20</p>
 
     <h2>What stays on your Mac</h2>
     <ul>
       <li><strong>Activity log.</strong> Pathem keeps a local, rotating history of file operations with paths, timestamps, and results. It stores no file contents and sends no log data. Clear the history in Activity or turn off new entries in Settings. Admin Mode operations are always recorded locally.</li>
-      <li><strong>Your files.</strong> Browsing, searching, previews, and file operations all happen locally. Pathem reads folders so it can list them and does not send what it reads to anyone.</li>
+      <li><strong>Your files.</strong> Browsing, searching, previews, and file operations on local folders all happen locally. Pathem reads folders so it can list them and does not send what it reads to anyone on its own. Files leave your Mac only through the actions listed under "Where your files can go" below.</li>
       <li><strong>On-device AI.</strong> The AI command bar uses Apple's on-device FoundationModels framework, and semantic search uses Apple's NaturalLanguage embeddings. Both run on your Mac. Pathem has no cloud AI service and sends no prompts or file contents to one.</li>
-      <li><strong>Full Disk Access.</strong> This is optional and you grant it yourself in System Settings. Pathem uses it only so it can browse protected folders. Nothing it can see through it is uploaded.</li>
+      <li><strong>Full Disk Access.</strong> This is optional and you grant it yourself in System Settings. Pathem uses it only so it can browse protected folders. Having it does not send anything anywhere.</li>
       <li><strong>Activity log.</strong> Pathem keeps a local log of the file operations you run (copy, move, trash, rename, archive, secure delete): the time, the operation, the file paths involved, and whether it worked. It never records file contents. The log stays in Pathem's configuration folder on your Mac, is trimmed automatically, and is never uploaded. You can turn it off in Settings or clear it from the Activity panel at any time.</li>
+    </ul>
+
+    <h2>Where your files can go</h2>
+    <p>Pathem uploads or shares files only when you start it. Each of these sends the files you pick, and nothing else, to the destination you pick:</p>
+    <ul>
+      <li><strong>Amazon S3.</strong> Copying or moving files to an S3 connection uploads them to the bucket and endpoint you entered.</li>
+      <li><strong>SFTP.</strong> Copying or moving files to an SFTP connection uploads them to that server over SSH.</li>
+      <li><strong>Other remote servers.</strong> The same applies to the FTP, FTPS, WebDAV, and Azure Blob connections you set up.</li>
+      <li><strong>Torrent seeding.</strong> When you add a torrent or magnet link, Pathem uploads pieces of the files in that torrent to other peers in the swarm. It does this while the torrent downloads and after it finishes, until you stop or remove it. Torrents you added earlier resume after a restart. A magnet link that another app hands to Pathem also seeds what it downloads, so Pathem asks you first unless you turn that prompt off in Settings. You can set upload limits in Settings.</li>
+      <li><strong>Network shares and sharing.</strong> Copying to an SMB, AFP, or NFS share you mounted sends files to that server through macOS. AirDrop and the Share menu hand files to macOS sharing, and you choose the recipient.</li>
     </ul>
 
     <h2>Network connections Pathem makes</h2>
     <ul>
-      <li><strong>Update checks.</strong> Pathem uses Sparkle to look for new versions. Automatic checks are on by default and can be turned off in Settings, Updates. Each check requests the update feed (an appcast file) published with the project's GitHub releases, so that server sees an ordinary web request from your IP address. Pathem does not enable Sparkle's system profiling, so no hardware or software inventory is attached.</li>
+      <li><strong>Update checks.</strong> Pathem uses Sparkle to look for new versions. Automatic checks are on by default and can be turned off in Settings, Updates. Each check requests the update feed (an appcast file) published with the project's GitHub releases, so that server sees an ordinary web request from your IP address, and the request carries the Pathem version you run. No file names or file contents are included. Pathem does not enable Sparkle's system profiling, so no hardware or software inventory is attached.</li>
       <li><strong>Themes.</strong> Opening the Themes gallery in Settings, Appearance may request the public catalog from Amazon CloudFront. Pathem does not contact the catalog at any other time. CloudFront receives an ordinary web request from your IP address. This request does not include your local files, file names, installed themes, or search text. Preparing a theme submission creates a local file. If you attach that file to a public GitHub issue, the theme, attribution, and screenshots you chose become public.</li>
-      <li><strong>Torrents.</strong> Pathem talks to the BitTorrent network only when you use the built-in torrent client. When you add a magnet link or a .torrent file, it contacts the trackers listed there, DHT peers, and any web seeds the magnet names. Peers in a swarm can see your IP address, as with any torrent client. Torrents you added earlier keep going across restarts.</li>
+      <li><strong>Torrents.</strong> Pathem talks to the BitTorrent network only when you use the built-in torrent client. When you add a magnet link or a .torrent file, it contacts the trackers listed there, DHT peers, and any web seeds or .torrent download addresses the magnet names. Once a torrent is added, Pathem listens on port 6881 and asks your router, using NAT-PMP or UPnP, to forward that port. Peers in a swarm can see your IP address, as with any torrent client. Torrents you added earlier keep going across restarts.</li>
       <li><strong>Remote connections.</strong> SFTP, FTP, FTPS, WebDAV, Amazon S3, Azure Blob, and similar connections go only to servers you configure, using the details you enter. Pathem has no server of its own in that path.</li>
     </ul>
 
@@ -231,8 +241,9 @@
     <p>The site uses <a href="https://www.cloudflare.com/web-analytics/">Cloudflare Web Analytics</a> to count visits. Cloudflare loads a small script from static.cloudflareinsights.com that reports which page was viewed, the referring site, your browser and device type, your country, and how quickly the page loaded. Cloudflare states that it does not use cookies or local storage and does not fingerprint visitors. We see only aggregate counts, never individual visitors. Cloudflare also adds a small script that hides the contact address below from spam bots. Like any host, Cloudflare keeps standard server logs of requests.</p>
     <p>The analytics apply to this website only. The Pathem app itself contains no analytics.</p>
 
-    <h2>Contact</h2>
+    <h2>Contact and support</h2>
     <p>Questions about privacy or security: <a href="mailto:security@pathem.app">security@pathem.app</a>.</p>
+    <p>For bugs and feature requests, use <a href="https://github.com/Scarcrux/Pathem/issues">GitHub Issues</a>. Issues are public, so leave out private file names and paths.</p>
 
     <h2>Trademarks</h2>
     <p>Finder, macOS, iCloud, Apple, Quick Look, and other product names mentioned on this site belong to their respective owners. Pathem is an independent project and is not affiliated with or endorsed by them.</p>
@@ -249,6 +260,7 @@
       <a href="/docs/">Docs</a>
       <a href="/privacy/">Privacy</a>
       <a href="https://github.com/Scarcrux/Pathem/security/policy">Security</a>
+      <a href="https://github.com/Scarcrux/Pathem/issues">Support</a>
       <a href="https://github.com/Scarcrux/Pathem">GitHub</a>
     </div>
   </div>
