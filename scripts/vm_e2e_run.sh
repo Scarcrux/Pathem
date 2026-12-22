@@ -111,7 +111,10 @@ guest="$(vssh 'mktemp -d /Volumes/GateData/pathem-e2e.XXXXXXXX')"
 tar -cf - -C "$stage/checkout" . | vssh "tar -xf - -C '$guest'"
 uid="$(vssh id -u)"
 vssh "cd '$guest/.build' && cat e2e-sha256 && shasum -c e2e-sha256 && ditto -x -k Pathem.app.zip ."
-vssh "sudo -n launchctl asuser '$uid' sudo -n -u admin -H /bin/bash -s -- '$guest' '$leg' '${PATHEM_E2E_ONLY:-}'" <<'GUEST' | tee "$out/guest-e2e.log"
+# The filter is free text: shell-quote it for the remote command line (an empty value
+# quotes to '' and keeps the argument position).
+only_quoted="$(printf %q "${PATHEM_E2E_ONLY:-}")"
+vssh "sudo -n launchctl asuser '$uid' sudo -n -u admin -H /bin/bash -s -- '$guest' '$leg' $only_quoted" <<'GUEST' | tee "$out/guest-e2e.log"
 set -uo pipefail
 cd "$1" || exit 1
 # sudo starts the guest shell without TMPDIR. Pathem rejects config paths

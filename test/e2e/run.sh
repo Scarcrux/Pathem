@@ -69,6 +69,28 @@ PACKAGED=0
 green=$'\033[32m'; red=$'\033[31m'; yellow=$'\033[33m'; dim=$'\033[2m'; rst=$'\033[0m'
 pass=0; fail=0; skip=0
 
+# PATHEM_E2E_ONLY=<text> runs only the scenarios whose name contains the text (a targeted
+# rerun). It is refused on the gate/CI path (CI or PATHEM_E2E_GATE=1), so a leaked variable
+# cannot turn the gate green on a near-empty run; a filtered run says so in the summary and
+# fails when the filter matched no scenario.
+e2e_filter_seen=0; e2e_filter_dropped=0
+e2e_filter_guard() {
+  [[ -z "${PATHEM_E2E_ONLY:-}" ]] && return 0
+  if [[ -n "${CI:-}" || "${PATHEM_E2E_GATE:-0}" == 1 ]]; then
+    printf 'commandem: PATHEM_E2E_ONLY is refused on the gate/CI path (CI or PATHEM_E2E_GATE=1); unset it for a full run\n' >&2
+    return 2
+  fi
+  printf '==> FILTER ACTIVE: PATHEM_E2E_ONLY=%q (targeted rerun, not a full run)\n' "$PATHEM_E2E_ONLY"
+}
+e2e_filter_skips() {
+  e2e_filter_seen=$((e2e_filter_seen+1))
+  if [[ -n "${PATHEM_E2E_ONLY:-}" && "$1" != *"$PATHEM_E2E_ONLY"* ]]; then
+    e2e_filter_dropped=$((e2e_filter_dropped+1)); return 0
+  fi
+  return 1
+}
+e2e_filter_guard || exit $?
+
 # Run a command with a wall-clock timeout (macOS has no `timeout`); no sleep involved.
 timeout_run() { perl -e 'alarm shift @ARGV; exec @ARGV or exit 127' "$@"; }
 
@@ -140,8 +162,7 @@ fi
 # scenario NAME  EXPECT_REGEX  -- command...
 scenario() {
   local name="$1" expect="$2"; shift 2
-  # PATHEM_E2E_ONLY=<text> runs only the scenarios whose name contains the text (a targeted rerun).
-  if [[ -n "${PATHEM_E2E_ONLY:-}" && "$name" != *"$PATHEM_E2E_ONLY"* ]]; then return 0; fi
+  e2e_filter_skips "$name" && return 0
   local out command_status
   out="$(timeout_run "${PATHEM_SCENARIO_TIMEOUT:-120}" "$@" 2>&1)"
   command_status=$?
@@ -249,6 +270,14 @@ fi
 e2e_summary() {
   local result=PASS
   if [[ $fail -ne 0 ]]; then result=FAIL; fi
+  if [[ -n "${PATHEM_E2E_ONLY:-}" ]]; then
+    printf '\n%s==> FILTER ACTIVE: %d of %d scenarios ran (PATHEM_E2E_ONLY=%q); this is not a full run%s\n' \
+      "$yellow" "$((e2e_filter_seen - e2e_filter_dropped))" "$e2e_filter_seen" "$PATHEM_E2E_ONLY" "$rst"
+    if [[ $((e2e_filter_seen - e2e_filter_dropped)) -eq 0 ]]; then
+      printf 'FILTER MATCHED NO SCENARIO: PATHEM_E2E_ONLY=%q\n' "$PATHEM_E2E_ONLY"
+      result=FAIL; fail=$((fail+1))
+    fi
+  fi
   printf '\n==> %d passed, %d skipped, %d failed\n' "$pass" "$skip" "$fail"
   printf 'RESULT: %s (%d passed, %d skipped, %d failed)\n' "$result" "$pass" "$skip" "$fail"
   [[ $fail -eq 0 ]]
