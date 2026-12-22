@@ -100,7 +100,7 @@ compare_captures() {
 
 if [[ $COMPARE_ONLY == 1 ]]; then
 	compare_captures; rc=$?
-	case $rc in 0) echo "RESULT: PASS tier 2" ;; 3) echo "RESULT: SKIP tier 2"; rc=0 ;; *) echo "RESULT: FAIL tier 2" ;; esac
+	case $rc in 0) echo "RESULT: PASS tier 2" ;; 3) echo "RESULT: SKIP tier 2" ;; *) echo "RESULT: FAIL tier 2" ;; esac
 	exit $rc
 fi
 TMP="$(getconf DARWIN_USER_TEMP_DIR)"

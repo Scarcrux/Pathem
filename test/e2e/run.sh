@@ -140,6 +140,8 @@ fi
 # scenario NAME  EXPECT_REGEX  -- command...
 scenario() {
   local name="$1" expect="$2"; shift 2
+  # PATHEM_E2E_ONLY=<text> runs only the scenarios whose name contains the text (a targeted rerun).
+  if [[ -n "${PATHEM_E2E_ONLY:-}" && "$name" != *"$PATHEM_E2E_ONLY"* ]]; then return 0; fi
   local out command_status
   out="$(timeout_run "${PATHEM_SCENARIO_TIMEOUT:-120}" "$@" 2>&1)"
   command_status=$?

@@ -174,6 +174,18 @@ class Tier2Sanity(unittest.TestCase):
         self.assertNotIn('RESULT: PASS', result.stdout)
         self.assertIn('flat-capture', result.stdout)
 
+    def test_no_reference_set_keeps_skip_exit_code(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = pathlib.Path(folder)
+            (root / 'captures').mkdir()
+            env = dict(os.environ, VISUAL_TIER2_DIR=str(root / 'refs'),
+                       VISUAL_TIER2_FORCE_KEY='tier2-none')
+            result = subprocess.run(['zsh', str(ROOT / 'scripts/site-shots.sh'),
+                                     '--compare-only', str(root / 'captures'), 'list'],
+                                    env=env, capture_output=True, text=True, timeout=300)
+        self.assertEqual(result.returncode, 3, result.stdout)
+        self.assertIn('RESULT: SKIP tier 2', result.stdout)
+
     @unittest.skipUnless(REAL_SET, 'no recorded baseline set')
     def test_real_capture_against_itself_passes(self):
         real = (REAL_SET / 'list-dark.png').read_bytes()

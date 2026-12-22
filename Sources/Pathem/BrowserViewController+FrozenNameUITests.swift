@@ -127,12 +127,29 @@ extension BrowserViewController {
         /// launchctl asuser, so the window never becomes key) skips them with the key state shown.
         func mouseSkipReason() -> String? {
             if AutomationActivation.isNoActivate { return AutomationActivation.vmOnlyReason }
+            if !window.isKeyWindow {
+                // Ask once more for the key window (the VM runner launches the app over SSH, so
+                // the first activation can lose); a runner that still cannot get it reports it.
+                AutomationActivation.present(window)
+                AutomationActivation.activate()
+                _ = settle { window.isKeyWindow }
+            }
             if !window.isKeyWindow { return "window not key (runner cannot activate)" }
             return nil
         }
+        /// The VM runner (scripts/vm_e2e_run.sh exports PATHEM_VM_RUNNER=1) exists to run these
+        /// checks, so a skip there is a failure. Only the host no-activate run may skip.
+        let onVMRunner = ProcessInfo.processInfo.environment["PATHEM_VM_RUNNER"] == "1"
         func vmOnly(_ name: String, _ body: () -> Bool) {
             if let reason = mouseSkipReason() {
-                print("FROZENNAME SKIP \(name) (\(reason)) key=\(window.isKeyWindow)")
+                if onVMRunner && !AutomationActivation.isNoActivate {
+                    print(
+                        "FROZENNAME FAIL \(name) skipped on the VM runner (\(reason)) key=\(window.isKeyWindow)"
+                    )
+                    check(name, false)
+                } else {
+                    print("FROZENNAME SKIP \(name) (\(reason)) key=\(window.isKeyWindow)")
+                }
             } else {
                 check(name, body())
             }

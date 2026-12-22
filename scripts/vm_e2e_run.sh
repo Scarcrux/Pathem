@@ -111,7 +111,7 @@ guest="$(vssh 'mktemp -d /Volumes/GateData/pathem-e2e.XXXXXXXX')"
 tar -cf - -C "$stage/checkout" . | vssh "tar -xf - -C '$guest'"
 uid="$(vssh id -u)"
 vssh "cd '$guest/.build' && cat e2e-sha256 && shasum -c e2e-sha256 && ditto -x -k Pathem.app.zip ."
-vssh "sudo -n launchctl asuser '$uid' sudo -n -u admin -H /bin/bash -s -- '$guest' '$leg'" <<'GUEST' | tee "$out/guest-e2e.log"
+vssh "sudo -n launchctl asuser '$uid' sudo -n -u admin -H /bin/bash -s -- '$guest' '$leg' '${PATHEM_E2E_ONLY:-}'" <<'GUEST' | tee "$out/guest-e2e.log"
 set -uo pipefail
 cd "$1" || exit 1
 # sudo starts the guest shell without TMPDIR. Pathem rejects config paths
@@ -119,6 +119,10 @@ cd "$1" || exit 1
 TMPDIR="$(getconf DARWIN_USER_TEMP_DIR)" || exit 1
 [[ -d "$TMPDIR" && -w "$TMPDIR" ]] || exit 1
 export TMPDIR
+# Tells the UI suites they run on the VM runner, where a vm-only skip is a failure.
+export PATHEM_VM_RUNNER=1
+# Optional targeted rerun: only e2e scenarios whose name contains this text.
+[[ -z "${3:-}" ]] || export PATHEM_E2E_ONLY="$3"
 debug=0
 packaged=0
 if [[ "$2" != debug ]]; then
