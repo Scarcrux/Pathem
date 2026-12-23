@@ -101,6 +101,16 @@ out-of-process helpers, and a valid nested signature. It then launches the real 
 requires it to remain alive and expose an on-screen layer-0 window to an external Core Graphics
 probe. A missing or unobservable window fails the packaged gate.
 
+## Targeted reruns and VM-only checks
+
+`PATHEM_E2E_ONLY=<text>` runs only the scenarios whose name contains the text. The run prints
+`FILTER ACTIVE` with the count that ran, fails if nothing matched, and is refused (exit 2) when
+`CI` or `PATHEM_E2E_GATE=1` is set, so a filtered run cannot pass as a full gate run.
+`scripts/vm_e2e_run.sh` takes the same filter as its third argument.
+
+The VM runner sets `PATHEM_VM_RUNNER=1`. There, a frozen Name column mouse check that would skip
+because the window is not key counts as a failure. A no-activate run on the host still skips it.
+
 ## Adding a scenario
 
 1. Add a `PATHEM_<NAME>` branch in `Sources/Pathem/PathemApp.swift` that runs headless,
