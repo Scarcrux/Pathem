@@ -20,8 +20,35 @@ MUTATION = re.compile(
 )
 DECLARATION = re.compile(r"^    (?:@objc )?(?:private )?func (\w+)\(", re.MULTILINE)
 
+# Flows outside the browser extensions that change user files. Each named function must
+# log, whether or not it calls a mutation the pattern above knows.
+CALLERS = (
+    ("CleanupController.swift", "trashChecked"),
+    ("CleanupController.swift", "finishDeleteNow"),
+    ("DownloadSuggestionsController.swift", "apply"),
+    ("AutomationManager.swift", "logActivity"),
+    ("MetadataEditorController.swift", "applyClicked"),
+)
+ANY_FUNC = re.compile(r"^    (?:[@\w()]+ )*func (\w+)\(", re.MULTILINE)
+
+
+def caller_findings(root):
+    for name, function in CALLERS:
+        source = root / "Sources/Pathem" / name
+        if not source.exists():
+            continue
+        text = mask(source.read_text())
+        declarations = list(ANY_FUNC.finditer(text))
+        bodies = [
+            text[d.end():declarations[i + 1].start() if i + 1 < len(declarations) else len(text)]
+            for i, d in enumerate(declarations) if d[1] == function
+        ]
+        if not any(re.search(r"\brecordActivity\(", body) for body in bodies):
+            yield f"{name}: {function} changes files without recording activity"
+
 
 def findings(root):
+    yield from caller_findings(root)
     for surface in SOURCES:
         source = root / f"Sources/Pathem/BrowserViewController+{surface}.swift"
         text = mask(source.read_text())
@@ -44,7 +71,7 @@ def main():
     for problem in problems:
         print(problem)
     if not problems:
-        print("Activity inventory PASS (archives, commands, drag menu, apps, selection transforms, shelf, item creation, transfers, and Trash)")
+        print("Activity inventory PASS (archives, commands, drag menu, apps, selection transforms, shelf, item creation, transfers, Trash, cleanup, suggestions, automation, and metadata)")
     return bool(problems)
 
 

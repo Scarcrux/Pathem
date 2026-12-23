@@ -13,7 +13,9 @@ final class AutomationManager {
     /// Called (on the main actor) after rules act, so the browser can reload the panes.
     var onApplied: (([AutomationEngine.Outcome]) -> Void)?
 
-    private static let partialExtensions: Set<String> = ["crdownload", "part", "download", "partial"]
+    private static let partialExtensions: Set<String> = [
+        "crdownload", "part", "download", "partial",
+    ]
 
     init(storeURL: URL?) {
         self.storeURL = storeURL
@@ -46,7 +48,10 @@ final class AutomationManager {
         let folders = Set(rules.filter(\.enabled).map(\.folderPath))
         var outcomes: [AutomationEngine.Outcome] = []
         for folder in folders {
-            outcomes += AutomationEngine.run(rules, in: URL(fileURLWithPath: folder))
+            let url = URL(fileURLWithPath: folder)
+            let ran = AutomationEngine.run(rules, in: url)
+            logActivity(ran, in: url)
+            outcomes += ran
             known[folder] = names(URL(fileURLWithPath: folder))  // reseed so the watcher doesn't re-fire
         }
         if !outcomes.isEmpty { onApplied?(outcomes) }
@@ -87,14 +92,35 @@ final class AutomationManager {
         var outcomes: [AutomationEngine.Outcome] = []
         for name in arrived.sorted() {
             // Skip in-progress downloads; act on the finished file.
-            if Self.partialExtensions.contains((name as NSString).pathExtension.lowercased()) { continue }
+            if Self.partialExtensions.contains((name as NSString).pathExtension.lowercased()) {
+                continue
+            }
             let file = url.appendingPathComponent(name)
             if let rule = folderRules.first(where: { AutomationEngine.matches($0, file: file) }) {
                 outcomes.append(AutomationEngine.apply(rule, to: file))
             }
         }
         known[folder] = names(url)  // moved/trashed files have left
+        logActivity(outcomes, in: url)
         if !outcomes.isEmpty { onApplied?(outcomes) }
+    }
+
+    /// One activity entry per automated change, so unattended rules are never invisible.
+    private func logActivity(_ outcomes: [AutomationEngine.Outcome], in folder: URL) {
+        for outcome in outcomes {
+            let operation: String
+            switch AutomationRule.Action(rawValue: outcome.action) {
+            case .move: operation = "move"
+            case .trash: operation = "trash"
+            case .tag: operation = "setAttributes"
+            case nil: operation = outcome.action
+            }
+            BrowserViewController.recordActivity(
+                operation, sources: [folder.appendingPathComponent(outcome.file)],
+                completed: outcome.success ? 1 : 0,
+                failures: outcome.success
+                    ? [] : [.init(name: outcome.file, reason: outcome.ruleName)])
+        }
     }
 
     private func names(_ url: URL) -> Set<String> {

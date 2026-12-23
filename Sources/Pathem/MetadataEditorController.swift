@@ -305,6 +305,9 @@ final class MetadataEditorController: NSObject, NSTextFieldDelegate {
                 }
                 return (touched.count, failures)
             }.value
+            BrowserViewController.recordActivity(
+                "setAttributes", sources: allURLs, completed: result.changed,
+                failures: result.failures)
             self.spinner.stopAnimation(nil)
             self.close()
             self.onApplied?(result.changed, result.failures)

@@ -139,6 +139,10 @@ final class DownloadSuggestionsController {
                         ext: suggestion.file.pathExtension.lowercased(), verdict: .applied), to: url
                 )
             }
+            BrowserViewController.recordActivity(
+                "move", sources: [suggestion.file], destination: suggestion.destination,
+                completed: outcome.performed.count,
+                failures: outcome.failures.map { .init(name: $0, reason: $0) })
             self.onApplied?(outcome.performed)
             self.release(suggestion.file, token: token)
             if token == self.session { self.showNext() }

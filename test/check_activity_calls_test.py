@@ -97,5 +97,29 @@ class ActivityInventoryTests(unittest.TestCase):
                     self.assertIn("archiveCommand mutates files without recording activity", result.stdout)
 
 
+    def test_named_caller_outside_the_browser_must_log(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "Sources/Pathem"
+            source.mkdir(parents=True)
+            for surface in ("Archives", "CommandSurfaces", "DropMenu", "GitAndApps", "MediaTools", "Rename", "SelectionInspection", "SelectionTransforms", "Shelf", "ItemCreation", "Transfers", "TrashLedger"):
+                (source / f"BrowserViewController+{surface}.swift").touch()
+            cleanup = source / "CleanupController.swift"
+            body = "final class C {\n    @objc private func trashChecked() {\n        %s\n    }\n    private func finishDeleteNow() {\n        recordActivity(\"x\")\n    }\n}\n"
+
+            def check():
+                return subprocess.run(
+                    [sys.executable, str(CHECKER), "--root", str(root)],
+                    capture_output=True, text=True, check=False,
+                )
+
+            cleanup.write_text(body % "// recordActivity(")
+            red = check()
+            self.assertEqual(red.returncode, 1, red.stdout + red.stderr)
+            self.assertIn("trashChecked changes files", red.stdout)
+            cleanup.write_text(body % 'BrowserViewController.recordActivity("trash")')
+            self.assertEqual(check().returncode, 0)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -970,6 +970,8 @@ final class CleanupController: NSObject, NSTableViewDataSource, NSTableViewDeleg
                 }, to: url)
         }
         let result = FileOperations.trash(urls: urls)
+        BrowserViewController.recordActivity(
+            "trash", sources: urls, completed: result.trashed.count, failures: result.failures)
         let trashed = Set(result.trashed.map(\.original.path))
         // Drop what was trashed from every report list, then regroup: a folded row keeps only
         // the items that could not be removed.
@@ -1096,6 +1098,10 @@ final class CleanupController: NSObject, NSTableViewDataSource, NSTableViewDeleg
     /// Re-measure what was deleted (a folder that could only be partly removed keeps its row
     /// with the real remaining size), refresh the totals, and report any failures.
     private func finishDeleteNow(_ targets: [ReclaimCatalog.Candidate], failures: [String]) {
+        BrowserViewController.recordActivity(
+            "deleteImmediately", sources: targets.map(\.url),
+            completed: targets.count - failures.count,
+            failures: failures.map { .init(name: $0, reason: $0) })
         spinner.stopAnimation(nil)
         deletingNames = nil
         for candidate in targets {
