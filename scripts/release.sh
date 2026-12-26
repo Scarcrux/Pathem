@@ -96,8 +96,8 @@ preflight_publish() {
 	if [[ "$key" == "REPLACE_WITH_SPARKLE_PUBLIC_KEY" || "$keylen" != "32" ]]; then
 		problems+=("P3 SUPublicEDKey in Packaging/Info.plist is not a real Ed25519 public key (run scripts/setup-sparkle-key.sh)")
 	fi
-	if [[ -n "${SPARKLE_KEY_FILE:-}" && ! -r "$SPARKLE_KEY_FILE" ]]; then
-		problems+=("P4 SPARKLE_KEY_FILE is set but is not a readable file: $SPARKLE_KEY_FILE")
+	if [[ -n "${SPARKLE_KEY_FILE:-}" && ( ! -f "$SPARKLE_KEY_FILE" || ! -s "$SPARKLE_KEY_FILE" || ! -r "$SPARKLE_KEY_FILE" ) ]]; then
+		problems+=("P4 SPARKLE_KEY_FILE must point to a nonempty, readable regular file")
 	fi
 	local gh_ready=0
 	if ! command -v gh >/dev/null 2>&1; then

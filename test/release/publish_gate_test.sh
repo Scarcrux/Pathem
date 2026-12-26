@@ -137,6 +137,9 @@ check run_case p2-no-notary         refuse "P2"    UNSET=NOTARY_PROFILE
 check run_case p3-placeholder-key   refuse "P3"    ROOT_KEY=REPLACE_WITH_SPARKLE_PUBLIC_KEY
 check run_case p3-short-key         refuse "P3"    ROOT_KEY=YWJj
 check run_case p4-unreadable-key    refuse "P4"    SPARKLE_KEY_FILE=/nonexistent/sparkle.key
+touch "$SCRATCH/empty-key"
+check run_case p4-directory         refuse "P4"    "SPARKLE_KEY_FILE=$SCRATCH"
+check run_case p4-empty             refuse "P4"    "SPARKLE_KEY_FILE=$SCRATCH/empty-key"
 check run_case p5-gh-missing        refuse "P5"    NO_GH=1
 check run_case p5-gh-unauth         refuse "P5"    FAKE_GH_AUTH=fail
 check run_case p6-untracked-file    refuse "P6"    DIRTY=1

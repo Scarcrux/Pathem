@@ -15,7 +15,7 @@ refuses (non-zero exit, message naming the failed requirement) unless all hold:
 - P2 `NOTARY_PROFILE` is set.
 - P3 `SUPublicEDKey` in `Packaging/Info.plist` is not the placeholder and decodes to a
   32-byte Ed25519 public key.
-- P4 If `SPARKLE_KEY_FILE` is set, it is a readable file. (A Keychain key is not probed;
+- P4 If `SPARKLE_KEY_FILE` is set, it is a nonempty, readable regular file. (A Keychain key is not probed;
   the post-build signature check below catches a missing or wrong key either way.)
 - P5 `gh` is installed and authenticated.
 - P6 The working tree is clean and `HEAD` is exactly the tag `v<CFBundleShortVersionString>`,
