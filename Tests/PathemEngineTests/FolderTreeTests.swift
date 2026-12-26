@@ -12,24 +12,24 @@ import Testing
     }
 
     @Test func revealChainRunsFromRootDownToTarget() {
-        let root = URL(fileURLWithPath: "/Users/me")
-        let target = URL(fileURLWithPath: "/Users/me/Code/app/Sources")
+        let root = URL(fileURLWithPath: "/Mocks/me")
+        let target = URL(fileURLWithPath: "/Mocks/me/Code/app/Sources")
         let chain = FolderTree.revealChain(root: root, target: target)
         #expect(
             chain?.map(\.path) == [
-                "/Users/me", "/Users/me/Code", "/Users/me/Code/app", "/Users/me/Code/app/Sources",
+                "/Mocks/me", "/Mocks/me/Code", "/Mocks/me/Code/app", "/Mocks/me/Code/app/Sources",
             ])
     }
 
     @Test func revealChainOfTheRootIsJustTheRoot() {
-        let root = URL(fileURLWithPath: "/Users/me")
-        #expect(FolderTree.revealChain(root: root, target: root)?.map(\.path) == ["/Users/me"])
+        let root = URL(fileURLWithPath: "/Mocks/me")
+        #expect(FolderTree.revealChain(root: root, target: root)?.map(\.path) == ["/Mocks/me"])
     }
 
     @Test func revealChainIsNilOutsideTheRoot() {
-        let root = URL(fileURLWithPath: "/Users/me")
+        let root = URL(fileURLWithPath: "/Mocks/me")
         #expect(
-            FolderTree.revealChain(root: root, target: URL(fileURLWithPath: "/Users/meow")) == nil)
+            FolderTree.revealChain(root: root, target: URL(fileURLWithPath: "/Mocks/meow")) == nil)
         #expect(FolderTree.revealChain(root: root, target: URL(fileURLWithPath: "/tmp")) == nil)
     }
 
@@ -40,10 +40,10 @@ import Testing
     }
 
     @Test func rootPrefersHomeWhenInsideItElseVolumeRoot() {
-        let home = URL(fileURLWithPath: "/Users/me")
+        let home = URL(fileURLWithPath: "/Mocks/me")
         #expect(
-            FolderTree.root(for: URL(fileURLWithPath: "/Users/me/Documents"), home: home).path
-                == "/Users/me")
+            FolderTree.root(for: URL(fileURLWithPath: "/Mocks/me/Documents"), home: home).path
+                == "/Mocks/me")
         #expect(FolderTree.root(for: URL(fileURLWithPath: "/Applications"), home: home).path == "/")
     }
 

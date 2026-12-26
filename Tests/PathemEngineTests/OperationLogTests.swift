@@ -119,7 +119,7 @@ import Testing
 
     @Test func searchMatchesOperationPathAndErrorTerms() {
         let r = OperationRecord(
-            operation: "copy", sources: ["/Users/x/Photos/IMG_1.jpg"], destination: "/Backup",
+            operation: "copy", sources: ["/Mocks/x/Photos/IMG_1.jpg"], destination: "/Backup",
             outcome: .failed, error: "Disk full")
         #expect(r.matches(""))
         #expect(r.matches("img_1 backup"))

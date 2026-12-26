@@ -4,7 +4,7 @@ import Testing
 @testable import PathemEngine
 
 @Suite struct FolderTreeRootsTests {
-    private let home = URL(fileURLWithPath: "/Users/me")
+    private let home = URL(fileURLWithPath: "/Mocks/me")
 
     private func roots(
         volumes: [(URL, String)] = [], pinned: [String] = []
@@ -20,7 +20,7 @@ import Testing
             volumes: [
                 (URL(fileURLWithPath: "/"), "Macintosh HD"),
                 (URL(fileURLWithPath: "/Volumes/Backup"), "Backup"),
-            ], pinned: ["/Users/me/Code/app"])
+            ], pinned: ["/Mocks/me/Code/app"])
         #expect(list.map(\.name) == ["Home", "Macintosh HD", "Backup", "app"])
         #expect(list.map(\.kind) == [.home, .volume, .volume, .pinned])
     }
@@ -28,8 +28,8 @@ import Testing
     @Test func aFolderIsNeverARootTwice() {
         let list = roots(
             volumes: [(home, "Same as home")],
-            pinned: ["/Users/me", "/Volumes/Backup/", "/Users/me/Code", "/Users/me/Code"])
-        #expect(list.map(\.url.path) == ["/Users/me", "/Volumes/Backup", "/Users/me/Code"])
+            pinned: ["/Mocks/me", "/Volumes/Backup/", "/Mocks/me/Code", "/Mocks/me/Code"])
+        #expect(list.map(\.url.path) == ["/Mocks/me", "/Volumes/Backup", "/Mocks/me/Code"])
     }
 
     @Test func deepestHomeOrVolumeOwnsTheTarget() {
@@ -37,13 +37,13 @@ import Testing
             volumes: [
                 (URL(fileURLWithPath: "/"), "Macintosh HD"),
                 (URL(fileURLWithPath: "/Volumes/Backup"), "Backup"),
-            ], pinned: ["/Users/me/Code/app"])
+            ], pinned: ["/Mocks/me/Code/app"])
         func name(_ path: String) -> String? {
             FolderTree.rootIndex(containing: URL(fileURLWithPath: path), in: list)
                 .map { list[$0].name }
         }
-        #expect(name("/Users/me/Documents") == "Home")
-        #expect(name("/Users/me/Code/app/Sources") == "Home")  // pins are shortcuts, Home owns it
+        #expect(name("/Mocks/me/Documents") == "Home")
+        #expect(name("/Mocks/me/Code/app/Sources") == "Home")  // pins are shortcuts, Home owns it
         #expect(name("/Volumes/Backup/photos") == "Backup")
         #expect(name("/Library") == "Macintosh HD")
         #expect(FolderTree.rootIndex(containing: URL(fileURLWithPath: "/x"), in: []) == nil)
@@ -61,18 +61,18 @@ import Testing
     @Test func siblingWithSharedPrefixIsNotInsideTheRoot() {
         let list = roots()
         #expect(
-            FolderTree.rootIndex(containing: URL(fileURLWithPath: "/Users/meow"), in: list) == nil)
+            FolderTree.rootIndex(containing: URL(fileURLWithPath: "/Mocks/meow"), in: list) == nil)
     }
 
     @Test func pinAndUnpinNormalizeAndDedupe() {
         var state = FolderTreeState()
-        let first = state.pin(URL(fileURLWithPath: "/Users/me/Code/"))
-        let again = state.pin(URL(fileURLWithPath: "/Users/me/Code"))
+        let first = state.pin(URL(fileURLWithPath: "/Mocks/me/Code/"))
+        let again = state.pin(URL(fileURLWithPath: "/Mocks/me/Code"))
         let volumeRoot = state.pin(URL(fileURLWithPath: "/"))
         #expect(first && !again && !volumeRoot)
-        #expect(state.isPinned(URL(fileURLWithPath: "/Users/me/Code/../Code")))
-        let removed = state.unpin(URL(fileURLWithPath: "/Users/me/Code"))
-        let removedAgain = state.unpin(URL(fileURLWithPath: "/Users/me/Code"))
+        #expect(state.isPinned(URL(fileURLWithPath: "/Mocks/me/Code/../Code")))
+        let removed = state.unpin(URL(fileURLWithPath: "/Mocks/me/Code"))
+        let removedAgain = state.unpin(URL(fileURLWithPath: "/Mocks/me/Code"))
         #expect(removed && !removedAgain)
         #expect(state.pinned.isEmpty)
     }
@@ -103,8 +103,8 @@ import Testing
 
     @Test func stateRoundTripsThroughPreferences() throws {
         var prefs = Preferences()
-        prefs.folderTreeState.pin(URL(fileURLWithPath: "/Users/me/Code"))
-        prefs.folderTreeState.setExpanded(URL(fileURLWithPath: "/Users/me"), true)
+        prefs.folderTreeState.pin(URL(fileURLWithPath: "/Mocks/me/Code"))
+        prefs.folderTreeState.setExpanded(URL(fileURLWithPath: "/Mocks/me"), true)
         let restored = try JSONDecoder().decode(
             Preferences.self, from: JSONEncoder().encode(prefs))
         #expect(restored.folderTreeState == prefs.folderTreeState)
