@@ -111,8 +111,21 @@ the same `teamID` in any extension's `manifest.json`.
    - create the GitHub release `v<version>` at the verified commit and upload the
      DMG + appcast.
 
-If GitHub release creation fails after the push, the tag may already be public.
-Check the remote tag and release before retrying.
+   The tag push runs the pre-push hook. Even after `make ci` passes, the
+   hook can reject an outgoing range containing `feat`, `fix`, or `perf`
+   commits if it lacks a valid Mission trailer or a qualifying roadmap
+   update. In that case, the script stops before publishing.
+
+   If GitHub release creation fails after the tag push, the tag may already
+   be public. Check the remote tag and release before retrying.
+
+5. After the script succeeds, push the release branch from your local
+   `main` checkout. The tag push sent the commit to GitHub but left the
+   remote `main` branch at its previous commit.
+
+   ```bash
+   git push origin HEAD
+   ```
 
 The feed URL in Info.plist
 (`https://github.com/Scarcrux/Pathem/releases/latest/download/appcast.xml`)
