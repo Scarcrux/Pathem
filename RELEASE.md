@@ -82,7 +82,18 @@ the same `teamID` in any extension's `manifest.json`.
    git tag v0.9.0
    ```
 
-3. Run the release:
+3. Push the release branch and its version tag to GitHub. Use the tag from
+   step 2 in place of the example below.
+
+   ```bash
+   git push origin HEAD
+   git push origin refs/tags/v0.9.0
+   ```
+
+   GitHub must have the release commit before the script calls
+   `gh release create --target <HEAD_SHA>`. This ordering is **unverified on a live publish**.
+
+4. Run the release locally:
 
    ```bash
    DEVELOPER_ID="Developer ID Application: Your Name (TEAMID)" \
@@ -105,15 +116,9 @@ the same `teamID` in any extension's `manifest.json`.
    - create the GitHub release `v<version>` at the verified commit and upload the
      DMG + appcast.
 
-4. Push the branch and tag:
-
-   ```bash
-   git push && git push --tags
-   ```
-
 The feed URL in Info.plist
 (`https://github.com/Scarcrux/Pathem/releases/latest/download/appcast.xml`)
-resolves to the newest release's `appcast.xml`, so uploading it in step 3 is
+resolves to the newest release's `appcast.xml`, so uploading it in step 4 is
 what actually ships the update to existing users.
 
 ## Dry run (no credentials)

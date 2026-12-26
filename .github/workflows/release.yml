@@ -1,13 +1,11 @@
 name: Release
 
-# NOT THE RELEASE ROUTE. Every run of this workflow has failed, so it no longer
-# runs on tag push; it is workflow_dispatch only. Releases are cut locally with
-# scripts/release.sh (PUBLISH=1 runs the preflight checks and the gate). The notes
-# below describe what this job was meant to do and are kept for reference.
-
-# Push a version tag (e.g. v1.0.0) to publish the same artifact the local runbook
-# does: scripts/release.sh with PUBLISH=1 runs the full gate (make ci), builds a
-# universal, Developer ID-signed, notarized, stapled Pathem.app, wraps it in the
+# Manual dispatch only (workflow_dispatch). Tag pushes do not start this job.
+# Follow RELEASE.md to cut releases locally with scripts/release.sh.
+#
+# When dispatched, this job runs scripts/release.sh with PUBLISH=1. It runs
+# the full gate (make ci), builds a universal, Developer ID-signed, notarized,
+# stapled Pathem.app, wraps it in the
 # DMG the README and RELEASE.md promise, signs it for Sparkle, verifies every
 # artifact (scripts/verify-release.sh), and only then creates the GitHub Release
 # with the DMG and appcast. Criteria: docs/PUBLISH_GATE_TESTING.md.
