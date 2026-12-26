@@ -22,6 +22,15 @@ fail=0
 make_fakebin() {
 	local dir="$1" with_gh="$2"
 	mkdir -p "$dir"
+	cat > "$dir/git" <<'EOF'
+#!/bin/bash
+if [[ "$1" == push || "${3:-}" == push ]]; then
+	echo "git $*" >> "$FAKE_GH_LOG"
+	exit "${PUSH_STATUS:-0}"
+fi
+exec /usr/bin/git "$@"
+EOF
+	chmod +x "$dir/git"
 	[[ "$with_gh" == 1 ]] || return 0
 	cat > "$dir/gh" <<'EOF'
 #!/bin/bash
@@ -54,7 +63,7 @@ make_root() {
 #                  never reaches the gate or the build
 #   EXPECT gate:   preflight passes and the gate runs, then fails before the build
 #   EXPECT dryrun: no preflight, reaches the build
-# Every case fails if the fake gh recorded a release create or an upload.
+# Every run_case fails if the fake gh recorded a release create or an upload.
 # Mutations: ROOT_KEY=, DIRTY=1, AHEAD=1, NO_GH=1, STUB=1, PREV_BUILD=N (an earlier tag carrying build N); other KEY=VALUE pairs are env.
 run_case() {
 	local name="$1" expect="$2" detail="$3"
@@ -98,6 +107,7 @@ run_case() {
 	status=$?
 
 	local problems=() codes
+	grep -q '^git ' "$log" && problems+=("unexpected tag push")
 	grep -Eq 'release (create|upload)|^upload' "$log" && problems+=("gh write recorded: $(grep -E 'create|upload' "$log" | head -1)")
 	codes="$(sed -n 's/^  - \(P[0-9]\).*/\1/p' "$out" | tr '\n' ' ' | sed 's/ $//')"
 	case "$expect" in
@@ -151,6 +161,42 @@ check run_case p8-build-higher-ok   gate   ""      "PREV_BUILD=$((BUILD - 1))"
 check run_case satisfied            gate   ""
 check run_case satisfied-key-file   gate   ""      "SPARKLE_KEY_FILE=$SRC/Packaging/Info.plist"
 check run_case dry-run-no-creds     dryrun ""      UNSET=PUBLISH UNSET=DEVELOPER_ID UNSET=NOTARY_PROFILE
+
+# Exercise the real gate and publication blocks with the build section replaced
+# by a marker. No build, network, credentials or real remote are involved.
+publish_order() {
+	local dir="$SCRATCH/order" root="$SCRATCH/order/root" log="$SCRATCH/order/events"
+	make_root "$root" "$GOOD_KEY" || return 1
+	make_fakebin "$dir/bin" 1
+	mkdir -p "$root/Sources/Pathem/Resources"
+	printf '## %s release\nfixture notes\n' "$VERSION" > "$root/Sources/Pathem/Resources/CHANGELOG.md"
+	awk '/^# 1\) Build/ {skip=1; print "echo verified >> \"$FAKE_GH_LOG\""; print "APPCAST=fixture.xml"}
+	     /^# 5\) Optionally publish/ {skip=0} !skip' "$SRC/scripts/release.sh" > "$root/scripts/release.sh"
+	printf '#!/bin/bash\necho gate >> "$FAKE_GH_LOG"\n' > "$dir/bin/make"
+	chmod +x "$dir/bin/make"
+	git -C "$root" add -A
+	git -C "$root" -c user.name=Test -c user.email=test@example.invalid -c core.hooksPath=/dev/null -c commit.gpgsign=false commit -qm fixture || return 1
+	git -C "$root" tag -f "v$VERSION" >/dev/null || return 1
+	local status rc events tag_object
+	tag_object="$(git -C "$root" rev-parse "refs/tags/v$VERSION")" || return 1
+	for status in 1 0; do
+		: > "$log"
+		env -i HOME="$dir" PATH="$dir/bin:/usr/bin:/bin:/usr/sbin" FAKE_GH_LOG="$log" PUSH_STATUS="$status" \
+			PUBLISH=1 DEVELOPER_ID="$GOOD_ID" NOTARY_PROFILE=test-profile REPO=test/fixture \
+			/bin/bash "$root/scripts/release.sh" > "$dir/output" 2>&1
+		rc=$?
+		events="$(awk '/^gate$|^verified$|^git |^release create / {print $1}' "$log" | paste -sd, -)"
+		grep -Fxq "git -C $(cd "$root" && pwd) push --no-follow-tags https://github.com/test/fixture.git $tag_object:refs/tags/v$VERSION" "$log" || { echo "FAIL missing version tag push ($events)"; return 1; }
+		if [[ $status == 1 ]]; then
+			[[ $rc != 0 && "$events" == gate,verified,git ]] || return 1
+		else
+			[[ $rc == 0 && "$events" == gate,verified,git,release ]] || return 1
+			grep -Fq "release create --verify-tag v$VERSION " "$log" || return 1
+		fi
+	done
+	echo "PASS version tag follows gate and precedes release creation"
+}
+check publish_order
 
 # Synthetic cheater: a release script that skips preflight and calls gh release create.
 # The harness must report it as FAIL; the control passes only if it does.

@@ -266,7 +266,7 @@ fi
 
 # 5) Optionally publish to GitHub Releases (the feed URL resolves to the latest
 #    release's appcast.xml, so uploading it here is what actually ships the update).
-#    --target pins a newly created tag to the verified commit, never the default branch.
+#    Push only the verified version tag after all local checks have passed.
 if [[ $PUBLISHING == 1 ]]; then
 	echo "==> Publishing $TAG to $REPO"
 	# The release body is this version's entry from the in-app changelog (the curated
@@ -275,8 +275,15 @@ if [[ $PUBLISHING == 1 ]]; then
 	awk -v v="## $VERSION " 'index($0, v) == 1 {on = 1; next} on && /^## / {exit} on' \
 		"$ROOT/Sources/Pathem/Resources/CHANGELOG.md" > "$NOTES"
 	[[ -s "$NOTES" ]] || { echo "error: no CHANGELOG entry for $VERSION" >&2; exit 1; }
-	gh release create "$TAG" "$DMG" "$APPCAST" \
-		--repo "$REPO" --target "$HEAD_SHA" --title "$APP_NAME $VERSION" --notes-file "$NOTES"
+	# Pin the object we checked, preserving annotated tags even if the local ref moves.
+	tag_object="$(git -C "$ROOT" rev-parse --verify "refs/tags/$TAG")"
+	[[ "$(git -C "$ROOT" rev-parse --verify "$tag_object^{commit}")" == "$HEAD_SHA" ]] || {
+		echo "error: release tag changed after preflight" >&2
+		exit 1
+	}
+	git -C "$ROOT" push --no-follow-tags "https://github.com/$REPO.git" "$tag_object:refs/tags/$TAG"
+	gh release create --verify-tag "$TAG" "$DMG" "$APPCAST" \
+		--repo "$REPO" --title "$APP_NAME $VERSION" --notes-file "$NOTES"
 	echo "    published: https://github.com/$REPO/releases/tag/$TAG"
 else
 	echo "==> Not publishing (set PUBLISH=1 to create the GitHub release)."

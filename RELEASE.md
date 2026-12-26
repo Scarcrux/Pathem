@@ -82,16 +82,9 @@ the same `teamID` in any extension's `manifest.json`.
    git tag v0.9.0
    ```
 
-3. Push the release branch and its version tag to GitHub. Use the tag from
-   step 2 in place of the example below.
-
-   ```bash
-   git push origin HEAD
-   git push origin refs/tags/v0.9.0
-   ```
-
-   GitHub must have the release commit before the script calls
-   `gh release create --target <HEAD_SHA>`. This ordering is **unverified on a live publish**.
+3. Keep the version tag local. Make sure Git can push over HTTPS to the
+   release repository. The script pushes the tag and its commit to GitHub
+   after all local checks pass. This ordering is **unverified on a live publish**.
 
 4. Run the release locally:
 
@@ -113,8 +106,13 @@ the same `teamID` in any extension's `manifest.json`.
      public key inside the app;
    - regenerate `dist/appcast.xml` (newest release first, each item pointing at
      its own tag's download URL) and refuse if any item is unsigned;
+   - check the changelog entry and confirm the tag still points to the verified
+     commit, then push only that tag. A failed push stops publication.
    - create the GitHub release `v<version>` at the verified commit and upload the
      DMG + appcast.
+
+If GitHub release creation fails after the push, the tag may already be public.
+Check the remote tag and release before retrying.
 
 The feed URL in Info.plist
 (`https://github.com/Scarcrux/Pathem/releases/latest/download/appcast.xml`)
