@@ -144,11 +144,12 @@ Follow **[RELEASE.md](RELEASE.md)** end to end. Gating summary:
       produced the same public key as `SUPublicEDKey`. The test entry and every
       temporary copy were then deleted. An offline copy is still worth adding.)
 - [x] Developer ID cert + `notarytool` profile in place.
-- [x] Version bumped in `Packaging/Info.plist` (0.9.0, build 24; the next release
-      needs build 25 or higher, enforced by release.sh P8) (`CFBundleShortVersionString` +
-      an incremented `CFBundleVersion`).
-- [x] `PUBLISH=1 scripts/release.sh` (or push a `v*` tag) produces a **notarized,
-      stapled** DMG + a signed `appcast.xml` on the GitHub release.
+- [x] Update `CFBundleShortVersionString` and `CFBundleVersion` in
+      `Packaging/Info.plist`. For each release, P8 requires a build number
+      higher than the highest build on any earlier release tag.
+- [x] Follow [RELEASE.md](RELEASE.md) to run `PUBLISH=1 scripts/release.sh`
+      locally at the version tag and publish the **notarized, stapled** DMG
+      and signed `appcast.xml` to the GitHub release.
 - [x] Download the published DMG on a clean Mac and confirm Gatekeeper opens it
       without a warning. (2026-11-19: on a clean macOS 15.7.7 VM with Gatekeeper on,
       the quarantined 0.9.2 DMG and the app copied from it were assessed "accepted,
