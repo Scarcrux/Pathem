@@ -440,18 +440,15 @@ no revenue goal. Two independent, adversarially fact-checked research passes
   detonates goodwill and invites a fork of your last MIT commit. **Last resort,
   not a plan.**
 
-### Day-one actions to preserve every option (before the repo goes public / before any external PR)
-1. **Relicensing-grant CLA** via CLA-assistant-lite (GitHub Action, signatures
-   in-repo): contributor keeps copyright but grants you a broad, irrevocable,
-   sublicensable license that *explicitly includes the right to relicense /
-   dual-license*. **DCO alone is insufficient.** Single load-bearing action , 
-   one external PR merged without it fragments copyright and blocks any relicense.
-2. **Keep sole, provably-clean copyright**, no copied third-party/GPL snippets
-   in the MIT tree; until the CLA tooling is live, hold or rewrite external PRs.
+### Day-one actions (before the repo goes public / before any external PR)
+1. **No CLA.** With no closed or paid edition planned, contributions come in
+   under MIT, the same license they go out under (inbound = outbound).
+   Relicensing away from MIT is not planned, so no relicensing grant is needed.
+2. **Keep the tree provably clean**, no copied third-party/GPL snippets in the
+   MIT tree.
 3. **Trademark "Pathem"**, use `Pathem™` now (common-law, free); budget a USPTO
    registration (~$350/class DIY) at launch; add a short Trademark Usage Policy.
    A worst-case MIT fork then still can't ship as "Pathem."
-4. **One IP/OSS lawyer consult** to finalize the CLA wording (not legal advice).
 
 ### Monetization
 
