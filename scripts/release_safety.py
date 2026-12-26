@@ -102,7 +102,7 @@ def scan(scanner, mode, target, scratch):
     if mode == "git":
         command += ["--log-opts=--all"]
     result = subprocess.run(command, cwd=target, capture_output=True, timeout=100)
-    # Never relay scanner logs/snippets/paths/author metadata, even when the tool fails.
+    # Suppress logs, snippets and identities. Only summarise emits sanitized paths.
     try:
         data = json.loads(report.read_bytes())
     except (ValueError, OSError):
@@ -133,6 +133,7 @@ def reviewed_notice(finding, target, mode):
 def authors(repo):
     records = git(repo, "log", "--all", "--format=%H%x00%an%x00%ae%x00%cn%x00%ce")
     failures = Counter()
+    review_ids = set()
     count = 0
     for record in records.decode("utf-8", errors="strict").splitlines():
         fields = record.split("\0")
@@ -142,12 +143,14 @@ def authors(repo):
         for role, name, email in [("author", fields[1], fields[2]), ("committer", fields[3], fields[4])]:
             if not NOREPLY.fullmatch(email):
                 failures[role + "-email"] += 1
+                review_ids.add(fields[0])
             # This is a review boundary, not proof that every spaced name is a real person.
             if (not name or any(c.isspace() for c in name)) and name not in {"GitHub Actions"}:
                 failures[role + "-name-review"] += 1
+                review_ids.add(fields[0])
     if not count:
         raise SafetyFailure("empty history")
-    return count, failures
+    return count, failures, review_ids
 
 
 def summarise(scope, findings):
@@ -164,7 +167,11 @@ def summarise(scope, findings):
             path = "[withheld]"
         if type(line) is not int or line < 1:
             line = "?"
-        print(f"RELEASESAFETY: {scope} {path}:{line} rule={rule}")
+        commit = finding.get("Commit")
+        suffix = ""
+        if scope == "all-ref-history" and isinstance(commit, str) and COMMIT.fullmatch(commit):
+            suffix = f" commit={commit}"
+        print(f"RELEASESAFETY: {scope} {path}:{line} rule={rule}{suffix}")
 
 
 def audit(repo, scanner, baseline_path=None):
@@ -187,7 +194,7 @@ def audit(repo, scanner, baseline_path=None):
         baseline = load_baseline(baseline_path)
         reviewed = [f for f in history if f.get("Fingerprint") in baseline]
         history = [f for f in history if f.get("Fingerprint") not in baseline]
-        commit_count, metadata = authors(repo)
+        commit_count, metadata, review_ids = authors(repo)
         if ref_snapshot(repo) != refs or candidates(repo) != sorted(fingerprints):
             raise SafetyFailure("repository changed during scan; rerun on stable input")
         if any(hashlib.sha256(file_bytes(repo / name)).digest() != digest
@@ -203,6 +210,8 @@ def audit(repo, scanner, baseline_path=None):
         print(f"RELEASESAFETY: {'FAIL' if metadata else 'PASS'} authorship findings={sum(metadata.values())}")
         for rule, count in sorted(metadata.items()):
             print(f"RELEASESAFETY: authorship rule={rule} count={count}")
+        for commit in sorted(review_ids):
+            print(f"RELEASESAFETY: authorship review-commit={commit}")
         passed = not current and not history and not metadata
         print("RELEASESAFETY: LIMIT bounded patterns only; manual identity/branding review still required")
         print(f"RESULT: {'PASS' if passed else 'FAIL'} release safety")

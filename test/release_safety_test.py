@@ -70,15 +70,26 @@ class ReleaseSafetyTests(unittest.TestCase):
         self.assertIn("FAIL candidate-tree", result.stdout)
         self.assertIn("FAIL all-ref-history", result.stdout)
 
+    def test_token_filename_is_withheld(self):
+        self.write(self.token() + ".txt", 'token="' + self.token() + '"\n')
+        self.commit()
+        result = self.run_gate()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("candidate-tree [withheld]:1", result.stdout)
+        self.assertIn("all-ref-history [withheld]:1", result.stdout)
+
     def test_deleted_token_stays_in_history(self):
         self.write("key.txt", 'token="' + self.token() + '"\n')
         self.commit()
+        origin = self.git("rev-parse", "HEAD").decode().strip()
         self.git("rm", "-q", "key.txt")
         self.commit()
         result = self.run_gate()
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("PASS candidate-tree", result.stdout)
         self.assertIn("FAIL all-ref-history", result.stdout)
+
+        self.assertIn(f"all-ref-history key.txt:1 rule=credential-pattern commit={origin}", result.stdout)
 
     def test_unmerged_ref_is_scanned(self):
         self.git("checkout", "-qb", "private-fixture")
@@ -142,6 +153,9 @@ class ReleaseSafetyTests(unittest.TestCase):
         self.assertEqual(result.returncode, 1, result.stdout)
         self.assertIn("authorship rule=author-email count=1", result.stdout)
         self.assertIn("authorship rule=committer-email count=1", result.stdout)
+
+        origin = self.git("rev-parse", "HEAD").decode().strip()
+        self.assertEqual(result.stdout.count(f"authorship review-commit={origin}"), 1)
 
     def test_missing_scanner_fails_closed(self):
         result = self.run_gate("--scanner", "pathem-deliberately-absent-scanner")
