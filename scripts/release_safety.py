@@ -96,24 +96,43 @@ def scan(scanner, mode, target, scratch):
     report.touch(mode=0o600)
     ignore = scratch / "empty-ignore"
     ignore.touch(mode=0o600)
-    command = [scanner, mode, str(target), "--config", str(POLICY), "--redact=100",
+    command = [scanner, mode, ".", "--config", str(POLICY), "--redact=100",
                "--no-banner", "--no-color", "--report-format", "json", "--report-path", str(report),
                "--gitleaks-ignore-path", str(ignore), "--ignore-gitleaks-allow", "--timeout", "90"]
     if mode == "git":
         command += ["--log-opts=--all"]
-    result = subprocess.run(command, capture_output=True, timeout=100)
+    result = subprocess.run(command, cwd=target, capture_output=True, timeout=100)
     # Never relay scanner logs/snippets/paths/author metadata, even when the tool fails.
     try:
         data = json.loads(report.read_bytes())
     except (ValueError, OSError):
         raise SafetyFailure("scanner produced no valid JSON report") from None
-    return validate_report(result.returncode, data)
+    findings = validate_report(result.returncode, data)
+    return [f for f in findings if not reviewed_notice(f, target, mode)]
+
+
+def reviewed_notice(finding, target, mode):
+    # Only the original Sparkle license attribution, even in older revisions.
+    name = "THIRD_PARTY_NOTICES.md"
+    if finding["RuleID"] != "personal-email-address" or finding.get("File") != name:
+        return False
+    if mode == "git":
+        commit = finding.get("Commit", "")
+        if not COMMIT.fullmatch(commit):
+            return False
+        content = git(target, "show", f"{commit}:{name}")
+    else:
+        content = file_bytes(target / name)
+    lines = content.splitlines(keepends=True)
+    line = finding.get("StartLine")
+    return (type(line) is int and 1 <= line <= len(lines)
+            and hashlib.sha256(lines[line - 1]).hexdigest()
+            == "8a5cba08a70cfd5dbf2ad859d57bbe1c6dac974da4a5487b1dbd9535eb392036")
 
 
 def authors(repo):
     records = git(repo, "log", "--all", "--format=%H%x00%an%x00%ae%x00%cn%x00%ce")
     failures = Counter()
-    commits = set()
     count = 0
     for record in records.decode("utf-8", errors="strict").splitlines():
         fields = record.split("\0")
@@ -123,33 +142,39 @@ def authors(repo):
         for role, name, email in [("author", fields[1], fields[2]), ("committer", fields[3], fields[4])]:
             if not NOREPLY.fullmatch(email):
                 failures[role + "-email"] += 1
-                commits.add(fields[0])
             # This is a review boundary, not proof that every spaced name is a real person.
             if (not name or any(c.isspace() for c in name)) and name not in {"GitHub Actions"}:
                 failures[role + "-name-review"] += 1
-                commits.add(fields[0])
     if not count:
         raise SafetyFailure("empty history")
-    return count, failures, commits
+    return count, failures
 
 
 def summarise(scope, findings):
-    counts = Counter(f["RuleID"] if f["RuleID"] in {"personal-email-address", "absolute-user-path"}
-                     else "credential-pattern" for f in findings)
     print(f"RELEASESAFETY: {'FAIL' if findings else 'PASS'} {scope} findings={len(findings)}")
-    for rule, count in sorted(counts.items()):
-        print(f"RELEASESAFETY: {scope} rule={rule} count={count}")
-    ids = sorted({f.get("Commit", "") for f in findings if COMMIT.fullmatch(f.get("Commit", ""))})
-    for commit in ids[:8]:
-        print(f"RELEASESAFETY: {scope} review-commit={commit}")
+    for finding in findings:
+        rule = finding["RuleID"]
+        if rule not in {"personal-email-address", "absolute-user-path"}:
+            rule = "credential-pattern"
+        path = finding.get("File", "")
+        line = finding.get("StartLine")
+        # Withhold unsafe or token-like filenames and untrusted scanner fields.
+        if (not re.fullmatch(r"[A-Za-z0-9_.-]+(?:/[A-Za-z0-9_.-]+)*", path)
+                or ".." in Path(path).parts or re.search(r"[A-Za-z0-9_-]{32}", path)):
+            path = "[withheld]"
+        if type(line) is not int or line < 1:
+            line = "?"
+        print(f"RELEASESAFETY: {scope} {path}:{line} rule={rule}")
 
 
 def audit(repo, scanner, baseline_path=None):
     repo = repo.resolve()
-    if not shutil.which(scanner):
+    scanner = shutil.which(scanner)
+    if not scanner:
         raise SafetyFailure("gitleaks unavailable; install it before release")
     if git(repo, "rev-parse", "--is-shallow-repository").strip() != b"false":
         raise SafetyFailure("shallow history cannot establish release safety")
+    scanner = os.path.abspath(scanner)
     refs = ref_snapshot(repo)
     with tempfile.TemporaryDirectory(prefix="pathem-release-safety-") as temporary:
         scratch = Path(temporary)
@@ -162,7 +187,7 @@ def audit(repo, scanner, baseline_path=None):
         baseline = load_baseline(baseline_path)
         reviewed = [f for f in history if f.get("Fingerprint") in baseline]
         history = [f for f in history if f.get("Fingerprint") not in baseline]
-        commit_count, metadata, review_ids = authors(repo)
+        commit_count, metadata = authors(repo)
         if ref_snapshot(repo) != refs or candidates(repo) != sorted(fingerprints):
             raise SafetyFailure("repository changed during scan; rerun on stable input")
         if any(hashlib.sha256(file_bytes(repo / name)).digest() != digest
@@ -178,8 +203,6 @@ def audit(repo, scanner, baseline_path=None):
         print(f"RELEASESAFETY: {'FAIL' if metadata else 'PASS'} authorship findings={sum(metadata.values())}")
         for rule, count in sorted(metadata.items()):
             print(f"RELEASESAFETY: authorship rule={rule} count={count}")
-        for commit in sorted(review_ids)[:8]:
-            print(f"RELEASESAFETY: authorship review-commit={commit}")
         passed = not current and not history and not metadata
         print("RELEASESAFETY: LIMIT bounded patterns only; manual identity/branding review still required")
         print(f"RESULT: {'PASS' if passed else 'FAIL'} release safety")

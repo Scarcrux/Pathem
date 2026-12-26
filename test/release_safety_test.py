@@ -189,12 +189,28 @@ class ReleaseSafetyTests(unittest.TestCase):
         self.assertIn("rule=absolute-user-path", result.stdout)
         self.assertNotIn("fixture-account", result.stdout)
 
+    def test_notice_exception_is_one_reviewed_line(self):
+        name = "THIRD_PARTY_NOTICES.md"
+        notice = (SCRIPT.parents[1] / name).read_text()
+        self.write(name, notice)
+        self.commit()
+        result = self.run_gate()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.write(name, notice + "\nfixture" + "@gmail.com\n")
+        self.write("nested/" + name, notice)
+        self.commit()
+        result = self.run_gate()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("FAIL candidate-tree findings=2", result.stdout)
+        self.assertIn("FAIL all-ref-history findings=2", result.stdout)
+        self.assertNotIn("fixture" + "@gmail.com", result.stdout)
+
     def test_personal_email_pattern(self):
         self.write("contact.txt", "fixture" + "@gmail.com\n")
         self.commit()
         result = self.run_gate()
         self.assertEqual(result.returncode, 1, result.stdout)
-        self.assertIn("rule=personal-email-address", result.stdout)
+        self.assertIn("contact.txt:1 rule=personal-email-address", result.stdout)
         self.assertNotIn("fixture" + "@gmail.com", result.stdout)
 
     def test_reserved_fixture_examples_are_clean(self):
