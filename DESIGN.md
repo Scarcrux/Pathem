@@ -9,9 +9,9 @@
 > TODO is resolved. USPTO TESS clearance (Classes 9 & 42) has still not been
 > run; that is a legal judgment call for the owner, not an engineering one.
 
-Status: **well past design phase**, built and under pre-release hardening (see
-the "Status (built)" subsection under §10 below, and `CLAUDE.md`'s "Current
-state"). This document
+**Status** Pathem is built and undergoing 1.0 release hardening. See the
+[roadmap](ROADMAP.md) for current goals and the [release runbook](RELEASE.md)
+for publishing checks. This document
 still records the competitive analysis, the language/architecture decision,
 and the MVP cut as they were decided; treat everything below as the design
 record those decisions came from, not as the project's current state. It is

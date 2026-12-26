@@ -22,14 +22,13 @@ stapled ticket, Gatekeeper, universal binaries, and a Sparkle signature that
 verifies against the public key inside the app) before anything is uploaded.
 The criteria and their controls are in `docs/PUBLISH_GATE_TESTING.md`.
 
-There is also a CI path: `.github/workflows/release.yml` runs the same
-`scripts/release.sh` with `PUBLISH=1` on a pushed `v*` tag, so it ships the same
-DMG through the same gate, using repo secrets (the Developer ID certificate,
-notary credentials, and `SPARKLE_PRIVATE_KEY`). It refuses a tag that does not
-match the committed `CFBundleShortVersionString`. Use one path per release: push
-the tag for a CI release, or run the script locally without pushing the tag
-first. The one-time Sparkle key setup below is shared (CI reads the private key
-from the secret; a local run reads `SPARKLE_KEY_FILE` or your Keychain).
+Cut releases locally. [CI](.github/workflows/ci.yml) runs on pull requests
+and manual dispatch. The [release workflow](.github/workflows/release.yml)
+is manual only. Pushing a version tag does not publish a release.
+
+Before tagging, run `python3 scripts/release_safety.py` from a full clone.
+Review any findings privately. Confirm the [README](README.md) screenshots
+still reflect the release and use only demo data.
 
 ## What you need once
 
@@ -111,9 +110,6 @@ the same `teamID` in any extension's `manifest.json`.
    ```bash
    git push && git push --tags
    ```
-
-   If GitHub runs the tag workflow for this tag, it refuses because the release
-   already exists; that is expected and publishes nothing.
 
 The feed URL in Info.plist
 (`https://github.com/Scarcrux/Pathem/releases/latest/download/appcast.xml`)
