@@ -20,7 +20,7 @@ refuses (non-zero exit, message naming the failed requirement) unless all hold:
 - P5 `gh` is installed and authenticated.
 - P6 The working tree is clean and `HEAD` is exactly the tag `v<CFBundleShortVersionString>`,
   so the published artifact is the tagged source.
-- P7 The release tag does not already exist on GitHub (existing check, kept).
+- P7 No GitHub release already exists for the version tag.
 
 Gate. G1 With `PUBLISH=1`, `make ci` runs and must pass before packaging. A gate failure
 stops the script before the app is built or anything is uploaded.
@@ -50,10 +50,11 @@ Artifact verification. Before any upload, the built app and DMG must pass
 - A8 The appcast enclosure carries that exact signature, the DMG's byte length, and the
   tag's download URL. No unsigned fallback enclosure is ever produced under `PUBLISH=1`.
 
-Workflow and docs. The tag workflow publishes the same DMG and appcast through
-`scripts/release.sh` (so G1 and A1-A8 apply), refuses a tag that does not match the
-committed `CFBundleShortVersionString` instead of rewriting Info.plist, and keeps the
-committed `CFBundleVersion`. RELEASE.md describes exactly this behaviour.
+Follow the [local release runbook](../RELEASE.md). Run
+`PUBLISH=1 scripts/release.sh` at the committed version tag. The script runs
+`make ci` and verifies the artifacts before uploading the DMG and appcast.
+The [GitHub release workflow](../.github/workflows/release.yml) accepts only
+`workflow_dispatch`. Creating or pushing a tag does not start it.
 
 Non-publish dry runs (`PUBLISH` unset) still need no credentials and still produce
 inspection artifacts, clearly marked as not distributable.
@@ -122,12 +123,9 @@ Verdicts:
 - Dry run (`PUBLISH` unset, no credentials): PASS. It built, made the DMG, signed it with
   the throwaway key and wrote the appcast, exit 0.
 
-Not claimed. No end-to-end publish was run with a real Developer ID, notarization or
-Sparkle key. The tag workflow is unexercised. It runs `make ci` on GitHub's `macos-15`
-image, whose Xcode may not match the local Xcode 27 warning baseline, so the gate there
-may refuse a good release. That fails closed and publishes nothing, but the runner image
-needs checking before the first tag. Whether a tag created by `gh release create` also
-starts the tag workflow is not verified. If it does, that run refuses at P7.
+These controls did not exercise an end-to-end local publish with production
+Developer ID, notarization and Sparkle credentials. They also did not exercise
+the manually dispatched GitHub workflow.
 
 ## Updater isolation for release-test launches (2026-10-13)
 
